@@ -108,12 +108,33 @@ no_stop_example() {
   ' "$SKILL_FILE"
 }
 
+steps_links() {
+  local dir links name
+  dir="$(dirname "$SKILL_FILE")"
+  links="$(grep -oE '\]\(steps/[^)#]+\.md' "$SKILL_FILE" | sed 's/^](//' | sort -u)"
+  for name in parallel stack codex knot adr; do
+    printf '%s\n' "$links" | grep -qx "steps/$name.md" || echo "steps/$name.md is not linked"
+  done
+  for name in $links; do
+    [ -f "$dir/$name" ] || echo "link $name does not resolve"
+  done
+}
+
+no_rare_terms() {
+  awk '
+    /^## / { inside = (index($0, "## Routing") == 1) }
+    !inside && /worktree|gt create|codex-rescue|adrDir/ { print "line " NR ": " $0 }
+  ' "$SKILL_FILE"
+}
+
 [ -f "$SKILL_FILE" ] || { echo "FAIL missing $SKILL_FILE"; exit 1; }
 
 check "stage table has all 9 stages with 4 filled columns" stage_table
 check "every \"stop\" phrase in a step appears in Hard stops" stops_listed
 check "every step in the cycle block has a ## Step N heading" step_headings
 check "the no-stop chat example is 5 lines or fewer" no_stop_example
+check "every steps/*.md link in SKILL.md resolves" steps_links
+check "SKILL.md has no \"worktree\", \"gt create\", \"codex-rescue\" or \"adrDir\" outside the routing table" no_rare_terms
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
 echo "all passed"

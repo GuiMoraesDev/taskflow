@@ -66,6 +66,19 @@ The run stops for the owner only here. Each step's stop names its id.
 - `stop:owner-row` - the next task is a 🙋 row (next)
 - `stop:merge` - a merge only the owner can make is needed
 - `stop:empty-frontier` - no task is on the frontier (next)
+- `stop:codex` - a Codex model is needed but the Codex plugin is not installed and logged in (steps 3, 6, 9)
+
+## Routing
+
+Read a steps file only when its row applies to the task or the config.
+
+| When | Read |
+| ---- | ---- |
+| `pullRequests.parallel: true` | [steps/parallel.md](steps/parallel.md) |
+| `pullRequests.stack` set | [steps/stack.md](steps/stack.md) |
+| a tier mapped to a non-Claude model | [steps/codex.md](steps/codex.md) |
+| a blocked task waiting on a tangle of decisions | [steps/knot.md](steps/knot.md) |
+| a decision that is hard to reverse, surprising and a real trade-off | [steps/adr.md](steps/adr.md) |
 
 ## The cycle
 
@@ -173,29 +186,9 @@ is on the **frontier** and may be taken instead - say which row you are taking a
 which blocked row you are stepping past, and leave the ledger's order as it is.
 Reordering hides the fact that something is stuck.
 
-### When the question is a knot
+When the question is a knot, see Routing.
 
-Sometimes a blocked task is not waiting on one decision but on a tangle of them,
-where no single answer means anything on its own. Serialising a knot through the
-gate is the wrong shape: each answer arrives without the context of the others,
-and the owner ends up re-deciding the first one after hearing the third.
-
-Name it for what it is - a design problem rather than a decision - and recommend
-a design session before the plan continues - the grilling from `plan-start`
-step 3, run over just the knot. Then bring what it settles back as
-answered entries with their provenance, and re-plan the affected tasks if the
-shape changed.
-
-### When a decision should outlive the plan
-
-The plan folder is gitignored or outside the repo. A decision that meets all three of hard to
-reverse, surprising without context, and a genuine trade-off belongs in the
-repository, not in a file that dies with the project folder.
-
-`.claude/workflow.json` `decisions.adrDir` says where. Write it there as part of
-the task's commit, and note in the session log where it landed. When the repo has
-no such place, say so once when the decision is made so the owner can choose to
-keep it somewhere.
+When a decision should outlive the plan, see Routing.
 
 ## Step 1 - the branch
 
@@ -213,10 +206,7 @@ The branch name is the one the plan gave, which already carries
 `pullRequests.branchPrefix`. A `{ticket}` the plan could not fill is an open
 question for this step, not a placeholder to push.
 
-When `pullRequests.stack` names a tool and the pull request sits on a stack,
-the tool opens the branch on top of the one below it - `gt create`,
-`git town append`, or the commands recorded for it - rather than
-`git checkout -b`, so the tool knows the chain it has to restack.
+On a stack, see Routing.
 
 One pull request, one branch, one commit per task.
 
@@ -255,11 +245,7 @@ Its prompt is self-contained - the subagent sees none of this conversation:
   to choose on its own: a default, a threshold, a fallback, an ordering. It
   never settles a business rule silently.
 
-A tier mapped to a Codex model - any value that is not a Claude alias, such as
-`gpt-6-luna` - runs through Codex instead of a Claude model: spawn
-`codex:codex-rescue` with `--model <value>` leading its prompt and the same brief
-after it. That needs the Codex plugin installed and logged in; without it, stop
-and say so rather than falling back to a Claude model.
+On a tier mapped to a Codex model, see Routing.
 
 🙋 rows are the repo owner's. Do not attempt them - report what is needed.
 
@@ -330,10 +316,7 @@ Delegate the run to the `gate-runner` agent, spawned with `model` set to
 `models.mechanical` from the config - it reports failures, not thousands of lines
 of passing output.
 
-When `models.mechanical` is a Codex model, no Claude agent can run on it. Spawn
-`codex:codex-rescue` with `--model <value>` instead, and paste the gate-runner's
-procedure and report format into its prompt along with the instruction to edit
-nothing.
+When `models.mechanical` is a Codex model, see Routing.
 
 If lint fixed files, those changes go in the same commit.
 
@@ -415,8 +398,8 @@ request:
 **Review before ready.** Before `gh pr ready`, or before opening a lone pull
 request ready, spawn the `pr-reviewer` agent with `model` set to `models.deep`,
 passing the base from step 1, the pull request's criteria verbatim and the path
-to the repo's `CLAUDE.md`. A Codex `models.deep` runs it through
-`codex:codex-rescue` as step 6 does for the gate-runner. Each blocking finding
+to the repo's `CLAUDE.md`. A Codex `models.deep`: see
+Routing. Each blocking finding
 is fixed on the branch by a subagent on the task's model, spawned as in step 3,
 as its own commit. A finding that is a real bug goes red to green first, by
 `bug-red-test`: a test watched failing against the old behaviour, then the fix,
@@ -425,9 +408,7 @@ stops the run (`stop:reviewer`) for the owner before the pull request is marked 
 review's non-blocking findings go in the session log, and its top three feed
 the pointers below.
 
-On a stack, the tool submits instead of `gh pr create` - `gt submit --stack
---draft`, `git town propose` - and the labels and the assignee are set on the
-pull request it opened with `gh pr edit`.
+On a stack, see Routing.
 
 The title is the one the plan gave the pull request, `pullRequests.titlePrefix`
 included. Then the conventions:
@@ -464,28 +445,7 @@ Merging is the repo owner's call. When the last task of a pull request lands,
 the next pull request waits on that merge only if it depends on it; otherwise
 carry on with the frontier.
 
-## Parallel pull requests
-
-Only when `pullRequests.parallel` is `true`, and only across pull requests that
-are **independent**: no **Depends on** between them, not on the same stack, and
-no file in common. Two tasks that touch one file are not parallel, whatever the
-plan says - take them one after the other.
-
-- One worktree per pull request, on its branch:
-  `git worktree add ../<repo>-<branch> <branch>`. The subagent works there and
-  nowhere else, and its prompt names the path.
-- Spawn the red subagents together in one message, and later the green ones and
-  the `gate-runner`s. Each runs on its own task's model.
-- Every owner stop stays in this session and takes **one pull request at a
-  time**, named at the top: the sitting, a new question or test, a size over
-  budget, a reviewer blocker. A second pull request waits at its stop until the
-  first is through it - the owner never sits for two pull requests in one
-  message.
-- Commit and push from each worktree with `git -C <path>`. Remove a worktree only
-  after its task is logged, and only after asking the owner.
-
-Report each pull request's outcome on its own lines. A failure in one stops that
-one, not the others.
+With `pullRequests.parallel: true`, see Routing.
 
 ## Step 10 - the log
 
