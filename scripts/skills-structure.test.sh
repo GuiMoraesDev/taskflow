@@ -14,6 +14,7 @@
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILL_FILE="${SKILL_FILE:-$ROOT/skills/task-run/SKILL.md}"
 REVIEWER_FILE="${REVIEWER_FILE:-$ROOT/agents/pr-reviewer.md}"
+NEXT_TASK_FILE="${NEXT_TASK_FILE:-$ROOT/commands/next-task.md}"
 
 failures=0
 
@@ -168,6 +169,19 @@ reviewer_output() {
   section "## Step 9" | grep -q 'reviews/PR-' || echo 'Step 9 does not mention "reviews/PR-"'
 }
 
+next_task_no_blanket_stop() {
+  [ -f "$NEXT_TASK_FILE" ] || { echo "missing $NEXT_TASK_FILE"; return; }
+  awk '
+    /Stop after it|Do not begin/ && $0 !~ /\$1|explicit/ { print "line " NR ": " $0 }
+  ' "$NEXT_TASK_FILE"
+}
+
+next_task_explicit_id_stops() {
+  [ -f "$NEXT_TASK_FILE" ] || { echo "missing $NEXT_TASK_FILE"; return; }
+  grep -E '\$1|explicit' "$NEXT_TASK_FILE" | grep -E 'only that|one task' | grep -qi 'stop' \
+    || echo 'no line tying an explicit ID (`$1`) to running only that task and stopping'
+}
+
 [ -f "$SKILL_FILE" ] || { echo "FAIL missing $SKILL_FILE"; exit 1; }
 
 check "stage table has all 9 stages with 4 filled columns" stage_table
@@ -179,6 +193,8 @@ check "SKILL.md has no \"worktree\", \"gt create\", \"codex-rescue\" or \"adrDir
 check "Step 0 specifies a summary table, expansion of ⚠️ and changed tests, and the \"ok\" reply" summary_first
 check "Step 9 has 9a review, 9b fix, 9c publish" step9_substeps
 check "pr-reviewer output names Criteria, Blocking, Top 3 and the report file" reviewer_output
+check "next-task has no unconditional \"Stop after it\"" next_task_no_blanket_stop
+check "next-task says an explicit ID runs one task" next_task_explicit_id_stops
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
 echo "all passed"
