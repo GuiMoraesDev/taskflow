@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Checks the structure of skills/task-run/SKILL.md, one test per acceptance criterion.
+# SKILL_FILE overrides the file under test.
+#
+# Stop-tag convention (AC-2): the "## Hard stops" section lists every stop as a
+# list item carrying an id in backticks of the form `stop:<name>`, e.g.
+#   - `stop:criteria` - criteria still 📋 in discussion
+# Outside that section, every line containing "**stop", "**Stop" or "stops the
+# run" must carry one of those listed ids, in backticks, on the same line.
+#
+# To add a test: write a function that echoes nothing on success and a reason on
+# failure, then call `check "<name>" <function>` at the bottom.
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SKILL_FILE="${SKILL_FILE:-$ROOT/skills/task-run/SKILL.md}"
+
+failures=0
+
+# check <name> <function>: the function prints a reason when the test fails
+check() {
+  local name="$1" out
+  out="$("$2" 2>&1)"
+  if [ -z "$out" ]; then
+    echo "PASS $name"
+  else
+    echo "FAIL $name"
+    echo "$out" | sed 's/^/    /'
+    failures=$((failures + 1))
+  fi
+}
+
+# section <heading>: the lines under a "## " heading, up to the next "## " heading
+section() {
+  awk -v h="$1" '
+    /^## / { inside = ($0 == h || index($0, h " ") == 1); next }
+    inside { print }
+  ' "$SKILL_FILE"
+}
+
+stage_table() {
+  awk '
+    function trim(s) { gsub(/^[ \t*`]+|[ \t*`]+$/, "", s); return s }
+    /^\|/ {
+      n = split($0, c, "|")
+      if (!have) {
+        for (i = 2; i < n; i++) col[trim(c[i])] = i
+        if (("Needs" in col) && ("Exit" in col) && ("Stop" in col) && ("Chat" in col)) { have = 1; next }
+        delete col
+        next
+      }
+      st = trim(c[2])
+      ok = 1
+      split("Needs Exit Stop Chat", names, " ")
+      for (k = 1; k <= 4; k++) if (trim(c[col[names[k]]]) == "") ok = 0
+      if (ok) filled[st] = 1
+      next
+    }
+    have && !/^\|/ { done = 1 }
+    END {
+      if (!have) { print "no table with columns Needs, Exit, Stop and Chat"; exit }
+      split("GATE SETUP RED GREEN VERIFY SHIP REVIEW LOG NEXT", s, " ")
+      for (k = 1; k <= 9; k++) if (!(s[k] in filled)) print "stage " s[k] " missing or has an empty cell"
+    }
+  ' "$SKILL_FILE"
+}
+
+stops_listed() {
+  if ! grep -q '^## Hard stops' "$SKILL_FILE"; then
+    echo 'no "## Hard stops" section'
+    return
+  fi
+  local ids
+  ids="$(section "## Hard stops" | grep -E '^[[:space:]]*[-*] ' | grep -oE '`stop:[a-z0-9-]+`' | sort -u)"
+  [ -n "$ids" ] || { echo 'Hard stops lists no `stop:<id>` items'; return; }
+  awk '
+    /^## / { inside = (index($0, "## Hard stops") == 1) }
+    !inside { print NR ": " $0 }
+  ' "$SKILL_FILE" | grep -E '\*\*[Ss]top|stops the run' | while IFS= read -r line; do
+    local hit=0 id
+    for id in $ids; do
+      case "$line" in *"$id"*) hit=1 ;; esac
+    done
+    [ "$hit" = 1 ] || echo "untagged stop at line $line"
+  done
+}
+
+step_headings() {
+  local nums n
+  nums="$(section "## The cycle" | awk '/^```/ { f++; next } f == 1 && /^[0-9]+\. / { sub(/\..*/, ""); print }')"
+  [ -n "$nums" ] || { echo "no numbered steps in the cycle block"; return; }
+  for n in $nums; do
+    grep -qE "^## Step $n( |$)" "$SKILL_FILE" || echo "step $n has no \"## Step $n\" heading"
+  done
+}
+
+no_stop_example() {
+  awk '
+    tolower($0) ~ /no-stop example/ && !fence { armed = 1; next }
+    armed && /^[[:space:]]*$/ && !fence { next }
+    armed && /^```/ && !fence { fence = 1; count = 0; next }
+    fence && /^```/ { found = 1; exit }
+    fence { count++; next }
+    { armed = 0 }
+    END {
+      if (!found) print "no fenced block after a \"no-stop example\" line"
+      else if (count > 5) print "the no-stop example has " count " lines, over 5"
+    }
+  ' "$SKILL_FILE"
+}
+
+[ -f "$SKILL_FILE" ] || { echo "FAIL missing $SKILL_FILE"; exit 1; }
+
+check "stage table has all 9 stages with 4 filled columns" stage_table
+check "every \"stop\" phrase in a step appears in Hard stops" stops_listed
+check "every step in the cycle block has a ## Step N heading" step_headings
+check "the no-stop chat example is 5 lines or fewer" no_stop_example
+
+[ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
+echo "all passed"

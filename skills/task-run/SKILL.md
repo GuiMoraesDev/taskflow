@@ -10,11 +10,9 @@ whole cycle exists to prevent.
 
 **Don't stop until the owner is needed.** When a task is logged, take the next
 frontier task and run its cycle in the same turn. The owner sits once per pull
-request, up front, at its first task (step 0). After that, stop only at a hard
-stop - criteria still 📋, a new question, a test the sitting did not approve, a
-size over budget, a failing gate you cannot fix, an unresolved reviewer blocker,
-a 🙋 row, a merge - or when the frontier is empty. Say in a line which task you
-are starting; never end a turn on "should I start the next one?".
+request, up front, at its first task (step 0). After that, stop only at one of
+the [Hard stops](#hard-stops). Say in a line which task you are starting; never
+end a turn on "should I start the next one?".
 
 The one exception is `pullRequests.parallel: true` in `.claude/workflow.json`:
 then one task per **independent** pull request may run at once - see
@@ -24,6 +22,50 @@ still reviewed one at a time.
 The plan's `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md` live under the plan dir
 the `plan-start` skill's **Where plans live** section locates - possibly an
 Obsidian vault outside the repo.
+
+## Stages
+
+Only GATE and the hard stops talk at length; every other stage reports in its
+Chat budget.
+
+| Stage  | Needs                          | Does                                   | Exit                          | Stop                                    | Chat                         |
+| ------ | ------------------------------ | -------------------------------------- | ----------------------------- | --------------------------------------- | ---------------------------- |
+| GATE   | the task's pull request        | step 0: criteria, questions, sitting   | criteria ✅, tests approved   | `stop:criteria`, `stop:question`        | the sitting, in full         |
+| SETUP  | GATE passed                    | steps 1-2: branch, row 🔄              | on the branch, row 🔄         | none                                    | `▶ TASK-3 · PR #12 · ⚙️ sonnet` |
+| RED    | the approved test table        | step 3: tests in a subagent, run them  | each fails for its reason     | `stop:unapproved-test`, `stop:wrong-red` | `red 3/3 · AC-1..2`          |
+| GREEN  | red tests                      | step 4: implementation to green        | all pass, tests untouched     | `stop:wrong-red`                        | `green 3/3`                  |
+| VERIFY | green tests                    | steps 5-7: self-check, gates, size     | no alert, gates ✓, in budget  | `stop:test-alert`, `stop:gate`, `stop:size` | `gates ✓ · size 210/400 · 330/600` |
+| SHIP   | VERIFY passed                  | steps 8-9: commit, push, draft         | commit pushed to the draft    | none                                    | `✓ a1b2c3 pushed to draft #12` |
+| REVIEW | the pull request's last task   | step 9: `pr-reviewer`, mark ready      | no blocker, marked ready      | `stop:reviewer`, `stop:merge`           | `review ✓ · #12 ready`       |
+| LOG    | the commit hash                | step 10: row ✅, session-log entry     | entry appended                | none                                    | `logged TASK-3`              |
+| NEXT   | the plan's rows                | pick the frontier task                 | next task named               | `stop:owner-row`, `stop:empty-frontier` | `▶ TASK-4 ...`               |
+
+No-stop example - one task with nothing for the owner:
+
+```
+▶ TASK-3 · PR #12 · ⚙️ sonnet
+  red 3/3 · green 3/3 · gates ✓
+  size 210/400 · 330/600
+  ✓ a1b2c3 pushed to draft #12
+```
+
+Anything longer than this means a stop.
+
+## Hard stops
+
+The run stops for the owner only here. Each step's stop names its id.
+
+- `stop:criteria` - the pull request's criteria are still 📋 in discussion (step 0)
+- `stop:question` - a question is unanswered, new, or still unsure (step 0)
+- `stop:unapproved-test` - a test the approved table does not hold (step 3)
+- `stop:wrong-red` - a test fails for the wrong reason, or passes before the implementation (steps 3-4)
+- `stop:test-alert` - the Test changes check raises a ⚠️ alert (step 5)
+- `stop:gate` - a failing gate you cannot fix (step 6)
+- `stop:size` - the pull request is over a size budget (step 7)
+- `stop:reviewer` - a reviewer blocker still stands after the re-review (step 9)
+- `stop:owner-row` - the next task is a 🙋 row (next)
+- `stop:merge` - a merge only the owner can make is needed
+- `stop:empty-frontier` - no task is on the frontier (next)
 
 ## The cycle
 
@@ -62,7 +104,7 @@ inline pointers it leaves on the spots most worth the owner's eye.
 ## Step 0 - the gate
 
 First, the pull request the task belongs to. Its acceptance criteria in
-`TASKS.md` must read `✅ agreed`. If they are still 📋 in discussion, **stop**:
+`TASKS.md` must read `✅ agreed`. If they are still 📋 in discussion, **stop** `stop:criteria`:
 the task's tests have nothing to be derived from. Put the open criteria to the
 owner and discuss until they agree, as `plan-start` step 7 does, then mark them
 agreed and log it.
@@ -92,8 +134,8 @@ moment these questions are raised, and the reason they were not raised earlier.
 | State                              | Do                                                                                                                    |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Already answered                   | Proceed. Never re-ask - the owner may have answered it turns ago, unprompted. If the heading or status table still shows ⬜, flip it to ✅ first |
-| Unanswered                         | **Stop.** Put it to the owner with its recommendation, mark the question row and the task row 🚧, and wait           |
-| Answered, but you are still unsure | **Stop.** Mark 🚧 and say precisely what is still undetermined                                                          |
+| Unanswered                         | **Stop** `stop:question`. Put it to the owner with its recommendation, mark the question row and the task row 🚧, and wait           |
+| Answered, but you are still unsure | **Stop** `stop:question`. Mark 🚧 and say precisely what is still undetermined                                                          |
 
 **An unanswered question blocks its task.** Wait for the owner. The
 recommendation exists so their answer costs one word - that is its whole job.
@@ -184,6 +226,11 @@ owner comments or reviews `/review-feedback` has not logged yet - one
 count. If any, name the pull request and offer `/review-feedback <pr>` first.
 It is an offer: if the owner declines, carry on.
 
+## Step 2 - mark in progress
+
+Flip the task's row to 🔄 in `PROGRESS.md`. The pull request's row stays as it
+is until the push.
+
 ## Step 3 - red: the tests, in a subagent
 
 Spawn a `general-purpose` subagent with `model` set to the tier's value from
@@ -218,7 +265,7 @@ and say so rather than falling back to a Claude model.
 
 **Compare with the approved table.** The owner approved these tests at the
 sitting. A test the table does not hold, or one that asserts something other
-than its approved row, **stops the run**: put that test alone to the owner, its
+than its approved row, **stops the run** (`stop:unapproved-test`): put that test alone to the owner, its
 row and why the task needs it, and wait. A test changed to accommodate the
 implementation, rather than because a criterion says so, is a ⚠️ alert - see
 step 5.
@@ -264,7 +311,7 @@ not settle is a new question - step 0 puts it.
 
 When the diff touches a test, run the **Test changes** check from
 `standards-review` before the gates. It asks whether each test change follows a
-behaviour change or was bent to pass. A ⚠️ alert stops the run: put it in front
+behaviour change or was bent to pass. A ⚠️ alert stops the run (`stop:test-alert`): put it in front
 of the owner, with the coverage lost and the behaviour risk, and wait for their
 call. Do not answer an alert by rewriting the test again. Passing gates prove
 nothing about a test that was loosened to pass them.
@@ -310,7 +357,7 @@ held to `pullRequests.maxLines` (400 when unset); the total, which adds the
 counts toward neither. Exit 2 is a usage error or an unparsable config: fix it
 and measure again.
 
-Exit 1 is over a budget: **stop before committing.** Say which budget - code or
+Exit 1 is over a budget: **stop before committing** (`stop:size`). Say which budget - code or
 total - the count, which files carry it, and propose where the pull request
 splits - by topic or by file group, never through the middle of a behaviour.
 Splitting changes the plan, so the owner decides, and the new shape goes into
@@ -374,7 +421,7 @@ is fixed on the branch by a subagent on the task's model, spawned as in step 3,
 as its own commit. A finding that is a real bug goes red to green first, by
 `bug-red-test`: a test watched failing against the old behaviour, then the fix,
 then steps 6 to 8. Then the reviewer runs once more; anything still blocking
-stops the run for the owner before the pull request is marked ready. The final
+stops the run (`stop:reviewer`) for the owner before the pull request is marked ready. The final
 review's non-blocking findings go in the session log, and its top three feed
 the pointers below.
 
