@@ -15,6 +15,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILL_FILE="${SKILL_FILE:-$ROOT/skills/task-run/SKILL.md}"
 REVIEWER_FILE="${REVIEWER_FILE:-$ROOT/agents/pr-reviewer.md}"
 NEXT_TASK_FILE="${NEXT_TASK_FILE:-$ROOT/commands/next-task.md}"
+GRILLING_FILE="${GRILLING_FILE:-$ROOT/skills/plan-start/grilling.md}"
+PLAN_START_FILE="${PLAN_START_FILE:-$ROOT/skills/plan-start/SKILL.md}"
 
 failures=0
 
@@ -182,6 +184,17 @@ next_task_explicit_id_stops() {
     || echo 'no line tying an explicit ID (`$1`) to running only that task and stopping'
 }
 
+grilling_exit_test() {
+  [ -f "$GRILLING_FILE" ] || { echo "missing $GRILLING_FILE"; return; }
+  grep -qE '^#.*Exit test' "$GRILLING_FILE" || echo 'grilling.md has no heading containing "Exit test"'
+}
+
+plan_start_handback_limit() {
+  [ -f "$PLAN_START_FILE" ] || { echo "missing $PLAN_START_FILE"; return; }
+  awk '/^## / { inside = (index($0, "## 11.") == 1); next } inside { print }' "$PLAN_START_FILE" \
+    | grep -qiE '10 lines|ten lines' || echo 'step 11 does not mention "10 lines"'
+}
+
 [ -f "$SKILL_FILE" ] || { echo "FAIL missing $SKILL_FILE"; exit 1; }
 
 check "stage table has all 9 stages with 4 filled columns" stage_table
@@ -195,6 +208,8 @@ check "Step 9 has 9a review, 9b fix, 9c publish" step9_substeps
 check "pr-reviewer output names Criteria, Blocking, Top 3 and the report file" reviewer_output
 check "next-task has no unconditional \"Stop after it\"" next_task_no_blanket_stop
 check "next-task says an explicit ID runs one task" next_task_explicit_id_stops
+check "grilling.md has an \"Exit test\" section" grilling_exit_test
+check "plan-start step 11 states the 10-line limit" plan_start_handback_limit
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
 echo "all passed"

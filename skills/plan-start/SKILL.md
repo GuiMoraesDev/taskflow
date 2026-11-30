@@ -51,7 +51,7 @@ Before anything is written, follow `grilling.md` in this skill's folder: intervi
 the owner in rounds over the design tree of the work, each question carrying your
 recommended answer, until the frontier is empty and the owner confirms you share
 an understanding. The survey from step 2 is what lets you look facts up instead
-of asking them.
+of asking them. The grilling ends when the exit test in `grilling.md` passes.
 
 Its frontier is a frontier of **decisions**, not of tasks. Everything the
 grilling settles is harvested in the next step; anything the owner chooses to
@@ -203,10 +203,13 @@ A blocked task holds itself, not the run. Every ⬜ task whose blockers are sett
 
 ## 11. Hand back
 
-Report the plan as GitHub will show it: one line per pull request - title,
-branch, estimated size against the budget, criteria agreed - with its tasks
-beneath it, each with category and model. A pull request whose criteria are
-still 📋 holds its tasks off the frontier - name it and what is left to agree.
-Name the frontier - every task that could start now - and the model the first one needs, then stop. With stacks, show each as one chain; with `pullRequests.parallel`, say which frontier tasks sit on independent pull requests and could run together. Do not start it in the same turn.
+The hand-back is **10 lines or fewer**:
 
-Say how many questions are open and how many are ⚠️, but **do not ask them yet** - name the task each is attached to instead. If the owner volunteers answers now, take them and record them with their provenance.
+- one line per pull request - title, branch, estimated size against the budget, criteria state (a pull request still 📋 names what is left to agree);
+- the frontier - every task that could start now - and the model the first one needs; with stacks, each as one chain; with `pullRequests.parallel`, which frontier tasks could run together;
+- how many questions are open and how many are ⚠️;
+- the plan path.
+
+The full task tree stays in `TASKS.md` and `PROGRESS.md`; do not echo it. Then stop - do not start a task in the same turn.
+
+**Do not ask the questions yet** - each waits for its task. If the owner volunteers answers now, take them and record them with their provenance.
