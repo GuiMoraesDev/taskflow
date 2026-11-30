@@ -14,10 +14,7 @@ request, up front, at its first task (step 0). After that, stop only at one of
 the [Hard stops](#hard-stops). Say in a line which task you are starting; never
 end a turn on "should I start the next one?".
 
-The one exception is `pullRequests.parallel: true` in `.claude/workflow.json`:
-then one task per **independent** pull request may run at once - see
-[Parallel pull requests](#parallel-pull-requests). Still one task each, and
-still reviewed one at a time.
+With `pullRequests.parallel: true`, see [Routing](#routing): still one task per pull request, reviewed one at a time.
 
 The plan's `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md` live under the plan dir
 the `plan-start` skill's **Where plans live** section locates - possibly an

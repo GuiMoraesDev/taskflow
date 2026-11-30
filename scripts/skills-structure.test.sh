@@ -122,12 +122,18 @@ steps_links() {
   for name in $links; do
     [ -f "$dir/$name" ] || echo "link $name does not resolve"
   done
+  local slugs anchor
+  slugs="$(grep -E '^#+ ' "$SKILL_FILE" | sed -E 's/^#+ +//' | tr '[:upper:]' '[:lower:]' \
+    | LC_ALL=C sed -E 's/[^a-z0-9 -]//g; s/ /-/g')"
+  for anchor in $(grep -oE '\]\(#[^)]+\)' "$SKILL_FILE" | sed -E 's/^\]\(#//; s/\)$//' | sort -u); do
+    printf '%s\n' "$slugs" | grep -qx -- "$anchor" || echo "anchor #$anchor does not resolve"
+  done
 }
 
 no_rare_terms() {
   awk '
     /^## / { inside = (index($0, "## Routing") == 1) }
-    !inside && /worktree|gt create|codex-rescue|adrDir/ { print "line " NR ": " $0 }
+    !inside && /worktree|gt create|codex-rescue|adrDir|Parallel pull requests/ { print "line " NR ": " $0 }
   ' "$SKILL_FILE"
 }
 
