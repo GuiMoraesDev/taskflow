@@ -87,7 +87,7 @@ Then, in the repo you want to use it on:
 | --- | --- |
 | `init-workflow` | Reads your repo's scripts and layout, asks what it can't figure out (models, diagrams, pull-request conventions), then writes `.claude/workflow.json` and the workflow section of `CLAUDE.md`. Running it again asks only about what changed |
 | `plan-start` | Grills you on the design, then writes the four plan docs: the scope, the pull requests, their acceptance criteria, one-commit tasks with their tests, and the open questions, each with a recommendation |
-| `task-run` | Holds one sitting with you per pull request, up front - its questions, then every task's tests - then runs each task from the failing tests to the commit and pull request, carrying on until it needs you |
+| `task-run` | Holds one sitting with you per pull request, up front - its questions, then every task's tests - then opens with a summary table (⚠️ questions and changed tests in full) and runs each task as stages (GATE → RED → GREEN → VERIFY → SHIP → REVIEW → LOG → NEXT), each with a chat budget, loading rare paths from `skills/task-run/steps/`, carrying on until it needs you |
 | `bug-red-test` | Proves a regression test fails against the old behaviour before the fix ships |
 | `docs-sync` | Goes through your docs checklist, plus the glossary and diagrams if your repo has them |
 | `standards-review` | Checks a diff against the standards in your `CLAUDE.md`, and warns you when a test was bent to pass instead of updated with the behaviour |

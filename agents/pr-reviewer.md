@@ -44,19 +44,34 @@ pass. Everything else is non-blocking.
 
 ## Return
 
-Exactly this, nothing more:
+Exactly these four sections, in this order, nothing more. You write no file:
+the session saves your whole output to `<plan dir>/<project>/reviews/PR-<n>.md`
+and shows only the first three sections in chat, so they must stand alone.
 
 ```
-Criteria
+## Criteria
+<met>/<total> met
 - AC-<n> met - <file:line> <one-line evidence>
 - AC-<n> not met - <file:line or "nothing found"> <what is missing>
 
+## Blocking
+1. [blocking] <smell|anti-pattern|poor implementation|improvement> <file:line> - <one-sentence pointer>. Fix: <suggested fix>.
+(or "none")
+
+## Top 3
+1. [non-blocking] <smell|anti-pattern|poor implementation|improvement> <file:line> - <one-sentence pointer>. Fix: <suggested fix>.
+
+## Full report
 Findings (<shown> of <total>, <cut> cut)
-1. [blocking|non-blocking] <smell|anti-pattern|poor implementation|improvement> <file:line> - <one-sentence pointer>. Fix: <suggested fix>.
+1. [blocking|non-blocking] <kind> <file:line> - <one-sentence pointer>. Fix: <suggested fix>.
 ```
 
+**Blocking** lists every blocking finding. **Top 3** holds the three most
+important non-blocking findings, fewer when there are fewer, or `none`.
+**Full report** holds the whole ranked list and anything else worth keeping.
 Cut counts findings left out by the 10-finding cap or as too trivial to raise;
-out-of-scope findings are dropped, not counted. One line per criterion; one or two lines per finding. Each finding's first
-sentence stands alone - the caller posts the top three non-blocking ones as
-inline pointers. With no findings, write `Findings: none` and do not manufacture
-a nit.
+out-of-scope findings are dropped, not counted. One line per criterion; one or
+two lines per finding. Each finding's first sentence stands alone - the caller
+posts the Top 3 as inline pointers. With no findings, write `none` under
+Blocking and Top 3 and `Findings: none` under Full report, and do not
+manufacture a nit.

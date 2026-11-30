@@ -69,6 +69,7 @@ npm run check          # the pre-commit gates
 npm run size:test      # scripts/pr-size.js
 npm run guard:test     # hooks/guard-signature.py
 npm run manifest:test  # command manifests against the directory rules
+npm run skills:test     # skill and command files against the stage-machine structure
 ```
 
 ## Which doc owns what
