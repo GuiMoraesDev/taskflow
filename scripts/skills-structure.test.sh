@@ -127,6 +127,16 @@ no_rare_terms() {
   ' "$SKILL_FILE"
 }
 
+summary_first() {
+  local body
+  body="$(section "## Step 0")"
+  printf '%s\n' "$body" | grep -q 'summary table' || echo 'no "summary table"'
+  printf '%s\n' "$body" | grep '⚠️' | grep -q 'in full' || echo 'no line with both "⚠️" and "in full"'
+  printf '%s\n' "$body" | grep 'changed test' | grep -qE 'in full|expanded' || echo 'no "changed test" line with "in full" or "expanded"'
+  printf '%s\n' "$body" | grep -q '"ok"' || echo 'no "ok" reply'
+  printf '%s\n' "$body" | grep 'name' | grep -q 'rows' || echo 'no line naming the rows to open'
+}
+
 [ -f "$SKILL_FILE" ] || { echo "FAIL missing $SKILL_FILE"; exit 1; }
 
 check "stage table has all 9 stages with 4 filled columns" stage_table
@@ -135,6 +145,7 @@ check "every step in the cycle block has a ## Step N heading" step_headings
 check "the no-stop chat example is 5 lines or fewer" no_stop_example
 check "every steps/*.md link in SKILL.md resolves" steps_links
 check "SKILL.md has no \"worktree\", \"gt create\", \"codex-rescue\" or \"adrDir\" outside the routing table" no_rare_terms
+check "Step 0 specifies a summary table, expansion of ⚠️ and changed tests, and the \"ok\" reply" summary_first
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
 echo "all passed"

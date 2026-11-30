@@ -30,7 +30,7 @@ Chat budget.
 
 | Stage  | Needs                          | Does                                   | Exit                          | Stop                                    | Chat                         |
 | ------ | ------------------------------ | -------------------------------------- | ----------------------------- | --------------------------------------- | ---------------------------- |
-| GATE   | the task's pull request        | step 0: criteria, questions, sitting   | criteria ✅, tests approved   | `stop:criteria`, `stop:question`        | the sitting, in full         |
+| GATE   | the task's pull request        | step 0: criteria, questions, sitting   | criteria ✅, tests approved   | `stop:criteria`, `stop:question`        | summary table, ⚠️ and changed tests in full |
 | SETUP  | GATE passed                    | steps 1-2: branch, row 🔄              | on the branch, row 🔄         | none                                    | `▶ TASK-3 · PR #12 · ⚙️ sonnet` |
 | RED    | the approved test table        | step 3: tests in a subagent, run them  | each fails for its reason     | `stop:unapproved-test`, `stop:wrong-red` | `red 3/3 · AC-1..2`          |
 | GREEN  | red tests                      | step 4: implementation to green        | all pass, tests untouched     | `stop:wrong-red`                        | `green 3/3`                  |
@@ -84,7 +84,7 @@ Read a steps file only when its row applies to the task or the config.
 
 ```
 0. The gate. At a pull request's first task, the sitting: its questions, then
-   every task's test table, in one message ──► approved? the rest runs through
+   a summary table, in one message ──► approved? the rest runs through
 1. Work on the pull request's branch, never the default branch
 2. Mark the row 🔄 in PROGRESS.md
 3. Red: a subagent on the task's model writes the tests, nothing else
@@ -123,9 +123,15 @@ owner and discuss until they agree, as `plan-start` step 7 does, then mark them
 agreed and log it.
 
 **The sitting.** At the pull request's first task, put to the owner, in one
-message: first the open questions of every task in the pull request, each with
-its recommendation; then every task's test table, from the tests `TASKS.md`
-names for it:
+message, a summary table: first a row per open question of every task in the
+pull request - id, mark, recommended answer - then a row per task - id, model,
+test count, the criteria its tests cover, from the tests `TASKS.md` names.
+Below it, in full, only what cannot pass on a line:
+
+- each ⚠️ question in full, leading with what the wrong answer costs;
+- each changed test in full: what it asserted before and why that changes.
+
+An opened task row is its test table:
 
 | Test | Covers | Why it matters |
 | ---- | ------ | -------------- |
@@ -133,13 +139,14 @@ names for it:
 
 - **Why it matters** says what regression it would catch, in a phrase. A test
   you cannot justify that way does not belong in the plan.
-- A **changed** test says what it asserted before and why that changes.
 - An agreed criterion with no test, or a test with no criterion, is a gap. Say
-  so. A task that declares No new test gives the reason.
+  so in the summary. A task that declares No new test gives the reason there.
 
-An answer that changes a test puts that row again. Log the approval with its
-provenance; then later tasks of the pull request pass this gate straight
-through, unless a question arose after the sitting - put that one alone.
+The owner replies "ok" to accept every row, or names the rows to open; an
+opened row is shown in full and comes back for approval. An answer that
+changes a test reopens that row. Log the approval with its provenance; then
+later tasks of the pull request pass this gate straight through, unless a
+question arose after the sitting - put that one alone.
 
 For each question, act on its state in `QUESTIONS.md` - the sitting is the only
 moment these questions are raised, and the reason they were not raised earlier.
