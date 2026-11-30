@@ -36,7 +36,7 @@ Chat budget.
 | GREEN  | red tests                      | step 4: implementation to green        | all pass, tests untouched     | `stop:wrong-red`                        | `green 3/3`                  |
 | VERIFY | green tests                    | steps 5-7: self-check, gates, size     | no alert, gates ✓, in budget  | `stop:test-alert`, `stop:gate`, `stop:size` | `gates ✓ · size 210/400 · 330/600` |
 | SHIP   | VERIFY passed                  | steps 8-9: commit, push, draft         | commit pushed to the draft    | none                                    | `✓ a1b2c3 pushed to draft #12` |
-| REVIEW | the pull request's last task   | step 9: `pr-reviewer`, mark ready      | no blocker, marked ready      | `stop:reviewer`, `stop:merge`           | `review ✓ · #12 ready`       |
+| REVIEW | the pull request's last task   | step 9: 9a review, 9b fix, 9c publish | no blocker, marked ready      | `stop:reviewer`, `stop:merge`           | `review ✓ · #12 ready`       |
 | LOG    | the commit hash                | step 10: row ✅, session-log entry     | entry appended                | none                                    | `logged TASK-3`              |
 | NEXT   | the plan's rows                | pick the frontier task                 | next task named               | `stop:owner-row`, `stop:empty-frontier` | `▶ TASK-4 ...`               |
 
@@ -392,6 +392,33 @@ change: a task that moves files **and** fixes a defect is a `fix`, not a
 
 ## Step 9 - the pull request
 
+On the last task of a pull request, or a task alone in one, review, fix and
+publish are separate sub-steps: 9a and 9b run before the pull request is marked
+ready, 9c publishes. Any other task goes straight to 9c.
+
+### 9a - review
+
+**Review before ready.** Before `gh pr ready`, or before opening a lone pull
+request ready, spawn the `pr-reviewer` agent with `model` set to `models.deep`,
+passing the base from step 1, the pull request's criteria verbatim and the path
+to the repo's `CLAUDE.md`. A Codex `models.deep`: see
+Routing. The reviewer writes nothing; the session saves its whole output to
+`<plan dir>/<project>/reviews/PR-<n>.md`, and only its **Criteria**,
+**Blocking** and **Top 3** sections enter the chat.
+
+### 9b - fix
+
+Each blocking finding
+is fixed on the branch by a subagent on the task's model, spawned as in step 3,
+as its own commit. A finding that is a real bug goes red to green first, by
+`bug-red-test`: a test watched failing against the old behaviour, then the fix,
+then steps 6 to 8. Then the reviewer runs once more, saved as in 9a; anything still blocking
+stops the run (`stop:reviewer`) for the owner before the pull request is marked ready. The final
+review's non-blocking findings go in the session log, and its top three feed
+the pointers in 9c.
+
+### 9c - publish
+
 Push the branch. What happens next depends on where the task sits in its pull
 request:
 
@@ -401,19 +428,6 @@ request:
 | In the middle | Nothing more - the push adds its commit to the open draft |
 | The last | Mark it ready for review (`gh pr ready`) and update the body |
 | Alone in its pull request | Open it ready for review |
-
-**Review before ready.** Before `gh pr ready`, or before opening a lone pull
-request ready, spawn the `pr-reviewer` agent with `model` set to `models.deep`,
-passing the base from step 1, the pull request's criteria verbatim and the path
-to the repo's `CLAUDE.md`. A Codex `models.deep`: see
-Routing. Each blocking finding
-is fixed on the branch by a subagent on the task's model, spawned as in step 3,
-as its own commit. A finding that is a real bug goes red to green first, by
-`bug-red-test`: a test watched failing against the old behaviour, then the fix,
-then steps 6 to 8. Then the reviewer runs once more; anything still blocking
-stops the run (`stop:reviewer`) for the owner before the pull request is marked ready. The final
-review's non-blocking findings go in the session log, and its top three feed
-the pointers below.
 
 On a stack, see Routing.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the structure of skills/task-run/SKILL.md, one test per acceptance criterion.
-# SKILL_FILE overrides the file under test.
+# SKILL_FILE overrides the file under test; REVIEWER_FILE overrides agents/pr-reviewer.md.
 #
 # Stop-tag convention (AC-2): the "## Hard stops" section lists every stop as a
 # list item carrying an id in backticks of the form `stop:<name>`, e.g.
@@ -13,6 +13,7 @@
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SKILL_FILE="${SKILL_FILE:-$ROOT/skills/task-run/SKILL.md}"
+REVIEWER_FILE="${REVIEWER_FILE:-$ROOT/agents/pr-reviewer.md}"
 
 failures=0
 
@@ -137,6 +138,36 @@ summary_first() {
   printf '%s\n' "$body" | grep 'name' | grep -q 'rows' || echo 'no line naming the rows to open'
 }
 
+# sub_step <prefix>: the lines from a "### <prefix>" heading in Step 9 to the next heading
+sub_step() {
+  section "## Step 9" | awk -v p="### $1" '
+    /^#/ { inside = (index($0, p) == 1) }
+    inside { print }
+  '
+}
+
+step9_substeps() {
+  local pair id word body
+  for pair in 9a:review 9b:fix 9c:publish; do
+    id="${pair%%:*}" word="${pair#*:}"
+    body="$(sub_step "$id")"
+    if [ -z "$body" ]; then
+      echo "no \"### $id\" heading in Step 9"
+    elif ! printf '%s\n' "$body" | grep -qi "$word"; then
+      echo "### $id does not mention \"$word\""
+    fi
+  done
+}
+
+reviewer_output() {
+  [ -f "$REVIEWER_FILE" ] || { echo "missing $REVIEWER_FILE"; return; }
+  local label
+  for label in "Criteria" "Blocking" "Top 3"; do
+    grep -qE "^(#+ +)?$label\b" "$REVIEWER_FILE" || echo "pr-reviewer has no \"$label\" heading or label"
+  done
+  section "## Step 9" | grep -q 'reviews/PR-' || echo 'Step 9 does not mention "reviews/PR-"'
+}
+
 [ -f "$SKILL_FILE" ] || { echo "FAIL missing $SKILL_FILE"; exit 1; }
 
 check "stage table has all 9 stages with 4 filled columns" stage_table
@@ -146,6 +177,8 @@ check "the no-stop chat example is 5 lines or fewer" no_stop_example
 check "every steps/*.md link in SKILL.md resolves" steps_links
 check "SKILL.md has no \"worktree\", \"gt create\", \"codex-rescue\" or \"adrDir\" outside the routing table" no_rare_terms
 check "Step 0 specifies a summary table, expansion of ⚠️ and changed tests, and the \"ok\" reply" summary_first
+check "Step 9 has 9a review, 9b fix, 9c publish" step9_substeps
+check "pr-reviewer output names Criteria, Blocking, Top 3 and the report file" reviewer_output
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
 echo "all passed"
