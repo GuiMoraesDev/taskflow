@@ -97,7 +97,6 @@ Then, in the repo you want to use it on:
 | Agent | Tier | What it does |
 | --- | --- | --- |
 | `pr-reviewer` | deep | Reviews a pull request against its criteria and flags ranked issues before it is marked ready |
-| `gate-runner` | mechanical | Runs lint, types, unit and e2e tests and reports only the failures |
 
 ### Hooks
 

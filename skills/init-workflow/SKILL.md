@@ -121,13 +121,13 @@ Say what each choice costs in the option description, so the answer is informed:
   decide whether the task is done. If the repo has no unit suite, there are no
   gates to lean on: recommend `sonnet` instead and say why. Offer a Codex model,
   such as `gpt-6-luna`, only when the Codex plugin is installed: the tier then
-  runs through `codex:codex-rescue`, `gate-runner` included.
+  runs through `codex:codex-rescue`.
 
 The 🙋 **human** tier is fixed and takes no model - a merge, a login, a
 credential. It exists so those steps are tracked rather than assumed.
 
-The mapping drives this plugin's agents too, not just task rows: `gate-runner`
-runs on `mechanical`. So an answer here is a standing cost decision, not a
+The mapping drives this plugin's agents too, not just task rows: `pr-reviewer`
+runs on `deep`. So an answer here is a standing cost decision, not a
 per-task one.
 
 Four questions is the cap on one `AskUserQuestion` call, and the three tiers plus

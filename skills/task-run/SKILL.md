@@ -279,14 +279,11 @@ extra flags or paths after `--` (`npm run test:unit -- src/foo.test.ts`). When
 no script fits, add one to `package.json` rather than calling the binary
 (`npx eslint`, `npx tsc`) directly.
 
-Delegate the run to the `gate-runner` agent, spawned with `model` set to
-`models.mechanical` from the config - it reports failures, not thousands of lines
-of passing output.
-
-When `models.mechanical` is a Codex model, no Claude agent can run on it. Spawn
-`codex:codex-rescue` with `--model <value>` instead, and paste the gate-runner's
-procedure and report format into its prompt along with the instruction to edit
-nothing.
+Run them in this session, each to completion even if an earlier one failed.
+Say whether the diff or the task decided e2e. Edit nothing to get past a
+failure. Report each gate as **pass** with a one-line count, or **fail** with
+the failing test names and the error trimmed to its cause. End with
+`ALL GREEN` or `BLOCKED: <gate>`.
 
 If lint fixed files, those changes go in the same commit.
 
@@ -369,7 +366,7 @@ request:
 request ready, spawn the `pr-reviewer` agent with `model` set to `models.deep`,
 passing the base from step 1, the pull request's criteria verbatim and the path
 to the repo's `CLAUDE.md`. A Codex `models.deep` runs it through
-`codex:codex-rescue` as step 6 does for the gate-runner. Each blocking finding
+`codex:codex-rescue` as step 3 does. Each blocking finding
 is fixed on the branch by a subagent on the task's model, spawned as in step 3,
 as its own commit. A finding that is a real bug goes red to green first, by
 `bug-red-test`: a test watched failing against the old behaviour, then the fix,
@@ -427,8 +424,8 @@ plan says - take them one after the other.
 - One worktree per pull request, on its branch:
   `git worktree add ../<repo>-<branch> <branch>`. The subagent works there and
   nowhere else, and its prompt names the path.
-- Spawn the red subagents together in one message, and later the green ones and
-  the `gate-runner`s. Each runs on its own task's model.
+- Spawn the red subagents together in one message, and later the green ones.
+  Each runs on its own task's model.
 - Every owner stop stays in this session and takes **one pull request at a
   time**, named at the top: the sitting, a new question or test, a size over
   budget, a reviewer blocker. A second pull request waits at its stop until the
