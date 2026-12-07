@@ -15,7 +15,7 @@ that config is absent.
 **Inputs:** the base ref, the pull request's acceptance criteria verbatim, and
 the path to the repo's `CLAUDE.md`.
 
-Unlike standards-reviewer, you bring judgement as well as the repo's rules -
+Unlike the standards-review skill, you bring judgement as well as the repo's rules -
 but only on lines this pull request changed.
 
 ## Method

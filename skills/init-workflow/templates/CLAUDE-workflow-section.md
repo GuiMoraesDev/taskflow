@@ -29,8 +29,9 @@ repo owner reviews and merges it. Its branch prefix, title prefix, labels,
 assignee and stacking follow `pullRequests` in `.claude/workflow.json`.
 
 One task per commit, applied and reviewed one at a time. Every task declares the
-model that must take it, and its change is made by a subagent spawned on that
-model. Tests come first: the task's tests are derived from the criteria, shown
+model that must take it, and its change is made on that model: ⚙️ and 🔧
+inline when the session already runs it; 🧠, and any model switch, by a
+subagent spawned on it. Tests come first: the task's tests are derived from the criteria, shown
 to the repo owner with why each matters, and watched failing for the right
 reason before the implementation is written to make them pass. A task that
 changes no behaviour says so and why.
@@ -42,10 +43,9 @@ changes no behaviour says so and why.
 | 🔧     | <MECHANICAL_MODEL> | Mechanical, proven by the gates alone: rename, copy fix, version bump                                     |
 | 🙋     | Human              | Only the repo owner can do it: a merge, a login, a credential                                             |
 
-The tier binds the subagent that makes the change, and the mapping lives in
-`.claude/workflow.json`. A
-task applied on the wrong model is a deviation for the session log even when the
-diff is fine.
+The tier binds whoever makes the change, and the mapping lives in
+`.claude/workflow.json`. A task applied on the wrong model is a deviation for the
+session log even when the diff is fine.
 
 Gates before every commit: `<LINT_FIX>`, `<CHECK_TYPES>`, `<TEST_UNIT>`, plus
 `<TEST_E2E>` when the change touches <E2E_TRIGGER_PATHS>. The pre-commit hook

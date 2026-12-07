@@ -10,8 +10,12 @@ description: Verify the docs still describe the code - and the diagrams too, whe
 `.claude/workflow.json` `docsChecklist` lists each doc and what it owns. Walk
 every row, and verify it against the change - not against your memory of it.
 
-Report per row: **still true** / **updated** / **outstanding**. No row is skipped
-silently.
+Verify a claim by grepping the symbols, keys, commands and constants it names. A
+claim you cannot verify is a finding, not an assumption.
+
+Report one row per surface: **still true** / **stale** (the claim, and what is
+true instead) / **unverifiable** (why). After an edit, **updated** or
+**outstanding** replaces **stale**. No row is skipped silently.
 
 ## 1a. The glossary, if there is one
 
@@ -80,12 +84,6 @@ and not the history it replaced.
 - Say it once. One statement per point, tables over prose, no recap paragraph,
   no "this document describes".
 
-## 5. Delegating the sweep
-
-For a checklist of more than two docs, hand it to the `docs-diagram-auditor`
-agent, spawned with `model` set to `models.surface` from `.claude/workflow.json`.
-The agent's frontmatter model is the fallback for a repo with no config.
-
-## 6. Commit shape
+## 5. Commit shape
 
 A diagram-only change is its own `docs:` commit, with nothing else in it.

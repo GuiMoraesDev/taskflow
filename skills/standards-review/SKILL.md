@@ -80,10 +80,17 @@ which change justifies it.
 
 ## Reporting
 
-Findings ranked most-severe first, each with the file, the line, and the concrete
-consequence. Any test-change alert comes first. Say plainly when nothing failed - a
-clean diff is a result, not a reason to invent a nit.
+Read the surrounding file for every hunk - a single-caller helper is invisible
+from the hunk alone. Keep a finding only if it survives a competent reader's
+objection.
 
-For a broad diff, delegate to the `standards-reviewer` agent - spawned with
-`model` set to `models.deep` from `.claude/workflow.json` - and relay what it
-found.
+A finding names the file, the line, the rule it breaks and the concrete
+consequence, specific enough to fix without a conversation. Rank them
+most-severe first, with any test-change alert ahead of the rest.
+
+Not findings: style the repo already accepts, a rule broken on an untouched line,
+a preference `CLAUDE.md` does not state, or a suggestion whose only argument is
+symmetry.
+
+End with one line naming what was checked and found clean. Say plainly when
+nothing failed - a clean diff is a result, not a reason to manufacture a nit.

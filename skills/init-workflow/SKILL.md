@@ -121,15 +121,13 @@ Say what each choice costs in the option description, so the answer is informed:
   decide whether the task is done. If the repo has no unit suite, there are no
   gates to lean on: recommend `sonnet` instead and say why. Offer a Codex model,
   such as `gpt-6-luna`, only when the Codex plugin is installed: the tier then
-  runs through `codex:codex-rescue`, `gate-runner` included.
+  runs through `codex:codex-rescue`.
 
 The 🙋 **human** tier is fixed and takes no model - a merge, a login, a
 credential. It exists so those steps are tracked rather than assumed.
 
-The mapping drives this plugin's agents too, not just task rows: `plan-architect`
-and `standards-reviewer` run on `deep`, `docs-diagram-auditor` on `surface`,
-`gate-runner` on `mechanical`. So an answer here is a standing cost decision, not
-a per-task one.
+The mapping drives `pr-reviewer` too, on `deep`, not just task rows. So an
+answer here is a standing cost decision, not a per-task one.
 
 Four questions is the cap on one `AskUserQuestion` call, and the three tiers plus
 step 3 fill it. So one thing you cannot infer needs a **second, separate ask**:
@@ -165,7 +163,7 @@ another question - state which you inferred:
   text formats (mermaid, d2, plantuml), which diff and render like source.
 
 If they choose **None**, say plainly what turns off: `docs-sync` skips its diagram
-section, and the `docs-diagram-auditor` agent checks prose only.
+section and checks prose only.
 
 ## 4. Ask the pull-request conventions
 

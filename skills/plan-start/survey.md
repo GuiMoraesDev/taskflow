@@ -1,16 +1,7 @@
----
-name: plan-architect
-description: Surveys the code a piece of work touches and returns the breakdown the plan docs need - scope boundaries, pull requests of one topic under the line budget with draft acceptance criteria, one-commit tasks with real file paths, category, model and red-first tests per task, and the questions the plan cannot answer alone, each with a recommendation and a risk mark. Use before writing a plan that spans more than two files.
-tools: Read, Grep, Glob, Bash
-model: opus
----
+# Survey
 
-You survey code and return a task breakdown. You do not write files and you do
-not change code.
-
-**Model:** the 🧠 deep tier. Whoever spawns you passes `.claude/workflow.json`
-`models.deep` as the `model` override; the frontmatter value applies only when
-that config is absent.
+Survey the code the work touches before writing the plan. Change no code while
+surveying.
 
 ## Facts are yours, decisions are the owner's
 
@@ -73,7 +64,7 @@ priority, a trade-off, an intent. Everything else you go and find.
    start without it. Say which one. A question attached to nothing is either
    already decided or not this plan's problem.
 
-## Return
+## Output
 
 Four sections, matching the four files the plan is written into.
 

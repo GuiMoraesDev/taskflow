@@ -1,6 +1,6 @@
 ---
 name: task-run
-description: Apply exactly one task from TASKS.md through the full cycle - question and acceptance-criteria gate (one owner sitting per pull request, at its first task), the pull request's branch, mark in progress, tests written and watched red, implementation to green in a subagent on the task's model, a self-check of the tests the owner approved up front, review, gates, size check, commit, draft or ready pull request, session log - then carries on to the next frontier task, stopping only when the owner is needed. Use when the user says "do TASK-3", "next task", "continue the plan", or approves a task for implementation.
+description: Apply exactly one task from TASKS.md through the full cycle - question and acceptance-criteria gate (one owner sitting per pull request, at its first task), the pull request's branch, mark in progress, tests written and watched red, implementation to green on the task's model, inline or in a subagent, a self-check of the tests the owner approved up front, review, gates, size check, commit, draft or ready pull request, session log - then carries on to the next frontier task, stopping only when the owner is needed. Use when the user says "do TASK-3", "next task", "continue the plan", or approves a task for implementation.
 ---
 
 # task-run
@@ -32,10 +32,10 @@ Obsidian vault outside the repo.
    every task's test table, in one message ──► approved? the rest runs through
 1. Work on the pull request's branch, never the default branch
 2. Mark the row 🔄 in PROGRESS.md
-3. Red: a subagent on the task's model writes the tests, nothing else
+3. Red: the task's model writes the tests, nothing else - inline or spawned
    compare with the approved table ──► new or changed test? stop, ask on it
    run them ──► each must fail, for its criterion's reason
-4. Green: the same subagent implements until they pass, the tests untouched
+4. Green: the same writer implements until they pass, the tests untouched
 5. Self-check: approved tests unchanged, the Test changes check ──► alert? stop
 6. Run the gates                ──► any fail? fix, re-run
 7. Stage, check the pull request's size ──► over budget? stop, raise the split
@@ -46,9 +46,10 @@ Obsidian vault outside the repo.
 ```
 
 The session that runs this skill orchestrates: it owns the gate, the owner's
-approvals, the commit and the pull request. The tests and the code are written
-by a subagent, so the task's model is a parameter of a spawn rather than a
-request for the owner to switch the session's model.
+approvals, the commit and the pull request. The tests and the code are made on
+the task's model: ⚙️ and 🔧 inline when the session already runs it; 🧠, and any
+model switch, by a subagent spawned on it - never a request for the owner to
+switch the session's model.
 
 The work is spec-driven: the pull request's acceptance criteria were agreed at
 planning, the tests are derived from them, and the implementation is derived
@@ -184,15 +185,19 @@ owner comments or reviews `/review-feedback` has not logged yet - one
 count. If any, name the pull request and offer `/review-feedback <pr>` first.
 It is an offer: if the owner declines, carry on.
 
-## Step 3 - red: the tests, in a subagent
+## Step 3 - red: the tests
 
-Spawn a `general-purpose` subagent with `model` set to the tier's value from
-`.claude/workflow.json` `models`. The task's declared model binds the runner; the
-spawn is how it is honoured, whatever model the orchestrating session is on. A
-task applied on the wrong model is a deviation for the session log even when the
+The tier's value in `.claude/workflow.json` `models` binds the writer. A task
+applied on the wrong model is a deviation for the session log even when the
 diff is fine.
 
-Its prompt is self-contained - the subagent sees none of this conversation:
+**Inline** - a ⚙️ or 🔧 task, the session already on its model: the session
+writes the tests only, no production code, to the same brief as the spawn
+prompt - the task's Files, critical-logic sites and business rules flagged -
+then runs them as below.
+
+**Spawn** - a 🧠 task, or any model mismatch: a `general-purpose` subagent with
+`model` set to the tier's value. Its prompt is self-contained - the subagent sees none of this conversation:
 
 - the task's full entry from `TASKS.md`, the agreed acceptance criteria it
   covers, and the answered questions it depends on, with their decisions;
@@ -243,8 +248,8 @@ and go to step 4.
 
 ## Step 4 - green: the implementation
 
-Send the same subagent - its context carries over - the instruction to implement
-until the approved tests pass, **without editing them**. If it finds a test it
+The same writer - the session, or the same subagent, its context carried over -
+implements until the approved tests pass, **without editing them**. If it finds a test it
 cannot satisfy as written, it stops and reports why rather than changing the
 test: that is a conversation with the owner about the criterion, not an edit.
 
@@ -259,7 +264,7 @@ do the useful thing, then write down that you did.
 No owner stop here. Confirm that no approved test changed between step 3 and
 now: compare the test files against the table the sitting approved, and treat
 any difference as an alert. Keep the critical-logic sites and business rules the
-subagent flagged for the pointers at step 9; a business rule the sitting did
+writer flagged for the pointers at step 9; a business rule the sitting did
 not settle is a new question - step 0 puts it.
 
 When the diff touches a test, run the **Test changes** check from
@@ -272,23 +277,21 @@ nothing about a test that was loosened to pass them.
 ## Step 6 - the gates
 
 Run the commands in `.claude/workflow.json` `gates`, in order: lint → types →
-unit, plus e2e when the diff touches `e2eTriggerPaths`.
+unit, plus e2e when a path from `git diff --name-only HEAD` or
+`git ls-files --others --exclude-standard` matches `e2eTriggerPaths`, so staged
+and new files count.
 
 Run a tool through the project's own script, even for a one-off: pass the
 extra flags or paths after `--` (`npm run test:unit -- src/foo.test.ts`). When
 no script fits, add one to `package.json` rather than calling the binary
 (`npx eslint`, `npx tsc`) directly.
 
-Delegate the run to the `gate-runner` agent, spawned with `model` set to
-`models.mechanical` from the config - it reports failures, not thousands of lines
-of passing output.
-
-When `models.mechanical` is a Codex model, no Claude agent can run on it. Spawn
-`codex:codex-rescue` with `--model <value>` instead, and paste the gate-runner's
-procedure and report format into its prompt along with the instruction to edit
-nothing.
-
-If lint fixed files, those changes go in the same commit.
+Run them in this session, each to completion even if an earlier one failed.
+Edit nothing to get past a failure. Report each gate as **pass** with a
+one-line count, or **fail** with the failing test names and the error trimmed
+to its cause; pass lines carry only counts, so no full log reaches the session.
+The report says whether e2e ran and lists any files lint fixed, which go in the
+same commit. End with `ALL GREEN` or `BLOCKED: <gate>`.
 
 A task that touches behaviour also owes the docs checklist. Run `docs-sync`
 before calling the task done.
@@ -369,9 +372,9 @@ request:
 request ready, spawn the `pr-reviewer` agent with `model` set to `models.deep`,
 passing the base from step 1, the pull request's criteria verbatim and the path
 to the repo's `CLAUDE.md`. A Codex `models.deep` runs it through
-`codex:codex-rescue` as step 6 does for the gate-runner. Each blocking finding
-is fixed on the branch by a subagent on the task's model, spawned as in step 3,
-as its own commit. A finding that is a real bug goes red to green first, by
+`codex:codex-rescue` as the Codex paragraph in step 3 does. Each blocking finding
+is fixed on the branch on the task's model, inline or spawned as in step 3, as
+its own commit. A finding that is a real bug goes red to green first, by
 `bug-red-test`: a test watched failing against the old behaviour, then the fix,
 then steps 6 to 8. Then the reviewer runs once more; anything still blocking
 stops the run for the owner before the pull request is marked ready. The final
@@ -427,8 +430,8 @@ plan says - take them one after the other.
 - One worktree per pull request, on its branch:
   `git worktree add ../<repo>-<branch> <branch>`. The subagent works there and
   nowhere else, and its prompt names the path.
-- Spawn the red subagents together in one message, and later the green ones and
-  the `gate-runner`s. Each runs on its own task's model.
+- Spawn the red subagents together in one message, and later the green ones.
+  Each runs on its own task's model.
 - Every owner stop stays in this session and takes **one pull request at a
   time**, named at the top: the sitting, a new question or test, a size over
   budget, a reviewer blocker. A second pull request waits at its stop until the

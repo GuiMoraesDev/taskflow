@@ -41,7 +41,7 @@ Plan files in a vault are read and written by absolute path. That prompts for pe
 
 Read the code the work touches. A plan written from the request alone produces tasks that turn out wrong on contact.
 
-For anything spanning more than two files, delegate the survey to the `plan-architect` agent and write the plan from what it reports. Spawn it with `model` set to `models.deep` from the config - the agent's own frontmatter is only the fallback when no config exists.
+For anything spanning more than two files, follow `survey.md` in this skill's folder and write the plan from what it produces.
 
 If the repo keeps a glossary - `.claude/workflow.json` `decisions.glossary` names it - read it and use its terms throughout the plan. A plan that renames the domain forces every reader to translate. Where the work contradicts an existing decision record, say so before planning around it.
 
