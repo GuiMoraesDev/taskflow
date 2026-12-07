@@ -16,8 +16,9 @@ assignee and stacking follow `pullRequests` in
 `.claude/workflow.json`.
 
 One task per commit, applied one at a time. Every task declares the model that
-must take it, and its change is made by a subagent spawned on that model. Tests
-come first: each task's tests are derived from the criteria and watched failing
+must take it, and its change is made on that model: ⚙️ and 🔧 inline when the
+session already runs it; 🧠, and any model switch, by a subagent spawned on it.
+Tests come first: each task's tests are derived from the criteria and watched failing
 for the right reason before the implementation is written to make them pass.
 The repo owner sees all of a pull request's tests once, up front, with why each
 matters, and each pull request is reviewed by an independent opus agent before
@@ -30,7 +31,7 @@ it is marked ready. A task that changes no behaviour says so and why.
 | 🔧     | sonnet | Mechanical, proven by the gates alone: rename, copy fix, version bump                                                                        |
 | 🙋     | Human  | Only the repo owner can do it: a merge, a login, a credential                                                                                 |
 
-The tier binds the subagent that makes the change, and the mapping lives in
+The tier binds whoever makes the change, and the mapping lives in
 `.claude/workflow.json`. A task applied on the wrong model is a deviation for the
 session log even when the diff is fine.
 

@@ -14,7 +14,9 @@ The work is split into **pull requests**, and each pull request into **tasks**.
   and the acceptance criteria it proves.
 - A **task** is one commit on that branch, applied on its own and reviewed before
   the next, and declares a category and the model that must take it. The change
-  is made by a subagent spawned on that model.
+  is made on that model: ⚙️ and 🔧 inline when the session already runs it; 🧠,
+  and any model switch, by a subagent spawned on it. A task applied on the wrong
+  model is a deviation.
 
 Category: 🔴 bug · 🟡 refactor · 🟢 chore · 🔍 investigation
 Model: 🧠 deep · ⚙️ single-surface · 🔧 mechanical · 🙋 human
