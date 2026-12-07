@@ -127,7 +127,7 @@ The 🙋 **human** tier is fixed and takes no model - a merge, a login, a
 credential. It exists so those steps are tracked rather than assumed.
 
 The mapping drives this plugin's agents too, not just task rows: `plan-architect`
-and `standards-reviewer` run on `deep`, `docs-diagram-auditor` on `surface`,
+runs on `deep`, `docs-diagram-auditor` on `surface`,
 `gate-runner` on `mechanical`. So an answer here is a standing cost decision, not
 a per-task one.
 
