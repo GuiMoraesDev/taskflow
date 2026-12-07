@@ -280,12 +280,12 @@ no script fits, add one to `package.json` rather than calling the binary
 (`npx eslint`, `npx tsc`) directly.
 
 Run them in this session, each to completion even if an earlier one failed.
-Say whether the diff or the task decided e2e. Edit nothing to get past a
-failure. Report each gate as **pass** with a one-line count, or **fail** with
-the failing test names and the error trimmed to its cause. End with
-`ALL GREEN` or `BLOCKED: <gate>`.
-
-If lint fixed files, those changes go in the same commit.
+E2e runs only when `git diff --name-only` matches `e2eTriggerPaths`. Edit
+nothing to get past a failure. Report each gate as **pass** with a one-line
+count, or **fail** with the failing test names and the error trimmed to its
+cause; pass lines carry only counts, so no full log reaches the session. The
+report says whether e2e ran and lists any files lint fixed, which go in the
+same commit. End with `ALL GREEN` or `BLOCKED: <gate>`.
 
 A task that touches behaviour also owes the docs checklist. Run `docs-sync`
 before calling the task done.

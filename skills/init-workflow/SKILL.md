@@ -126,9 +126,8 @@ Say what each choice costs in the option description, so the answer is informed:
 The 🙋 **human** tier is fixed and takes no model - a merge, a login, a
 credential. It exists so those steps are tracked rather than assumed.
 
-The mapping drives this plugin's agents too, not just task rows: `pr-reviewer`
-runs on `deep`. So an answer here is a standing cost decision, not a
-per-task one.
+The mapping drives `pr-reviewer` too, on `deep`, not just task rows. So an
+answer here is a standing cost decision, not a per-task one.
 
 Four questions is the cap on one `AskUserQuestion` call, and the three tiers plus
 step 3 fill it. So one thing you cannot infer needs a **second, separate ask**:
