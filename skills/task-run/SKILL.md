@@ -272,7 +272,9 @@ nothing about a test that was loosened to pass them.
 ## Step 6 - the gates
 
 Run the commands in `.claude/workflow.json` `gates`, in order: lint → types →
-unit, plus e2e when the diff touches `e2eTriggerPaths`.
+unit, plus e2e when a path from `git diff --name-only HEAD` or
+`git ls-files --others --exclude-standard` matches `e2eTriggerPaths`, so staged
+and new files count.
 
 Run a tool through the project's own script, even for a one-off: pass the
 extra flags or paths after `--` (`npm run test:unit -- src/foo.test.ts`). When
@@ -280,11 +282,10 @@ no script fits, add one to `package.json` rather than calling the binary
 (`npx eslint`, `npx tsc`) directly.
 
 Run them in this session, each to completion even if an earlier one failed.
-E2e runs only when `git diff --name-only` matches `e2eTriggerPaths`. Edit
-nothing to get past a failure. Report each gate as **pass** with a one-line
-count, or **fail** with the failing test names and the error trimmed to its
-cause; pass lines carry only counts, so no full log reaches the session. The
-report says whether e2e ran and lists any files lint fixed, which go in the
+Edit nothing to get past a failure. Report each gate as **pass** with a
+one-line count, or **fail** with the failing test names and the error trimmed
+to its cause; pass lines carry only counts, so no full log reaches the session.
+The report says whether e2e ran and lists any files lint fixed, which go in the
 same commit. End with `ALL GREEN` or `BLOCKED: <gate>`.
 
 A task that touches behaviour also owes the docs checklist. Run `docs-sync`
@@ -366,7 +367,7 @@ request:
 request ready, spawn the `pr-reviewer` agent with `model` set to `models.deep`,
 passing the base from step 1, the pull request's criteria verbatim and the path
 to the repo's `CLAUDE.md`. A Codex `models.deep` runs it through
-`codex:codex-rescue` as step 3 does. Each blocking finding
+`codex:codex-rescue` as the Codex paragraph in step 3 does. Each blocking finding
 is fixed on the branch by a subagent on the task's model, spawned as in step 3,
 as its own commit. A finding that is a real bug goes red to green first, by
 `bug-red-test`: a test watched failing against the old behaviour, then the fix,
