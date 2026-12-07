@@ -127,9 +127,8 @@ The 🙋 **human** tier is fixed and takes no model - a merge, a login, a
 credential. It exists so those steps are tracked rather than assumed.
 
 The mapping drives this plugin's agents too, not just task rows: `plan-architect`
-runs on `deep`, `docs-diagram-auditor` on `surface`,
-`gate-runner` on `mechanical`. So an answer here is a standing cost decision, not
-a per-task one.
+runs on `deep`, `gate-runner` on `mechanical`. So an answer here is a standing
+cost decision, not a per-task one.
 
 Four questions is the cap on one `AskUserQuestion` call, and the three tiers plus
 step 3 fill it. So one thing you cannot infer needs a **second, separate ask**:
@@ -165,7 +164,7 @@ another question - state which you inferred:
   text formats (mermaid, d2, plantuml), which diff and render like source.
 
 If they choose **None**, say plainly what turns off: `docs-sync` skips its diagram
-section, and the `docs-diagram-auditor` agent checks prose only.
+section and checks prose only.
 
 ## 4. Ask the pull-request conventions
 

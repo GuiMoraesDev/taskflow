@@ -98,7 +98,6 @@ Then, in the repo you want to use it on:
 | --- | --- | --- |
 | `plan-architect` | deep | Surveys the code and returns the task breakdown a plan needs |
 | `pr-reviewer` | deep | Reviews a pull request against its criteria and flags ranked issues before it is marked ready |
-| `docs-diagram-auditor` | surface | Looks for outdated claims in the docs and diagram labels |
 | `gate-runner` | mechanical | Runs lint, types, unit and e2e tests and reports only the failures |
 
 ### Hooks
