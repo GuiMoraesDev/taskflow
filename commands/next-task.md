@@ -17,9 +17,10 @@ before anything else.
 Then follow the `task-run` skill from step 0, which is the gate: one task, on
 its pull request's branch, tests written and shown red, then implemented green
 on its model - inline for ⚙️ and 🔧 when the session runs it, else by a
-subagent - self-checked against the tests the sitting approved, gated, size-checked, committed, pushed to its draft or ready pull
-request, logged. Stop after it. Do not begin
-the next row in the same turn.
+subagent, and a task applied on the wrong model is a deviation for the session
+log - self-checked against the tests the sitting approved, gated,
+size-checked, committed, pushed to its draft or ready pull request, logged.
+Stop after it. Do not begin the next row in the same turn.
 
 When `.claude/workflow.json` sets `pullRequests.parallel: true` and no `$1` is
 given, take one frontier task from each independent pull request instead - no

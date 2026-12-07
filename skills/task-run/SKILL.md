@@ -192,10 +192,11 @@ applied on the wrong model is a deviation for the session log even when the
 diff is fine.
 
 **Inline** - a ⚙️ or 🔧 task, the session already on its model: the session
-writes the tests only, no production code, then runs them as below.
+writes the tests only, no production code, to the same brief as the spawn
+prompt - the task's Files, critical-logic sites and business rules flagged -
+then runs them as below.
 
-**Spawn** - a 🧠 task, so its tests are not shaped by an implementation the
-session has in mind, or any model mismatch: a `general-purpose` subagent with
+**Spawn** - a 🧠 task, or any model mismatch: a `general-purpose` subagent with
 `model` set to the tier's value. Its prompt is self-contained - the subagent sees none of this conversation:
 
 - the task's full entry from `TASKS.md`, the agreed acceptance criteria it
@@ -263,7 +264,7 @@ do the useful thing, then write down that you did.
 No owner stop here. Confirm that no approved test changed between step 3 and
 now: compare the test files against the table the sitting approved, and treat
 any difference as an alert. Keep the critical-logic sites and business rules the
-subagent flagged for the pointers at step 9; a business rule the sitting did
+writer flagged for the pointers at step 9; a business rule the sitting did
 not settle is a new question - step 0 puts it.
 
 When the diff touches a test, run the **Test changes** check from
