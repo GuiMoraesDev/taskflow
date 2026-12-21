@@ -1,5 +1,6 @@
-<!-- Ten lines or fewer above <details> when the PR has three criteria or fewer.
-No plan-file paths, task IDs, conversation, or AI signature. -->
+<!-- Write a maximum of ten lines above <details> when the PR has three criteria
+or fewer. Do not write plan-file paths, task IDs, text from the conversation or
+an AI signature. -->
 
 **Intent** - <one or two sentences, from the acceptance criteria>
 
