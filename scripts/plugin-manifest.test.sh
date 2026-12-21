@@ -111,4 +111,29 @@ else
   failures=$((failures + 1))
 fi
 
+# examples/workflow.example.json shows the writingStyle key with the default value
+example_style="$(node -e 'const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).writingStyle; if (typeof v === "string") process.stdout.write(v)' "$ROOT/examples/workflow.example.json" 2>/dev/null)"
+if [ "$example_style" = "plain" ]; then
+  echo "ok examples/workflow.example.json sets writingStyle to plain"
+else
+  echo "FAIL examples/workflow.example.json writingStyle was: ${example_style:-missing} (wanted: plain)"
+  failures=$((failures + 1))
+fi
+
+# init-workflow writes the writingStyle key with the default value into the config
+if normalised_prose "$ROOT/skills/init-workflow/SKILL.md" | grep -qF '"writingStyle": "plain"'; then
+  echo "ok init-workflow writes writingStyle with the default plain"
+else
+  echo "FAIL init-workflow has no step that writes \"writingStyle\": \"plain\""
+  failures=$((failures + 1))
+fi
+
+# The README configuration table has a writingStyle row
+if grep -q '^| `writingStyle` |' "$ROOT/README.md"; then
+  echo "ok README configuration table has a writingStyle row"
+else
+  echo "FAIL README configuration table has no writingStyle row"
+  failures=$((failures + 1))
+fi
+
 [ "$failures" -eq 0 ]

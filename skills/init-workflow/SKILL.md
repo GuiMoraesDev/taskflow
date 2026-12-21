@@ -251,6 +251,12 @@ Write `"aiSignature": false` unless the owner asked for AI attribution in
 commits. It is the switch for every `Co-Authored-By` trailer and "Generated
 with" line the workflow writes, and a missing key means `false`.
 
+Ask the owner one 🟦 routine question for the writing style: `"plain"` (the
+default, the current output) or `"ste"` (ASD-STE100 Simplified Technical
+English, with the rules in `${CLAUDE_PLUGIN_ROOT}/references/ste.md`). Always
+write the key, for example `"writingStyle": "plain"`, so the owner can see the
+setting. On a re-run, keep the value that is already set.
+
 Gitignore the per-project plan folders - skip this for a vault source, which is
 outside the repo. Plans are working documents: committing
 them invites code and commit messages to cite them, and a citation to a
