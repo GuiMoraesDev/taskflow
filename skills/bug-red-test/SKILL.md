@@ -8,6 +8,10 @@ description: Prove a regression test actually catches the bug by watching it fai
 A test written from a bug's **description** rather than its **mechanism** tends
 to pass either way. This procedure is what separates the two.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## Procedure
 
 1. **Name the mechanism.** One sentence: the exact state and input under which
@@ -24,10 +28,6 @@ to pass either way. This procedure is what separates the two.
 5. **Restore the fix.** Run the suite again, green.
 6. **Record it** in the session log: what the defect actually was, and that the
    test was verified failing against the old behaviour.
-
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
 
 ## Do not
 

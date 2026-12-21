@@ -68,7 +68,7 @@ normalised_prose() {
 }
 
 # Each output file tells the agent when to write in STE, when to keep the plain style and what to do with an unknown value
-writing_style_sentence='When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style. With any other value, keep the plain style and tell the owner one time that the value is not known.'
+writing_style_sentence='When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style. With any other value, keep the plain style and tell the owner one time that the value is not known.'
 output_files="skills/plan-start/SKILL.md skills/task-run/SKILL.md skills/init-workflow/SKILL.md skills/standards-review/SKILL.md skills/docs-sync/SKILL.md skills/bug-red-test/SKILL.md commands/deviation.md commands/review-feedback.md commands/plan-status.md agents/pr-reviewer.md"
 files_without_sentence=""
 for output_file in $output_files; do
@@ -82,6 +82,47 @@ if [ -z "$files_without_sentence" ]; then
   echo "ok each output file has the writingStyle sentence"
 else
   echo "FAIL writingStyle sentence missing from:$files_without_sentence"
+  failures=$((failures + 1))
+fi
+
+# In each output file the writingStyle sentence starts before the first section heading, so it covers the whole file
+writing_style_start='When `.claude/workflow.json` sets `writingStyle`'
+files_with_late_sentence=""
+for output_file in $output_files; do
+  [ -f "$ROOT/$output_file" ] || continue
+  sentence_line="$(grep -nF "$writing_style_start" "$ROOT/$output_file" | head -1 | cut -d: -f1)"
+  first_section_line="$(grep -n '^## ' "$ROOT/$output_file" | head -1 | cut -d: -f1)"
+  if [ -z "$sentence_line" ]; then
+    files_with_late_sentence="$files_with_late_sentence $output_file(no-sentence)"
+  elif [ -n "$first_section_line" ] && [ "$sentence_line" -ge "$first_section_line" ]; then
+    files_with_late_sentence="$files_with_late_sentence $output_file(line-$sentence_line-after-heading-$first_section_line)"
+  fi
+done
+if [ -z "$files_with_late_sentence" ]; then
+  echo "ok each output file has the writingStyle sentence before its first section heading"
+else
+  echo "FAIL writingStyle sentence is not before the first section heading in:$files_with_late_sentence"
+  failures=$((failures + 1))
+fi
+
+# section_of <file> <heading prefix>: the lines from the heading that starts with the prefix to the next section heading
+section_of() {
+  awk -v prefix="$2" 'index($0, prefix) == 1 { inside = 1; print; next } inside && /^## / { exit } inside { print }' "$1"
+}
+
+# init-workflow's re-run step treats a config with no writingStyle key as drift
+if section_of "$ROOT/skills/init-workflow/SKILL.md" '## 0.' | grep -qF 'writingStyle'; then
+  echo "ok init-workflow re-run step names writingStyle"
+else
+  echo "FAIL init-workflow step 0 does not name writingStyle, so a config with no writingStyle key never gets it"
+  failures=$((failures + 1))
+fi
+
+# init-workflow asks the writing-style question with the other conventions in step 4
+if section_of "$ROOT/skills/init-workflow/SKILL.md" '## 4.' | grep -qF 'writingStyle'; then
+  echo "ok init-workflow asks the writing-style question in step 4"
+else
+  echo "FAIL init-workflow step 4 has no writing-style question"
   failures=$((failures + 1))
 fi
 

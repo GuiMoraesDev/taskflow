@@ -6,6 +6,10 @@ allowed-tools: Read, Glob, Grep, Bash(gh repo view:*), Bash(gh api:*)
 
 Learn from the review of pull request `$1`. Read GitHub; write nothing to it.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 1. **Fetch.** Resolve `{owner}/{repo}` with `gh repo view --json nameWithOwner`.
    Read the pull request (`gh api repos/{owner}/{repo}/pulls/$1`: title, head
    branch, body), its inline comments
@@ -75,10 +79,6 @@ Learn from the review of pull request `$1`. Read GitHub; write nothing to it.
    an example input and output to each criterion". Suggest; edit no skill. A
    run whose every comment is taste may say "none - every comment was taste". A nothing-to-learn run (step 3) makes no
    process suggestion.
-
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
 
 Reply to nothing on GitHub. If a reply would help, draft it in the report and
 post it only when the owner approves.

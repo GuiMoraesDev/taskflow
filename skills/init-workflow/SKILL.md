@@ -7,6 +7,10 @@ description: Set up the plan-and-task workflow in a repo that does not have it y
 
 Every other skill in this plugin reads `.claude/workflow.json`. This skill writes it.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## 0. If the config already exists, this is a re-run
 
 Read `.claude/workflow.json` and `.claude/workflow.env` before anything else. When either is there, the owner
@@ -21,6 +25,7 @@ change it.
 | -------------- | ---------- |
 | Detection agrees with the file | Say so and stop. A re-run that changes nothing is the expected outcome |
 | Detection found drift - a renamed script, a doc that no longer exists, a new diagram folder | List each difference as `current -> found` and ask which to keep, per field |
+| The config has no `writingStyle` key | This is drift. Ask the writing-style question in step 4 and write the key in step 5 |
 | The owner wants a tier, the diagram decision, the plan source or a pull-request convention changed | Re-ask **only** those questions, carrying the current value as the first option, labelled `(current)` |
 
 Preserve every field you were not asked to change, including any the owner hand
@@ -221,6 +226,12 @@ once, but every owner stop - the sitting and the hard stops after it - stays in
 the main session, one pull request at a time. It saves wall
 time on the writing and the gates, not attention.
 
+Ask the owner one 🟦 routine question for the writing style: `"plain"` (the
+default, the current output) or `"ste"` (ASD-STE100 Simplified Technical
+English, with the rules in `${CLAUDE_PLUGIN_ROOT}/references/ste.md`). Always
+write the key, for example `"writingStyle": "plain"`, so the owner can see the
+setting. On a re-run, keep the value that is already set.
+
 On a re-run, ask only the conventions being changed, the current value first
 and labelled `(current)`. If the owner dismisses an ask, take the recommended
 options and say so in the report.
@@ -250,12 +261,6 @@ vault keys. Make sure `.claude/.gitignore` exists and lists `workflow.env`.
 Write `"aiSignature": false` unless the owner asked for AI attribution in
 commits. It is the switch for every `Co-Authored-By` trailer and "Generated
 with" line the workflow writes, and a missing key means `false`.
-
-Ask the owner one 🟦 routine question for the writing style: `"plain"` (the
-default, the current output) or `"ste"` (ASD-STE100 Simplified Technical
-English, with the rules in `${CLAUDE_PLUGIN_ROOT}/references/ste.md`). Always
-write the key, for example `"writingStyle": "plain"`, so the owner can see the
-setting. On a re-run, keep the value that is already set.
 
 Gitignore the per-project plan folders - skip this for a vault source, which is
 outside the repo. Plans are working documents: committing
@@ -311,10 +316,6 @@ A prose invariant rots the first time someone edits without reading it.
   binaries, branch deletes/renames, force pushes and any other git force flag.
   A git force flag is refused outright unless the call's description says why
   force is needed. Confirm they are active with `/hooks`.
-
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
 
 Report the tier mapping, the diagram decision and the pull-request conventions that were chosen, which gates
 were detected, which were missing, where plans live, and what you gitignored.

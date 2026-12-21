@@ -7,6 +7,10 @@ description: Scaffold the plan docs - SCOPE.md, TASKS.md, QUESTIONS.md and PROGR
 
 No code is touched until these four files exist.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## 1. Read the config
 
 `.claude/workflow.json` gives `projectsDir` and the tier-to-model mapping. If it is missing, run `init-workflow` first - do not guess a mapping, it is the repo owner's call.
@@ -202,10 +206,6 @@ The mark decides how the question is put, not whether it blocks. 🟦 goes over 
 A blocked task holds itself, not the run. Every ⬜ task whose blockers are settled and whose pull request's criteria are agreed is on the **frontier** and may be taken; the ledger's order says which is preferred.
 
 ## 11. Hand back
-
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
 
 Report the plan as GitHub will show it: one line per pull request - title,
 branch, estimated size against the budget, criteria agreed - with its tasks

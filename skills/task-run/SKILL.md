@@ -25,6 +25,10 @@ The plan's `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md` live under the plan dir
 the `plan-start` skill's **Where plans live** section locates - possibly an
 Obsidian vault outside the repo.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## The cycle
 
 ```
@@ -326,10 +330,6 @@ the owner sees it on GitHub, so they should see it here first.
 ## Step 8 - the commit
 
 Draft the message and commit; no approval is asked. The rules below hold.
-
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
 
 ```
 <type>: <short imperative description>

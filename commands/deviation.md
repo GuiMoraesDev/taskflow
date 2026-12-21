@@ -17,7 +17,7 @@ do more than it said are equally worth writing down.
 If the deviation changes the task's outcome, update its status marker too: ⚠️ for
 partial (say what was left out), ❌ for skipped (say why).
 
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
 follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
 With any other value, keep the plain style and tell the owner one time that the value is not known.
 

@@ -18,6 +18,10 @@ the path to the repo's `CLAUDE.md`.
 Unlike the standards-review skill, you bring judgement as well as the repo's rules -
 but only on lines this pull request changed.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## Method
 
 1. Read `CLAUDE.md` so a finding never contradicts a rule the repo states.
@@ -43,10 +47,6 @@ Blocking: a criterion not met, a real bug, a security issue, or a test bent to
 pass. Everything else is non-blocking.
 
 ## Return
-
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
 
 Exactly this, nothing more:
 
