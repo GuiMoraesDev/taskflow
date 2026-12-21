@@ -16,7 +16,7 @@ priority, a trade-off or an intent. Find all other information yourself.
 
 ## Method
 
-1. **Map the ground.** Find each file that the work possibly touches, and the
+1. **Map the ground.** Find each file that the work probably touches, and the
    tests that cover these files. Report paths, not impressions.
 2. **Find what the request did not know.** Find the parts of the request that
    are already done or impossible as the request states them. Also find the
@@ -32,14 +32,14 @@ priority, a trade-off or an intent. Find all other information yourself.
    column"). That task obeys the letter of the one-commit-green rule, but it
    delivers nothing that a reviewer can check.
 
-   **Wide mechanical changes are the exception.** Give them a name. Do not force
-   them into vertical slices. Some changes break call sites across the full
-   codebase at one time, for example a rename or a shared symbol with a new
-   type. For these changes, no vertical slice stays green. Do such a change in
-   the sequence expand, migrate, contract. First, add the new form next to the
-   old form. Then migrate the call sites in batches. Make each batch small
-   enough to stay green alone. Each batch is a separate task. Last, delete the
-   old form in a task that each batch blocks.
+   **Wide mechanical changes are the exception.** Say that they are the
+   exception. Do not force them into vertical slices. Some changes break call
+   sites across the full codebase at one time, for example a rename or a shared
+   symbol with a new type. For these changes, no vertical slice stays green.
+   Do such a change in the sequence expand, migrate, contract. First, add the
+   new form next to the old form. Then migrate the call sites in batches. Make
+   each batch small enough to stay green alone. Each batch is a separate task.
+   Last, delete the old form in a task that each batch blocks.
 4. **Group the tasks into pull requests.** Give each pull request one topic: a
    feature, a fix or the refactor of one area. Each pull request stays under two
    budgets from `.claude/workflow.json`. The two budgets count additions plus
@@ -54,13 +54,13 @@ priority, a trade-off or an intent. Find all other information yourself.
    criterion is an observable result in given/when/then form. Make each
    criterion specific enough that a test can fail against it. Number the
    criteria AC-1, AC-2 across the full plan. Include the error paths and the
-   existing behaviour that must not move. The owner will agree to the criteria
+   current behaviour that must not move. The owner will agree to the criteria
    or edit them.
 5. **Name each task's tests.** For a task that changes behaviour, name the tests
    that it adds or changes. For each test, give the criterion that it covers and
    the regression that it will catch. Also tell why the test fails against the
    current code. For a task that does not change behaviour, write **No new
-   test** and give the reason. Examples: a refactor that the existing suite
+   test** and give the reason. Examples: a refactor that the current suite
    keeps green, a bump, a docs edit.
 6. **Assign a model per task.**
    - deep 🧠 - the task crosses module boundaries, or touches the subsystem
@@ -70,7 +70,7 @@ priority, a trade-off or an intent. Find all other information yourself.
      bump
    - human 🙋 - a diagram, a merge, a login. Only a human can do these tasks
 7. **Draw the scope line.** Name explicitly the out-of-scope areas that are
-   tempting.
+   attractive.
 8. **Attach each question to a task.** A question exists because a task cannot
    start without its answer. Name that task. If a question has no task, the
    decision is already made or is not a problem for this plan.
@@ -80,10 +80,10 @@ priority, a trade-off or an intent. Find all other information yourself.
 The output has four sections. They agree with the four files that the plan goes
 into.
 
-- **Scope** - what is in scope, and the tempting areas that are out of scope.
+- **Scope** - what is in scope, and the attractive areas that are out of scope.
   The constraints. What "done" means.
 - **Pull requests** - one block for each pull request. Give the title, the
-  branch and the base, and the estimated size against the two budgets
+  branch and the base. Give the estimated size against the two budgets
   (`~N / 400 code · ~M / 600 total`). Also give the task IDs that it holds, what
   the owner will see on GitHub, and the draft acceptance criteria.
 - **Tasks** - a table with these columns: ID, pull request, title, category,
@@ -94,7 +94,7 @@ into.
 - **Open questions** - the decisions that the plan cannot make alone. Number
   them in the order that their tasks need them. Include only a decision that the
   repository could not give you. Do not guess an answer to make the table look
-  complete. Also, do not give a question alone, with nothing to support it.
+  complete. Never give the owner a question without a recommendation.
   Each question has:
   - the task that it blocks
   - the options, and the cost of each option
