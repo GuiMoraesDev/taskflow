@@ -6,6 +6,10 @@ allowed-tools: Read, Glob, Grep, Bash(gh repo view:*), Bash(gh api:*)
 
 Learn from the review of pull request `$1`. Read GitHub; write nothing to it.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 1. **Fetch.** Resolve `{owner}/{repo}` with `gh repo view --json nameWithOwner`.
    Read the pull request (`gh api repos/{owner}/{repo}/pulls/$1`: title, head
    branch, body), its inline comments

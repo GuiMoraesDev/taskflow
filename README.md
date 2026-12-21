@@ -269,6 +269,7 @@ Everything specific to your repo lives in one file you own: `.claude/workflow.js
 | `diagrams` | Whether you keep diagrams, where, in what format and who edits them |
 | `pullRequests` | Line budgets - `maxLines` for code (400), `maxTotalLines` for code plus `codeExcludes` (600), `codeExcludes` the test and doc paths counted only in the total (`**/*.test.*`, `**/*.spec.*`), `excludeFromCount` the paths counted in neither (lockfiles, generated files) - branch and title prefixes, labels, assignee, stacking and whether independent pull requests run in parallel |
 | `aiSignature` | Whether commits and pull requests may carry an AI signature |
+| `writingStyle` | `"plain"` (default) or `"ste"`. With `"ste"`, the plugin writes plans, commits, pull requests, logs and findings in ASD-STE100 Simplified Technical English, following `references/ste.md` |
 | `sensitiveData` | The sensitive data guard: whether it is on, whether it redacts contact details, your own patterns and the paths `Read` may return unredacted (see Sensitive data guard above) |
 | `commitTypes` | The allowed conventional-commit types |
 | `models` | Which model each tier uses, e.g. `{ "deep": "opus", "surface": "sonnet", "mechanical": "haiku" }` |

@@ -12,6 +12,10 @@ read like the rest of the repo.
 Read it first. A rule it does not state is not a finding here - do not import
 your own taste, and do not carry a rule over from another repo.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## Scope
 
 `git diff <base>...HEAD` by default; the working tree when there is no base. Only

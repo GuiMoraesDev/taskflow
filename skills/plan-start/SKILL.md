@@ -7,6 +7,10 @@ description: Scaffold the plan docs - SCOPE.md, TASKS.md, QUESTIONS.md and PROGR
 
 No code is touched until these four files exist.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## 1. Read the config
 
 `.claude/workflow.json` gives `projectsDir` and the tier-to-model mapping. If it is missing, run `init-workflow` first - do not guess a mapping, it is the repo owner's call.

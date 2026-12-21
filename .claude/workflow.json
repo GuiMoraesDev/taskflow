@@ -39,6 +39,7 @@
     "parallel": false
   },
   "aiSignature": false,
+  "writingStyle": "ste",
   "commitTypes": ["feat", "fix", "refactor", "chore", "docs"],
   "models": { "deep": "opus", "surface": "sonnet", "mechanical": "sonnet" }
 }

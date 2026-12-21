@@ -5,6 +5,10 @@ description: Verify the docs still describe the code - and the diagrams too, whe
 
 # docs-sync
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## 1. The checklist
 
 `.claude/workflow.json` `docsChecklist` lists each doc and what it owns. Walk
