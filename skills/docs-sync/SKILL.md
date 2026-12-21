@@ -1,6 +1,6 @@
 ---
 name: docs-sync
-description: Verify the docs still describe the code - and the diagrams too, when the repo keeps any. Use before calling a behaviour-changing task done, when the user asks to check or update docs, or when a diagram may have gone stale.
+description: Make sure that the docs still describe the code. If the repo keeps diagrams, make sure that the diagrams also describe the code. Use this skill before you call a task that changes behaviour complete, when the user asks to check or update docs, or when a diagram may be out of date.
 ---
 
 # docs-sync
@@ -11,83 +11,96 @@ With any other value, keep the plain style and tell the owner one time that the 
 
 ## 1. The checklist
 
-`.claude/workflow.json` `docsChecklist` lists each doc and what it owns. Walk
-every row, and verify it against the change - not against your memory of it.
+`.claude/workflow.json` `docsChecklist` lists each doc and the subjects that it
+owns. Examine each row. Compare each row with the change, not with your memory
+of the change.
 
-Verify a claim by grepping the symbols, keys, commands and constants it names. A
-claim you cannot verify is a finding, not an assumption.
+To verify a claim, grep the symbols, keys, commands and constants that the claim
+names. A claim that you cannot verify is a finding. Do not think that it is
+true.
 
-Report one row per surface: **still true** / **stale** (the claim, and what is
-true instead) / **unverifiable** (why). After an edit, **updated** or
-**outstanding** replaces **stale**. No row is skipped silently.
+Report one row for each surface, with one of these results:
+
+- **still true**.
+- **stale**: give the claim and what is true instead.
+- **unverifiable**: give the reason.
+
+After an edit, **updated** or **outstanding** replaces **stale**. Report each
+row. Do not skip a row without a statement.
 
 ## 1a. The glossary, if there is one
 
-`.claude/workflow.json` `decisions.glossary` names the doc that owns the repo's
-vocabulary. When the key is set, check it in the same pass: a change that
-introduces a domain term, renames one, or splits one concept into two has changed
-the language, and the glossary owns that.
+`.claude/workflow.json` `decisions.glossary` names the doc that owns the
+vocabulary of the repo. When the key has a value, examine the glossary in the
+same pass. A change can add a domain term, rename a term, or divide one concept
+into two. Such a change has changed the language, and the glossary owns the
+language.
 
-Report a term the code now uses that the glossary does not define, and a
-definition the code has drifted away from. Where the two disagree, say which is
-which and let the owner settle it - the glossary is a decision record, not a
-description you may overwrite to match the code.
+Report a term that the code now uses and that the glossary does not define.
+Also report a definition that no longer agrees with the code. When the two do
+not agree, tell the owner which is the code and which is the glossary. Let the
+owner make the decision. The glossary is a decision record. Do not overwrite it
+to make it agree with the code.
 
-When the key is absent, skip this. A repo without a glossary made that choice;
-do not propose one as a gap.
+When the key is absent, skip this section. A repo without a glossary made that
+decision. Do not report the absence of a glossary as a gap.
 
 ## 2. The diagrams, if there are any
 
 Read `.claude/workflow.json` `diagrams`.
 
-**`maintain: false`, or the key is absent** - this repo does not keep diagrams.
-Skip this section entirely. Do not suggest adding one, and do not treat its
-absence as a gap: prose-only is a decision the repo owner already made. If a
-change genuinely needs a picture to be understandable, say so once as a finding
-and let them decide.
+**`maintain: false`, or the key is absent**: this repo does not keep diagrams.
+Skip all of this section. Do not recommend a new diagram. Do not report the
+absence of a diagram as a gap: the repo owner already decided to use only text.
+If a change really needs a picture to be clear, report this one time as a
+finding and let the owner decide.
 
-**`maintain: true`** - the prose and the drawings describe the same runtime, so
-whenever you check or change one, check the other in the same pass. A diagram is
-documentation, not an appendix to it.
+**`maintain: true`**: the text and the diagrams describe the same runtime. Thus,
+when you examine or change one, examine the other in the same pass. A diagram is
+documentation. It is not an appendix to the documentation.
 
-A stale diagram is worse than a missing one: nothing type-checks it, and a box
-carrying a renamed state still shows the old name to every reader while turning
-up in no search for the new one.
+An out-of-date diagram is worse than no diagram. No tool type-checks a diagram.
+A box with a renamed state shows the old name to each reader. A search for the
+new name does not find that box.
 
-How you check depends on `diagrams.format`:
+The procedure to examine a diagram changes with `diagrams.format`:
 
 | Format | How |
 | ------ | --- |
-| `excalidraw` | JSON, so labels are greppable: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/docs-sync/scripts/diagram-text.py" <diagrams.glob>` |
-| `drawio` | Compressed XML - grep only helps if the file was saved uncompressed. Otherwise report it as needing a human to look |
-| `mermaid`, `d2`, `plantuml` | Plain text. Read the file directly |
+| `excalidraw` | The file is JSON, so you can grep the labels: `python3 "${CLAUDE_PLUGIN_ROOT}/skills/docs-sync/scripts/diagram-text.py" <diagrams.glob>` |
+| `drawio` | The file is compressed XML. Grep finds text only if the file is uncompressed. If not, report that a person must examine it |
+| `mermaid`, `d2`, `plantuml` | The file is plain text. Read the file directly |
 
 ## 3. Who edits a diagram
 
-`diagrams.editedBy` settles it, and the format decides the default.
+`diagrams.editedBy` gives the editor. The format gives the default.
 
-**`human`** (canvas formats - excalidraw, drawio, figma) - you may read a diagram
-and report a stale label, never rewrite it. Editing the file changes no layout,
-so a label that grows overflows its box. Give the current text, the correct text
-and the file, then leave it listed as **outstanding** with a 🙋 row in the plan.
-Never report such a diagram as fixed.
+**`human`** (canvas formats: excalidraw, drawio, figma): you can read a diagram
+and report an out-of-date label. Never write a new label. An edit to the file
+does not change the layout, so a longer label goes outside its box. Give the
+current text, the correct text and the file. Then keep the item as
+**outstanding**, with a 🙋 row in the plan. Never report such a diagram as
+fixed.
 
-**`agent`** (text formats - mermaid, d2, plantuml) - edit it like any other
-source file, and treat the rendered output as the thing that must be right.
+**`agent`** (text formats: mermaid, d2, plantuml): edit the diagram as you edit
+a source file. The rendered output is the item that must be correct.
 
 ## 4. Register
 
-Committed text states the current design - not the conversation that produced it,
-and not the history it replaced.
+Committed text gives the current design. It does not give the conversation that
+made the design. It does not give the history that the design replaced.
 
-- No "as requested", "as we discussed", "here's what I did". Every file is read
-  by someone who was not in the room.
-- No "previously X, now Y", "no longer used", "kept for older records". Describe
-  what is true now. A removed approach that must stay warned off is a decision
-  and belongs in the architecture doc with an ID, not as an aside in the source.
-- Say it once. One statement per point, tables over prose, no recap paragraph,
-  no "this document describes".
+- Do not write "as requested", "as we discussed" or "here's what I did". Each
+  file has readers who were not in the conversation.
+- Do not write "previously X, now Y", "no longer used" or "kept for older
+  records". Describe what is true now. Sometimes the docs must warn against an
+  approach that the repo removed. That warning is a decision. Put it in the
+  architecture doc with an ID, not as a note in the source.
+- Write each point one time. Write one statement for each point. Use tables
+  where possible, not paragraphs. Do not write a summary paragraph. Do not write
+  "this document describes".
 
 ## 5. Commit shape
 
-A diagram-only change is its own `docs:` commit, with nothing else in it.
+A change to diagrams only is a separate `docs:` commit. Do not put other changes
+in that commit.
