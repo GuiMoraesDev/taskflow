@@ -30,8 +30,8 @@ With any other value, keep the plain style and tell the owner one time that the 
 4. **Find the plan.** Find the plan dir as the `plan-start` skill's **Where
    plans live** section says. Then find the project whose `TASKS.md` names the
    head branch or the number of the pull request. If no plan names the branch
-   or the number, stop and ask the owner which plan the pull request belongs
-   to. Write nothing until the owner answers. Read the criteria of the plan for
+   or the number, stop. Ask the owner which plan the pull request belongs to.
+   Write nothing until the owner answers. Read the criteria of the plan for
    this pull request and the `CLAUDE.md` of the repo. Also read the code that
    each comment refers to, at the head of the pull request.
 
@@ -43,7 +43,7 @@ With any other value, keep the plain style and tell the owner one time that the 
    | ------- | ---- |
    | **valid** | The comment is correct, and the change that it asks for belongs in this pull request |
    | **partly valid** | Part of the comment is correct. Say which part |
-   | **not applicable** | The comment is wrong, the code already does it, it is out of scope, or it contradicts an agreed criterion or `CLAUDE.md` |
+   | **not applicable** | The comment is wrong, the comment is already handled, it is out of scope, or it contradicts an agreed criterion or `CLAUDE.md` |
 
    Give each comment a reason of one line and a cause:
 
@@ -56,9 +56,12 @@ With any other value, keep the plain style and tell the owner one time that the 
    | taste | a preference that no rule decides |
 
 6. **Log.** For each comment, add one session-log entry at the end of the
-   `PROGRESS.md` of the plan. Use the shape that its template shows: the link of
-   the comment, the verdict, the cause, and the fix (the new task) or the
-   reason for no action.
+   `PROGRESS.md` of the plan. Use the shape that its template shows:
+
+   - the link of the comment
+   - the verdict
+   - the cause
+   - the fix (the new task) or the reason for no action
 
 7. **Tasks.** Each valid comment becomes a new task on the branch of the same
    pull request. The valid part of a partly valid comment also becomes a new

@@ -42,7 +42,7 @@ With any other value, keep the plain style and tell the owner one time that the 
    `skills/standards-review/SKILL.md` on each changed test.
    A test bent to pass is a blocking finding.
 6. Remove each finding whose line is outside the scope from step 2. Rank the
-   remaining findings, most important first. Keep a maximum of 10.
+   other findings, most important first. Keep a maximum of 10.
 
 ## Severity
 

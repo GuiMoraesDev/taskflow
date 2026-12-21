@@ -30,7 +30,7 @@ pull request has one branch. The first task of the pull request opens it as a
 draft. The last task marks it ready. The pull request goes into the default
 branch only when the repo owner reviews and merges it. The `pullRequests` key
 in `.claude/workflow.json` sets the branch prefix, the title prefix, the labels,
-the assignee and the stacking of each pull request.
+the assignee and the stack settings of each pull request.
 
 Each commit contains one task. Apply and review the tasks one at a time. Each
 task gives the model that must do it. Make the change of the task on that
@@ -55,7 +55,7 @@ task, that is a deviation. Record it in the session log, also when the diff is
 correct.
 
 Before each commit, run these gates: `<LINT_FIX>`, `<CHECK_TYPES>` and
-`<TEST_UNIT>`. Also run `<TEST_E2E>` when the change touches
+`<TEST_UNIT>`. Also run `<TEST_E2E>` when you change a file in
 <E2E_TRIGGER_PATHS>. The pre-commit hook runs <HOOK_COMMANDS>. The hook never
 runs a test, so you must run the tests.
 
@@ -91,8 +91,7 @@ the work continue without the answer. The mark sets how you ask the question.
 Ask a 🟦 routine question in one line. A ⚠️ critical question is hard, cannot be
 reversed, or has a security consequence, for example an unchecked object
 reference. Start a ⚠️ critical question with the cost of a wrong answer. If an
-answer does not make the next step really clear, that answer also blocks the
-task.
+answer leaves the next step really unclear, that answer also blocks the task.
 
 ## Commands
 

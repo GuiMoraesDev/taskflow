@@ -40,7 +40,7 @@ Report only these items:
    task first. Do not start any of the tasks.
 
    When the frontier is empty and the plan is not complete, say this clearly:
-   each remaining task waits for the owner. Then list what the owner owes.
+   each other task waits for the owner. Then list what the owner owes.
 
 This report is a status report. It is not the question gate. A question in this
 list is not a question that you ask the owner. Do not push the owner for an
@@ -52,5 +52,5 @@ table and in its `PROGRESS.md` row.
 If a question's heading, its status-table row and its `PROGRESS.md` row do not
 agree, flag the question.
 
-If a row is 🔄, the tree is clean and there is a commit after the time of the
-marker, flag the row. Probably, nobody changed the marker to ✅.
+Flag a 🔄 row if the tree is clean and a commit is more recent than the
+marker. Probably, nobody changed the marker to ✅.

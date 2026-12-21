@@ -36,7 +36,7 @@ after you get all the answers.
 
 | Field             | How to fill it                                                                                                                                                                                                          |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `projectsDir`     | An existing plan folder, if the repo has one (`docs/projects`, `.planning`, or the folder where the plans are now). If not, `docs/projects`. **Ask** the owner if plans live there or in an Obsidian vault. See below |
+| `projectsDir`     | The current plan folder, if the repo has one (`docs/projects`, `.planning`, or the folder where the plans are now). If not, `docs/projects`. **Ask** the owner if plans live there or in an Obsidian vault. See below |
 | `gates`           | Read the `package.json` scripts, or the `Makefile`, `justfile`, `Cargo.toml`, `pyproject.toml`. Map lint / types / unit / e2e to the **script names that exist**. If the repo has no script for a gate, omit the gate. Do not invent a script |
 | `e2eTriggerPaths` | The paths where a change needs the slow suite. If the paths are not clear, ask                                                                                                                                         |
 | `docsChecklist`   | One row for each doc that must stay correct, each with the content that it owns. Read the repo's docs before you write rows                                                                                            |
@@ -142,8 +142,9 @@ an answer here is a long-term cost decision, not a decision for one task.
 One `AskUserQuestion` call can have a maximum of four questions. The three tiers
 and step 3 use all four. Thus one item that you cannot infer needs a **second,
 separate question**: **which subsystem makes a task deep in this repo.** Propose
-the answer from the files that you read (the module with the most cross-cutting
-state, or the module that the tests mock everywhere). Let the owner correct it. A
+the answer from the files that you read. Usually it is the module with the most
+state that goes across modules, or the module that the tests mock everywhere.
+Let the owner correct it. A
 plain question in your reply is sufficient. It does not need a separate tool
 call. The answer goes into the CLAUDE.md section as the scope of the 🧠 row.
 
@@ -222,7 +223,7 @@ The third call:
 
 | # | Asked when | Question | Options | Config |
 | - | ---------- | -------- | ------- | ------ |
-| 5 | Question 3 chose labels | A label is not in the repo when a pull request opens. Create it, or ask which existing one to use instead? | Ask (Recommended) - a label that an agent creates is noise that each other pull request gets · Create | `labels.onMissing`: `ask`, `create` |
+| 5 | Question 3 chose labels | A label is not in the repo when a pull request opens. Create it, or ask which existing one to use instead? | Ask (Recommended) - a label created by an agent is noise every other pull request inherits · Create | `labels.onMissing`: `ask`, `create` |
 | 6 | A stacking tool was detected | Is the stack the standard? | Stack the pull requests that depend on each other (Recommended) · stack every pull request in a plan, one chain · Do not use the stack - plain branches with a base | `stack`: `{ "tool": "graphite", "scope": "dependent" }`, `"scope": "all"`, or `null` |
 | 7 | Always | When a plan has pull requests that do not depend on each other - outside any stack - may their tasks run in parallel subagents? | No (Recommended) - one task at a time, the owner's attention on one diff · Yes - one subagent per pull request, each in its own worktree | `parallel`: `false`, `true` |
 
@@ -233,7 +234,7 @@ prefix is the same on each pull request, write it as literal text.
 In its option, say what the parallel answer costs. The subagents do their work at
 the same time. But each owner stop (the sitting and the hard stops after it)
 stays in the main session, one pull request at a time. It saves wall time on the
-writing and the gates. It does not save attention.
+text and the gates. It does not save attention.
 
 Ask the owner one 🟦 routine question for the writing style. The options are
 `"plain"` (the default, the current output) and `"ste"`. `"ste"` is ASD-STE100
@@ -250,7 +251,7 @@ recommended options and say so in the report.
 
 `examples/workflow.example.json` gives the shape. Each value in it is a
 placeholder. Replace all of them with what steps 1 to 4 found. On a re-run, start
-from the existing file and change only the fields that step 0 settled. Record
+from the current file and change only the fields that step 0 settled. Record
 the model answers as the aliases that the harness accepts. If a tier runs on
 Codex, record the Codex model id:
 
@@ -272,7 +273,7 @@ keeps the vault keys. Make sure that `.claude/.gitignore` exists and lists
 
 Write `"aiSignature": false` unless the owner asked for AI attribution in
 commits. This key controls each `Co-Authored-By` trailer and each "Generated
-with" line that the workflow writes. If the key is missing, the value is
+with" line that the workflow writes. If the key is not there, the value is
 `false`.
 
 Gitignore the plan folders of each project. Skip this for a vault source,
@@ -309,7 +310,7 @@ binds.
 | What you find | What to do |
 | ------------- | ---------- |
 | No workflow section | Add `templates/CLAUDE-workflow-section.md` at the end, with the values in it |
-| A workflow section that matches the plugin | Keep it. Add only the missing items, usually the tier table and the `.claude/workflow.json` pointer |
+| A workflow section that matches the plugin | Keep it. Add only the items that are not there, usually the tier table and the `.claude/workflow.json` pointer |
 | A workflow section that contradicts the plugin | Change nothing. Report each conflict as a question: which text must bind? The repo's own text wins until the owner decides differently |
 | The workflow lives in its own doc | Do not copy it into CLAUDE.md. Add a pointer to that doc, and say so in your report |
 
@@ -327,12 +328,16 @@ does not read the rule.
   that fails the import (`no-restricted-imports` or the equivalent). Do not write
   a paragraph that asks for it.
 - **Commit and command discipline**: the plugin's hooks stop and ask the owner
-  before `--no-verify`, `git add -A`, bare `npx`-style calls of the gate
-  binaries, branch deletes and renames, force pushes and each other git force
-  flag. The hooks refuse a git force flag unless the description of the call
-  says why the force is necessary. Use `/hooks` to make sure that the hooks are
+  before these commands:
+  - `--no-verify` and `git add -A`
+  - bare `npx`-style calls of the gate binaries
+  - branch deletes and renames
+  - force pushes and each other git force flag
+
+  The hooks refuse a git force flag unless the description of the call says
+  why the force is necessary. Use `/hooks` to make sure that the hooks are
   active.
 
 Report the tier mapping, the diagram decision and the selected pull-request
-conventions. Report the gates that you detected and the gates that are missing.
-Report where plans live and what you gitignored.
+conventions. Report the gates that you detected and the gates that are not
+there. Report where plans live and what you gitignored.
