@@ -1,41 +1,44 @@
 # Critical logic
 
-A green suite proves the code does what the tests say. Only the owner can say
-whether that is what the domain needs, so the code most likely to diverge from
-it is named, not left for them to find.
+A suite that passes proves that the code does what the tests say. Only the
+owner can say if that is what the domain needs. Thus the run names the code
+that most probably diverges from the domain need, so that the owner does not
+have to find it.
 
 ## What counts
 
-Any test or code that carries:
+A test or code counts if it contains:
 
-- domain business logic, branching conditions (`if` / `switch`), or state
+- domain business logic, branch conditions (`if` / `switch`), or state
   transitions;
 - domain validation rules, error boundaries, or edge cases;
 - data mappings, external service contracts, or persistence mutations.
 
-Everything else - plumbing, renames, formatting, syntax - goes through the
-ordinary review.
+All other tests and code go through the usual review: glue code, renames,
+format changes and syntax.
 
 ## Where it is used
 
 | Where | What |
 | ----- | ---- |
-| `task-run` step 0, the sitting | The test rows that pin these kinds get the questioning below |
-| `task-run` step 3 | The subagent flags every site of these kinds it writes, with path and line |
-| `task-run` step 9 | The flagged sites feed the inline pointers, after the reviewer's findings |
+| `task-run` step 0, the sitting | The test rows that pin these kinds get the questions below |
+| `task-run` step 3 | The subagent flags each site of these kinds that it writes, with the path and the line |
+| `task-run` step 9 | The inline pointers show the flagged sites, after the findings of the reviewer |
 
 ## Questioning the tests
 
 At the sitting, ask **concise, high-impact questions** about intent, edge cases
-and domain invariants - never trivial syntax. Anchor each in a test row:
+and domain invariants. Do not ask about trivial syntax. Connect each question
+to a test row:
 
 > This test pins a fallback status when the payment fails. Is that the failure
 > state your domain expects, or should it abort immediately?
 
-Number the questions and give your recommended answer with each. An answer that
-leaves an edge case unhandled gets challenged on that edge case, by name. Ask
-the owner what happens in a case rather than telling them; a mismatch with the
-test is the finding, and the owner decides which side is wrong.
+Number the questions. Give your recommended answer with each question. If an
+answer does not handle an edge case, challenge the answer on that edge case.
+Name the edge case. Ask the owner what occurs in a case. Do not tell the owner
+what occurs. If the answer does not agree with the test, that difference is the
+finding. The owner decides which side is wrong.
 
-A business rule the subagent chose on its own - a default, a threshold, a
-fallback, an ordering - is a question, never a fact.
+If the subagent chose a business rule itself (a default, a threshold, a
+fallback or an order), that rule is a question, never a fact.
