@@ -216,7 +216,7 @@ Copy `templates/QUESTIONS.md`. Number the questions **in the order that the
 tasks need them**. Do not number them in the order that you thought of them.
 
 **Only decisions belong here.** If the repository can answer a question, read
-the answer there: the code, the config, the history, the CI workflow. An
+the answer there. Read the code, the config, the history and the CI workflow. An
 unanswered question stops its task. Thus, each question that the repo could
 answer costs the owner a round trip and gives nothing. Give the owner only the
 preferences, the priorities and the trade-offs.
@@ -274,9 +274,9 @@ The rules about when to ask are the reason for this order:
 - **Ask late.** Give a question to the owner when the run gets to the task below
   it. Do not ask all the questions at the start of the plan.
 - **Accept early.** If the owner answers a question before you ask it, record
-  the answer in `QUESTIONS.md`. Set it to ✅ immediately: in its heading, in the
-  status table and in its `PROGRESS.md` row, all in the same turn. Never ask an
-  answered question again.
+  the answer in `QUESTIONS.md`. Set it to ✅ immediately. Set it in its heading,
+  in the status table and in its `PROGRESS.md` row, all in the same turn. Never
+  ask an answered question again.
 - **Unanswered at its task: stop.** The task does not start, whatever its mark.
   A recommendation lets the owner answer in one word. It does not give you
   permission to continue without the owner.
@@ -298,13 +298,13 @@ prefer.
 Report the plan as GitHub will show it. Give one line for each pull request.
 In the line, give the title, the branch and the estimated size against the
 budget. Also tell if the criteria are agreed. Put its tasks below it, each with
-its category and model. A pull request with criteria that are still 📋 keeps
-its tasks off the frontier. Name that pull request and the items that the owner
-must still agree. Name the frontier (each task that can start now) and the model
-that the first task needs. Then stop. If there are stacks, show each stack as
-one chain. With `pullRequests.parallel`, tell which frontier tasks are on
-independent pull requests and can run together. Do not start the first task in
-the same turn.
+its category and model. If the criteria of a pull request are still 📋, its
+tasks are not on the frontier. Name that pull request and the items that the
+owner must still agree. Name the frontier (each task that can start now) and
+the model that the first task needs. Then stop. If there are stacks, show each
+stack as one chain. With `pullRequests.parallel`, tell which frontier tasks are
+on independent pull requests and can run together. Do not start the first task
+in the same turn.
 
 Tell how many questions are open and how many are ⚠️. **Do not ask them yet.**
 Instead, name the task that each question is attached to. If the owner gives
