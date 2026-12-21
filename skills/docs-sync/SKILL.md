@@ -53,7 +53,7 @@ Read `.claude/workflow.json` `diagrams`.
 Skip all of this section. Do not recommend a new diagram. Do not report the
 absence of a diagram as a gap. The repo owner already decided to use only text.
 If a change really needs a picture to be clear, report this one time as a
-finding and let the owner decide.
+finding. Let the owner decide.
 
 **`maintain: true`**: the text and the diagrams describe the same runtime. Thus,
 when you examine or change one, examine the other in the same pass. A diagram is

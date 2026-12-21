@@ -10,12 +10,12 @@ Find the active plan under the plan dir. The `plan-start` skill's
 the most recent change. If the change times of several folders are close, list
 the folders and ask the owner.
 
-Read `PROGRESS.md` for the state and `QUESTIONS.md` for the text of the
-questions.
-
 When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
 follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
 With any other value, keep the plain style and tell the owner one time that the value is not known.
+
+Read `PROGRESS.md` for the state and `QUESTIONS.md` for the text of the
+questions.
 
 Report only these items:
 
@@ -40,7 +40,8 @@ Report only these items:
    task first. Do not start any of the tasks.
 
    When the frontier is empty and the plan is not complete, say this clearly:
-   each other task waits for the owner. Then list what the owner owes.
+   each task that is not done waits for the owner. Then list what the owner
+   owes.
 
 This report is a status report. It is not the question gate. A question in this
 list is not a question that you ask the owner. Do not push the owner for an
