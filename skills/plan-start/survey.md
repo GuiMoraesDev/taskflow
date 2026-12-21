@@ -28,9 +28,9 @@ priority, a trade-off or an intent. Find all other information yourself.
 
    Cut **vertically**. A task should carry one behaviour through each layer that
    it touches (schema, service, view, test). Then the complete task makes
-   something observably true. A task can deliver one horizontal layer ("add the
-   column"). That task obeys the letter of the one-commit-green rule, but it
-   delivers nothing that a reviewer can check.
+   something observably true. If a task delivers one horizontal layer ("add the
+   column"), it obeys the letter of the one-commit-green rule, but it delivers
+   nothing that a reviewer can check.
 
    **Wide mechanical changes are the exception.** Say that they are the
    exception. Do not force them into vertical slices. Some changes break call
