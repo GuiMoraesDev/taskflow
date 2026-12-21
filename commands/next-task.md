@@ -32,7 +32,7 @@ one stack, and they share no file. Run them through the skill's
 take, with its pull request and its model.
 
 Ask **only** the questions that this task names in its **Blocked by** line. Do
-not ask the questions that are attached to later tasks. This rule also applies
-when you want to clear all the questions at one time.
+not ask the questions that the plan attaches to later tasks. This rule also
+applies when you want to clear all the questions at one time.
 
 A 🙋 row belongs to the repo owner. Report what is necessary and stop.

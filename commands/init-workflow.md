@@ -11,4 +11,5 @@ if the repo keeps diagrams, and ask for the pull-request conventions. Then write
 
 If `.claude/workflow.json` already exists, this run is a re-run, and step 0 of
 the skill controls it. Report the drift against the current file. Ask only
-about what changed. Never overwrite an existing answer silently.
+about what changed. Never silently overwrite an answer that is already in the
+file.

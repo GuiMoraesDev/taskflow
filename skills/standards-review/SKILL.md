@@ -31,10 +31,10 @@ the form that the standards give it.
 
 | Check                                   | What fails it                                                                                                                                                                                                                                                                                                                                 |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Escape hatches from the type system** | A cast or a suppression where an annotation, a guard or narrowing is sufficient. A third-party `unknown` with no practical guard gets a typed wrapper. Propose the wrapper. Do not add a cast without a statement                                                                                                                             |
+| **Escape hatches from the type system** | A cast or a suppression where an annotation, a guard or narrowing is sufficient. A third-party `unknown` with no practical guard gets a typed wrapper. Propose the wrapper. Do not add a cast.                                                                                                                                                |
 | **Premature abstraction**               | A helper, component, constant or file with exactly one caller. Put it inline. A unit that you can test alone is not reuse because of that. Test its branches through the caller that owns them. A single caller can have one type of wrapper: a third-party primitive in the shape of the repo                                               |
-| **Comment bar**                         | The default is no comment. A comment stays only if it records a decision that the code cannot show, and a competent reader can misunderstand the code without it. Examples: an order that looks arbitrary, a guard against a race, an external constraint with no documentation. Never write one comment for each enum member, object key or function step. Always try a rename first |
-| **Chat-narrative leak**                 | "as requested", "as we discussed", "let's", text copied from a prompt; "previously X now Y", "no longer used", "an earlier rule said". Also each reference to a working doc that git ignores, for example "see TASKS.md" or "TASK-3", in code, comments, commit messages or test names                                                       |
+| **Comment bar**                         | The default is no comment. A comment stays only if it records a decision that the code cannot show, and without it, a competent reader will misunderstand the code. Examples: an order that looks arbitrary, a guard against a race, an external constraint with no documentation. Never write one comment for each enum member, object key or function step. Always try a rename first |
+| **Chat-narrative leak**                 | "as requested", "as we discussed", "let's", text copied from a prompt; "previously X now Y", "no longer used", "an earlier rule said". Also each reference to a doc in progress that git ignores, for example "see TASKS.md" or "TASK-3", in code, comments, commit messages or test names                                                   |
 | **Dependency direction**                | An import that goes back up the layers, or a write to state that a different layer owns. If lint does not find it, the finding names the lint rule that can find it                                                                                                                                                                         |
 | **Immutable by default**                | An accumulator that the code reassigns where a `map`/`filter`/`reduce` can do the same work. Sequential async code that must stop early uses recursion, not a mutable loop counter                                                                                                                                                           |
 | **Derive once**                         | The code filters the same collection two times, or calculates a temporary count again from an array that it already has                                                                                                                                                                                                                      |
@@ -46,8 +46,14 @@ the form that the standards give it.
 
 Run this check whatever the `CLAUDE.md` of the repo says. A weaker test hides a
 broken behaviour from each later reviewer and gate. The check applies to each
-changed test: a changed or removed assertion, a deleted or skipped case, an
-edited fixture, a mock, a timeout, a snapshot.
+changed test:
+
+- a changed or removed assertion
+- a deleted or skipped case
+- an edited fixture
+- a mock
+- a timeout
+- a snapshot
 
 For each changed test, decide which of these it is:
 
@@ -65,20 +71,20 @@ Signs of a bent test:
   `toBeDefined` or truthy, a count became "at least".
 - The observed value replaced an expected value, and no production change
   explains the new value.
-- A case is deleted, skipped, `.only`'d or marked fixme. A table-driven case has
-  fewer rows.
-- A mock is wider and now accepts the call that failed. An error-path assertion
-  is removed.
-- A timeout is longer, or retries are added, to stop a failure. A snapshot is
-  regenerated completely.
-- A fixture is changed, so that the failing input does not occur.
+- The diff deletes or skips a case, gives it `.only` or marks it fixme. A
+  table-driven case has fewer rows.
+- A mock is wider and now accepts the call that failed. The diff removes an
+  error-path assertion.
+- A timeout is longer, or the diff adds retries, to stop a failure. The diff
+  regenerates a snapshot completely.
+- The diff changes a fixture, so that the input that failed does not occur.
 - A title has a new name that does not give what the test checks.
 
 For each bent change, give two items:
 
 - **Coverage lost.** The behaviour, branch or input that the test no longer
   pins.
-- **Behaviour risk.** Can the production change behind it break existing
+- **Behaviour risk.** Can the production change behind it break current
   behaviour for a caller or a user? Give a concrete scenario: "an upload with a
   refund now totals 4290 cents too high". If you cannot name a risk, say so.
 
@@ -98,9 +104,12 @@ result. It must be sufficiently specific that a person can fix it without a
 conversation. Put the findings in order of severity, the most severe first. Put
 all test-change alerts before the other findings.
 
-These are not findings: a style that the repo already accepts, a rule that an
-unchanged line breaks, a preference that `CLAUDE.md` does not give, or a
-recommendation that has only symmetry as its reason.
+These are not findings:
+
+- a style that the repo already accepts
+- a rule that an unchanged line breaks
+- a preference that `CLAUDE.md` does not give
+- a recommendation that has only symmetry as its reason
 
 At the end, write one line that names what you checked and found clean. When
 nothing failed, say so clearly. A clean diff is a result. Do not make up a

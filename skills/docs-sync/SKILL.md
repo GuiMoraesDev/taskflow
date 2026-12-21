@@ -38,9 +38,9 @@ language.
 
 Report a term that the code now uses and that the glossary does not define.
 Also report a definition that no longer agrees with the code. When the two do
-not agree, tell the owner which is the code and which is the glossary. Let the
-owner make the decision. The glossary is a decision record. Do not overwrite it
-to make it agree with the code.
+not agree, tell the owner what the code says and what the glossary says. Let
+the owner make the decision. The glossary is a decision record. Do not overwrite
+it to make it agree with the code.
 
 When the key is absent, skip this section. A repo without a glossary made that
 decision. Do not report the absence of a glossary as a gap.
@@ -51,7 +51,7 @@ Read `.claude/workflow.json` `diagrams`.
 
 **`maintain: false`, or the key is absent**: this repo does not keep diagrams.
 Skip all of this section. Do not recommend a new diagram. Do not report the
-absence of a diagram as a gap: the repo owner already decided to use only text.
+absence of a diagram as a gap. The repo owner already decided to use only text.
 If a change really needs a picture to be clear, report this one time as a
 finding and let the owner decide.
 
