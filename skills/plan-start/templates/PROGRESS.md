@@ -24,10 +24,9 @@ in which the run needs each item.
 | ✅ answered: **B**          | Q3     | ❓ 🟦         | 🙋 Owner   | Short question — blocks TASK-7                              |
 | ⬜ pending                  | TASK-7 | 🟢 Chore     | 🙋 Owner   | A step only the owner can do                                |
 
-
 A pull request row changes 📋 → ⬜ when the owner agrees its acceptance
 criteria. It changes → 📝 when its first task opens the draft. It changes → 👀
-when its last task is committed. It changes → ✅ when the owner merges it. When
+when you commit its last task. It changes → ✅ when the owner merges it. When
 the draft is open, its summary shows the measured size. Its tasks cannot start
 while the row is 📋.
 
@@ -78,7 +77,7 @@ the run applied it on ⚙️, record a deviation in the session log.
 
 ## Session Log
 
-Write one entry for each applied task, when the work is committed. Give the
+Write one entry for each applied task, when you commit the work. Give the
 commit hash and what actually changed. Record each difference from the plan.
 Write an entry for each answered question too. The decision is part of the
 history of the work.
@@ -95,9 +94,9 @@ changed, in one or two sentences. Tests: 2 added. They failed before the
 implementation for the given reason, and passed after it. For a bug: what the
 defect actually was. 42 unit / 7 e2e green.
 
-**YYYY-MM-DD** — TASK-2 applied (`def5678`). **Deviation:** the plan gave X,
-but Y was true. Thus this task does Z. Record each deviation here, if it made
-the task larger or smaller.
+**YYYY-MM-DD** — TASK-2 applied (`def5678`). **Deviation:** the plan gave X, but
+Y was true. Thus this task does Z. Record each deviation here. Do this when the
+deviation made the task larger and when it made the task smaller.
 
 **YYYY-MM-DD** — Review feedback on PR-1 (#12):
 [comment](https://github.com/owner/repo/pull/12#discussion_r1) **valid**, cause
