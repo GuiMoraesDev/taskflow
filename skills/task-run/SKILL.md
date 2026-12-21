@@ -66,7 +66,7 @@ spawned on that model writes them. Never ask the owner to change the model of
 the session.
 
 The work starts from the specification. The owner agreed the acceptance
-criteria of the pull request during the planning. The tests come from those
+criteria of the pull request at plan time. The tests come from those
 criteria, and the implementation comes from the tests. Each step answers to the
 step before it.
 
@@ -125,8 +125,12 @@ itself, each later reader thinks that the question is settled. The record then
 shows an agreement that did not occur.
 
 The last row is as important as the middle row. An answer is not yet an answer
-if it is ambiguous, if it assumes something that the plan did not assume, or if
-it opens a case that nobody considered. If you resolve such an answer by
+in these conditions:
+- it is ambiguous;
+- it assumes something that the plan did not assume;
+- it opens a case that nobody considered.
+
+If you resolve such an answer by
 inference, the plan silently becomes a different plan. Ask again: the cost is
 one message.
 
@@ -139,9 +143,9 @@ only its name. Explain:
 
 If you give only the option labels, the owner must ask again what they mean.
 
-When the answer arrives, record it with its provenance. Then, immediately,
-change the question to ✅ in three places: its heading marker, the status table
-in `QUESTIONS.md` and its `PROGRESS.md` row. A partial answer goes to 🚧 in all
+When the answer arrives, record it with its provenance. Then change the
+question to ✅ immediately. Do this in three places: its heading marker, the
+status table in `QUESTIONS.md` and its `PROGRESS.md` row. A partial answer goes to 🚧 in all
 three places. Do this before you do anything else with the answer.
 
 When you put a ⚠️ question to the owner, give the consequence first, before the
@@ -170,10 +174,13 @@ affected tasks again.
 
 ### When a decision should outlive the plan
 
-The plan folder is gitignored or outside the repo. A decision belongs in the
-repository if it meets all three of these conditions: it is hard to reverse, it
-is surprising without context, and it is a genuine trade-off. Such a decision
-must not stay in a file that is lost with the project folder.
+The plan folder is gitignored or outside the repo. Keep a decision in the
+repository if it meets all three of these conditions:
+- it is hard to reverse;
+- it is surprising without context;
+- it is a genuine trade-off.
+
+Such a decision must not stay in a file that is lost with the project folder.
 
 `.claude/workflow.json` `decisions.adrDir` gives the location. Write the
 decision there as part of the commit of the task. In the session log, write
@@ -216,7 +223,7 @@ it, continue.
 
 The value of the tier in `.claude/workflow.json` `models` sets the model of the
 writer. If you apply a task on the wrong model, record a deviation in the
-session log, also when the diff is correct.
+session log. Record it also when the diff is correct.
 
 **Inline**: for a ⚙️ or 🔧 task, when the session already runs on its model. The
 session writes only the tests, with no production code. It uses the same brief
@@ -228,20 +235,20 @@ subagent with `model` set to the value of the tier. Its prompt must be complete
 in itself, because the subagent sees nothing of this conversation. The prompt
 contains:
 
-- the full entry of the task from `TASKS.md`, the agreed acceptance criteria
-  that it covers, and the answered questions that it depends on, with their
-  decisions;
+- the full entry of the task from `TASKS.md`;
+- the agreed acceptance criteria that the task covers;
+- the answered questions that the task depends on, with their decisions;
 - the rules in the repo's `CLAUDE.md` that apply to the change, its test
   conventions first;
 - for this step, the instruction to write **the tests only** and no production
-  code (the tests that the task names, or better tests that prove the same
-  criteria);
+  code. The tests are the tests that the task names, or better tests that
+  prove the same criteria;
 - the instruction to change only the task's `Files`;
 - the instruction to run no git command that writes (no add, commit, push or
   branch);
-- the instruction to report the files that it changed, each test with the
-  criterion that it covers, each deviation from the plan, and each item that it
-  could not settle;
+- the instruction to report the files that it changed and each test with the
+  criterion that it covers. The report also gives each deviation from the plan
+  and each item that it could not settle;
 - the instruction to flag each **critical-logic site** that it writes, with path
   and line (the kinds that `grilling-code.md` lists). It also flags each
   business rule that it had to choose itself: a default, a threshold, a
@@ -273,8 +280,8 @@ again. A test that passes before the implementation exists also proves nothing.
 Then the behaviour is already there, or the test does not check it. Tell the
 owner: it is a finding, not a test.
 
-Record the red run in the session log: each test and the failure that it gave,
-for example "nothing counts attempts yet: got 401". Then continue. Do not wait.
+Record the red run in the session log. Give each test and the failure that it
+gave, for example "nothing counts attempts yet: got 401". Then continue. Do not wait.
 
 🔴 bug tasks also follow `bug-red-test`: write the test against the mechanism of
 the bug, not against its symptom.
@@ -345,8 +352,8 @@ before you say that the task is done.
 ## Step 7 - the size
 
 Stage the task's files with an explicit pathspec. Then, from the repo root,
-measure the pull request as GitHub counts it: all of the branch since its base,
-plus the staged changes:
+measure the pull request as GitHub counts it. The count includes all of the
+branch since its base, plus the staged changes:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/pr-size.js" <base>
@@ -356,7 +363,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/pr-size.js" <base>
 limit for code is `pullRequests.maxLines` (400 when not set). The total adds the
 `codeExcludes` paths: the tests by default, plus the docs that it lists. The
 limit for the total is `maxTotalLines` (600 when not set). That limit applies
-only when the config sets one of these two keys. The `excludeFromCount` paths
+only when the config sets `codeExcludes` or `maxTotalLines`. The `excludeFromCount` paths
 count toward neither budget. Exit 2 is a usage error or a config that the script
 cannot parse. Fix it and measure again.
 
@@ -381,7 +388,7 @@ Write the message and commit. Do not ask for approval. The rules below apply.
 ```
 
 The types come from `.claude/workflow.json` `commitTypes`. Select the type for
-the change: a task that moves files **and** fixes a defect is a `fix`, not a
+the change. A task that moves files **and** fixes a defect is a `fix`, not a
 `refactor`. A reader must find the defect later, so the defect sets the type.
 
 - Stage an explicit pathspec. Never use `git add -A` or `git add .`: the tree
@@ -416,15 +423,15 @@ pull request:
 | The last | Mark it ready for review (`gh pr ready`). Update the body |
 | Alone in its pull request | Open it ready for review |
 
-**Review before ready.** Before `gh pr ready`, or before you open a pull request
-that is alone as ready, spawn the `pr-reviewer` agent with `model` set to
-`models.deep`. Give it the base from step 1, the criteria of the pull request
-word for word and the path to the repo's `CLAUDE.md`. If `models.deep` is a
+**Review before ready.** Spawn the `pr-reviewer` agent with `model` set to
+`models.deep`. Do this before `gh pr ready`, or before you open a pull request
+that is alone as ready. Give it the base from step 1 and the criteria of the
+pull request word for word. Also give it the path to the repo's `CLAUDE.md`. If `models.deep` is a
 Codex model, run the agent through `codex:codex-rescue`, as the Codex paragraph
 in step 3 does. Fix each blocker on the branch, on the task's model, inline or
 spawned as in step 3. Each fix is its own commit. If a finding is a real bug, go
-from red to green first, by `bug-red-test`: a test that you saw fail against the
-old behaviour, then the fix, then steps 6 to 8. Then run the reviewer one more
+from red to green first, by `bug-red-test`. Write a test and see it fail against
+the old behaviour. Then write the fix, then do steps 6 to 8. Then run the reviewer one more
 time. If a finding still blocks, stop the run for the owner before you mark the
 pull request ready. Put the findings of the final review that do not block in
 the session log. The top three of these findings go into the pointers below.
@@ -449,16 +456,17 @@ The body follows `templates/PR-body.md` in the folder of this skill. It has
 **Agreed behaviour** collapsed in `<details>`. **Proven by** has one line for each
 criterion to the test that proves it, or "No new test" and the reason. When the
 pull request has three criteria or fewer, use ten lines or fewer outside
-`<details>`. Write the body in the register of the commit message: no
-plan-file references, no task IDs, no conversation, and no AI signature unless
-`aiSignature` is `true`. Tick each Proven by line when its task lands. When the
-last task lands, fill Where to look with the one to three spots that most need
-the attention of the reviewer. Also merge the behaviour that the sitting agreed
-into the source of truth in `<details>`: one list, no duplicates, the behaviour
-of the system as the pull request leaves it.
+`<details>`. Write the body in the register of the commit message. Put in no
+plan-file references, no task IDs and no conversation. Add no AI signature
+unless `aiSignature` is `true`. Tick each Proven by line when its task lands.
+When the last task lands, fill Where to look. Give the one to three spots that
+most need the attention of the reviewer. Also combine the behaviour that the
+sitting agreed into one list in `<details>`. That list is the source of truth.
+It has no duplicates and gives the behaviour of the system as the pull request
+leaves it.
 
-When the last task marks the pull request ready, also post a maximum of three
-inline review comments on the spots that the owner must check most. Take them
+When the last task marks the pull request ready, also post inline review
+comments. Post a maximum of three, on the spots that the owner must check most. Take them
 first from the top three findings of the reviewer that do not block. Then take
 them from the critical-logic sites that the writer flagged during the task.
 Each comment is one sentence, for example "Look here:
@@ -473,9 +481,9 @@ not, continue with the frontier.
 
 ## Parallel pull requests
 
-Use this only when `pullRequests.parallel` is `true`, and only across pull
-requests that are **independent**: no **Depends on** between them, not on the
-same stack, and no common file. Two tasks that touch one file are not parallel,
+Use this only when `pullRequests.parallel` is `true`. Use it only across pull
+requests that are **independent**. Independent pull requests have no
+**Depends on** between them, are not on the same stack and have no common file. Two tasks that touch one file are not parallel,
 whatever the plan says. Do them one after the other.
 
 - Use one worktree for each pull request, on its branch:
@@ -498,8 +506,8 @@ request stops that pull request, not the others.
 ## Step 10 - the log
 
 After you push the commit of the task, change the task row to ✅. Then move the
-pull request row: 📝 draft with its number after the first task, 👀 ready after
-the last task, with the measured size in its summary. Add one session-log entry
+pull request row. After the first task, it goes to 📝 draft with its number.
+After the last task, it goes to 👀 ready, with the measured size in its summary. Add one session-log entry
 with these items:
 
 - the hash;
@@ -517,7 +525,7 @@ is evidence of the expectation. The log is evidence of the facts.
 ⚠️ partial and ❌ skipped are correct outcomes. Say what you did not do and why.
 Never mark ✅ on a partial.
 
-If the owner settles a question during the task, give it its own line: the ID,
-the decision and the reasons of the owner in a phrase. Each decision in the log
+If the owner settles a question during the task, give it its own line. The
+line gives the ID, the decision and the reasons of the owner in a phrase. Each decision in the log
 is a decision that a person really made. This workflow exists to protect that
 property.
