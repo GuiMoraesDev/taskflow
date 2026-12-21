@@ -177,4 +177,51 @@ else
   failures=$((failures + 1))
 fi
 
+# grilling.md round format gives each question the ask, the need, the options and the four recommendation lines
+grilling_file="$ROOT/skills/plan-start/grilling.md"
+grilling_format="$(awk '/^```/ { inside = !inside; next } inside' "$grilling_file")"
+missing_fields=""
+for field in '❓ **Q1** · 🟦' '**The ask:**' '**What it needs:**' '**Options:**' '➡️ **I recommend' '**Why:**' '**What it looks like:**' '**What it costs:**' '**Reversible by:**'; do
+  printf '%s\n' "$grilling_format" | grep -qF -- "$field" || missing_fields="$missing_fields $field"
+done
+if [ -z "$missing_fields" ]; then
+  echo "ok grilling.md format has the ask, the need, the options and the four recommendation lines"
+else
+  echo "FAIL grilling.md format is missing:$missing_fields"
+  failures=$((failures + 1))
+fi
+
+# grilling.md format starts a critical question with its consequence and gives each option a consequence
+critical_question="$(printf '%s\n' "$grilling_format" | awk '/❓ \*\*Q2\*\* · ⚠️/ { found = 1 } found')"
+if printf '%s\n' "$critical_question" | sed -n 3p | grep -qF '**Consequence of getting this wrong:**' \
+  && [ "$(printf '%s\n' "$critical_question" | grep -cF 'Consequence:')" -ge 2 ]; then
+  echo "ok grilling.md format starts a critical question with its consequence"
+else
+  echo "FAIL grilling.md format has no critical question that starts with its consequence and gives each option one"
+  failures=$((failures + 1))
+fi
+
+# grilling.md gives the four rules for a round
+missing_rules=""
+for rule in 'Never ask a shorter question' 'Answer a question from the owner first' 'Tell why a recommendation changed' 'Ask a conflict as a new question'; do
+  grep -qF -- "**$rule.**" "$grilling_file" || missing_rules="$missing_rules [$rule]"
+done
+if [ -z "$missing_rules" ]; then
+  echo "ok grilling.md gives the four round rules"
+else
+  echo "FAIL grilling.md is missing the round rules:$missing_rules"
+  failures=$((failures + 1))
+fi
+
+# templates/QUESTIONS.md open questions use the ask and the need, not "Why it is open"
+questions_template="$ROOT/skills/plan-start/templates/QUESTIONS.md"
+if [ "$(grep -cF '**The ask:**' "$questions_template")" -ge 2 ] \
+  && [ "$(grep -cF '**What it needs:**' "$questions_template")" -ge 2 ] \
+  && ! grep -qF '**Why it is open:**' "$questions_template"; then
+  echo "ok templates/QUESTIONS.md open questions use the ask and the need"
+else
+  echo "FAIL templates/QUESTIONS.md open questions do not use the ask and the need in place of Why it is open"
+  failures=$((failures + 1))
+fi
+
 [ "$failures" -eq 0 ]

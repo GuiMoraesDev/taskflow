@@ -86,7 +86,9 @@ choice at the gate are different types of evidence:
 
 **Blocks:** TASK-2 · **Asked when:** before TASK-2 starts
 
-**Why it is open:** what the plan examined and could not decide from the code.
+**The ask:** what the ticket, the owner or an earlier answer asks for.
+**What it needs:** the decision that the plan examined and could not make from
+the code.
 
 **Options:**
 
@@ -109,7 +111,9 @@ choice at the gate are different types of evidence:
 
 **Blocks:** TASK-5 · **Asked when:** before TASK-5 starts
 
-**Why it is open:** what the plan examined and could not decide from the code.
+**The ask:** what the ticket, the owner or an earlier answer asks for.
+**What it needs:** the decision that the plan examined and could not make from
+the code.
 
 **Options:**
 
