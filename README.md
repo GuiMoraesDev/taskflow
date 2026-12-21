@@ -61,15 +61,15 @@ Then, in the repo where you want to use the plugin, run these commands:
    its first task starts.
 3. **Run a task.** `/next-task` picks the first task that is not blocked. To pick a
    task yourself, use `/next-task TASK-3`. At the first task of a pull request, you
-   have one sitting with Claude: its open questions first, then the tests of every
-   task. After that, Claude runs each task through these steps: branch, failing tests,
+   have one session with Claude: its open questions first, then the tests of every
+   task. After that, Claude runs each task through these steps: branch, tests that fail,
    implementation, self-check, gates, size check, commit, push and log. Claude stops
    only when it needs you.
 4. **Repeat.** The first task of a pull request opens it as a draft. The last task
    marks it ready for review. A senior review comes before that, and Claude fixes the
    blockers of that review first.
 5. **Check in.** `/plan-status` shows where you are, the open questions and what they
-   block. `/deviation` writes down each event that did not go as planned.
+   block. `/deviation` records each event that did not go as planned.
 
 ## What's inside 🎁
 
@@ -77,7 +77,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 
 | Command | What it does |
 | --- | --- |
-| `/init-workflow` | Sets up or updates the workflow config for your repo |
+| `/init-workflow` | Creates or updates the workflow config for your repo |
 | `/plan-status [project]` | Shows the task list, the open questions, the latest log entries and the next task that you can do |
 | `/next-task [TASK-ID]` | Picks the next task, or the task that you name. Then runs the cycle on that task |
 | `/deviation <what changed>` | Logs a deviation from the plan |
@@ -87,11 +87,11 @@ Then, in the repo where you want to use the plugin, run these commands:
 
 | Skill | What it does |
 | --- | --- |
-| `init-workflow` | Reads the scripts and the layout of your repo. Asks about what it cannot find out (models, diagrams, pull-request conventions). Then writes `.claude/workflow.json` and the workflow section of `CLAUDE.md`. If you run it again, it asks only about what changed |
+| `init-workflow` | Reads the scripts and the layout of your repo. Asks about what it cannot learn (models, diagrams, pull-request conventions). Then writes `.claude/workflow.json` and the workflow section of `CLAUDE.md`. If you run it again, it asks only about what changed |
 | `plan-start` | Asks you questions about the design. Then writes the four plan docs: the scope, the pull requests, their acceptance criteria, the one-commit tasks with their tests, and the open questions. Each open question has a recommendation |
-| `task-run` | Holds one sitting with you for each pull request, before the work starts: the questions first, then the tests of every task. Then runs each task from the failing tests to the commit and the pull request. Continues until it needs you |
+| `task-run` | Holds one session with you for each pull request, before the work starts: the questions first, then the tests of every task. Then runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
 | `bug-red-test` | Proves that a regression test fails against the old behaviour before the fix ships |
-| `docs-sync` | Goes through your docs checklist. Also checks the glossary and the diagrams if your repo has them |
+| `docs-sync` | Checks your docs checklist. Also checks the glossary and the diagrams if your repo has them |
 | `standards-review` | Checks a diff against the standards in your `CLAUDE.md`. Warns you when someone bent a test to pass it, instead of updating the test with the behaviour |
 
 ### Agents
@@ -102,7 +102,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 
 ### Hooks
 
-The first four hooks run on Bash commands. The last three hooks make up the
+The first four hooks run on Bash commands. The last three hooks are the
 [sensitive data guard](#sensitive-data-guard-).
 
 | Hook | Event | What it blocks or prints |
@@ -117,7 +117,7 @@ The first four hooks run on Bash commands. The last three hooks make up the
 
 ## Sensitive data guard 🔒
 
-The guard keeps secrets and personal identifiers out of the context of the model. It
+The guard stops secrets and personal identifiers from entering the context of the model. It
 works on three paths:
 
 - **Prompts.** `redact-prompt` blocks a prompt that carries a sensitive value. It shows a
@@ -156,7 +156,7 @@ lets them pass. The guard does not treat values such as `changeme`, `example` an
 
 The guard numbers the placeholders for each type. In one prompt or one output string,
 the same value gets the same number. For example, `[cpf_1]` always means the same CPF,
-and a second CPF is `[cpf_2]`. The numbering restarts for every prompt and every
+and a second CPF is `[cpf_2]`. The placeholder numbers start again for every prompt and every
 output. The guard sends a prompt that carries only placeholders as it is.
 
 ### Sending a prompt anyway
@@ -184,9 +184,9 @@ optional.
 
 | Key | What it holds |
 | --- | --- |
-| `enabled` | `true` by default. Set it to `false` to turn the guard off in this repo. Then every prompt shows a warning that the guard does not scan prompts |
+| `enabled` | `true` by default. Set it to `false` to disable the guard in this repo. Then every prompt shows a warning that the guard does not scan prompts |
 | `pii.contact` | `false` by default. Set it to `true` to also redact emails and phone numbers |
-| `extraPatterns` | Your own patterns, each `{ "name", "pattern" }`. The `name` must match `[a-z][a-z0-9_]*`. The `pattern` is a Python regex. They produce `[name_N]` placeholders and rank below the built-in types. The guard skips an invalid entry and shows a warning. The guard runs a user regex as written, so a slow regex makes the hook time out |
+| `extraPatterns` | Your own patterns, each `{ "name", "pattern" }`. The `name` must match `[a-z][a-z0-9_]*`. The `pattern` is a Python regex. They produce `[name_N]` placeholders and rank below the built-in types. The guard skips an invalid entry and shows a warning. The guard runs a user regex as written, so a slow regex makes the hook stop after its time limit |
 | `allowPaths` | Globs of paths that `Read` may return unredacted. The defaults are `**/.env.example` and `**/*.sample`. A list that you configure replaces the defaults |
 
 ### Recommended setup
@@ -223,13 +223,13 @@ paths. It complements the guard. It does not replace the guard.
   `#allow-sensitive` counts as the typed flag.
 - Claude Code can still record a blocked prompt in `history.jsonl` and in the session
   transcript on disk, so a blocked secret can still exist locally.
-- If `redact-output` times out, Claude sees the raw output. The guard catches a crash
+- If `redact-output` stops after its time limit, Claude sees the raw output. The guard catches a crash
   and replaces the output with a notice.
 - `allowPaths` matches the path as written, so it does not recognise a symlink or a
   renamed file.
 - A secret that has only letters and is followed by more words, like
   `password: hunter is my pw`, passes. The guard redacts words with digits after a
-  secret-like name, like `token: [env_secret_1] is deprecated`.
+  secret-like name, like `token: v1.2 is deprecated`.
 - The guard does not match lowercase and hyphenated `auth` and `pwd` names.
 
 ## Where plans live 🗂️
@@ -238,9 +238,8 @@ Claude writes plans to one of two places:
 
 - **The repo** (the default, and the source of truth). The folder is `projectsDir` in
   `workflow.json`. It is `docs/projects` unless you change it.
-- **An Obsidian vault**, chosen for each machine. Set it in `.claude/workflow.env`. Git
-  does not track this file: `.claude/.gitignore` keeps it out of git, so your
-  teammates keep the repo folder.
+- **An Obsidian vault**, chosen for each machine. Set it in `.claude/workflow.env`. `.claude/.gitignore`
+  does not let git track this file, so your teammates keep the repo folder.
 
 | Key in `.claude/workflow.env` | What it holds |
 | --- | --- |
@@ -251,8 +250,8 @@ Claude writes plans to one of two places:
 
 See [`examples/workflow.env.example`](examples/workflow.env.example). `/init-workflow`
 sets it for you. With Obsidian on, Claude reads and writes plans in the vault only. If
-the vault setting is not correct, Claude stops with a message. It does not fall back
-to the repo.
+the value of the vault is not correct, Claude stops with a message. It does not use
+the repo instead.
 
 > 💡 Claude writes plan files in a vault by absolute path, and each write asks for
 > permission. To stop the prompts, add the vault to `permissions.additionalDirectories`
@@ -261,7 +260,7 @@ to the repo.
 ## Configuration ⚙️
 
 One file that you own holds everything specific to your repo: `.claude/workflow.json`.
-`/init-workflow` fills it in for you. See
+`/init-workflow` writes it for you. See
 [`examples/workflow.example.json`](examples/workflow.example.json) for the full shape.
 
 | Key | What it holds |
@@ -279,19 +278,19 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 | `commitTypes` | The allowed conventional-commit types |
 | `models` | Which model each tier uses, for example `{ "deep": "opus", "surface": "sonnet", "mechanical": "haiku" }` |
 
-> 💡 The `models` mapping covers the tasks of your plan and the agents of the plugin, so you set your cost and speed trade-off one time.
+> 💡 The `models` map covers the tasks of your plan and the agents of the plugin. You set your cost and speed trade-off one time.
 
 ## The rules it follows 📏
 
 1. **No code before the plan.** `SCOPE.md` says what may change and what may not change. `TASKS.md` holds the work. `QUESTIONS.md` holds the open decisions. `PROGRESS.md` tracks progress.
-2. **Plans are pull requests.** Each pull request has one topic and stays under two line budgets: 400 changed lines of code and 600 lines in total. Tests and listed docs count only toward the total. Claude writes down the title, branch, commits and files of a pull request before any of them exist.
+2. **Plans are pull requests.** Each pull request has one topic. It stays under two line budgets: 400 changed lines of code and 600 lines in total. Tests and listed docs count only toward the total. Claude records the title, branch, commits and files of a pull request before any of them exist.
 3. **Criteria come first.** You agree the acceptance criteria of each pull request before its tasks start.
 4. **One task, one commit.** Each task makes something visibly true. It lists its category, model tier, files and tests. Claude does a wide mechanical change as expand, migrate, contract.
 5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks the question at the task that needs it. The question blocks only that task.
 6. **Tests before code.** You see the tests and why they matter. You watch them fail. Then Claude implements until they pass, without a change to the tests. The pull request carries one-line "Look here:" comments on the critical logic that Claude wrote. Nothing reaches the default branch without a reviewed pull request.
-7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the existing tests cover it. The test of a bug fix targets how the bug happens.
+7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the current tests cover it. The test of a bug fix targets how the bug happens.
 8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done.
-9. **Write down surprises.** Claude puts each change from the plan in the log. The plan shows what you expected. The log shows what happened.
+9. **Record surprises.** Claude puts each change from the plan in the log. The plan shows what you expected. The log shows what happened.
 
 ## Project Maintenance 👨‍🔧
 

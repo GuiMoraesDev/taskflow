@@ -8,7 +8,7 @@ to scaffold them.
 
 Split the plan into pull requests. Each pull request has one topic. Keep each
 pull request under 400 changed lines of code and under 600 in total. The total
-includes tests and docs. The total excludes the lockfile.
+includes tests and docs. Neither count includes the lockfile.
 
 Each pull request carries acceptance criteria. The repo owner agrees to the
 criteria before any task of the pull request starts. A pull request has one
@@ -36,8 +36,8 @@ ready. If a task changes no behaviour, the task says so and gives the reason.
 | 🔧     | sonnet | Mechanical, proven by the gates alone: rename, copy fix, version bump                                                                        |
 | 🙋     | Human  | Only the repo owner can do it: a merge, a login, a credential                                                                                 |
 
-The tier binds whoever makes the change. The mapping is in
-`.claude/workflow.json`. If a task is applied on the wrong model, that is a
+The tier binds whoever makes the change. The map is in
+`.claude/workflow.json`. If a task runs on the wrong model, that is a
 deviation for the session log, even if the diff is good.
 
 Run `npm run version:check` before every commit. The pre-commit hook runs it.
@@ -59,7 +59,7 @@ does. The guard hook refuses a force flag when the description gives no reason.
 Write open questions in `QUESTIONS.md`. Each question carries a recommendation.
 The recommendation gives the reason, a concrete example for each option, the
 cost and how to reverse the option. Each question has a status: ⬜ / 🚧 / ✅.
-Change the status the moment the question is answered. In `PROGRESS.md`, put each
+Change the status the moment the owner answers the question. In `PROGRESS.md`, put each
 question directly above the task that it blocks.
 
 Put a question to the repo owner when the run reaches the task that it blocks,
