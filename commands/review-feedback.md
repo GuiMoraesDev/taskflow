@@ -4,63 +4,70 @@ argument-hint: "<pr number>"
 allowed-tools: Read, Glob, Grep, Bash(gh repo view:*), Bash(gh api:*)
 ---
 
-Learn from the review of pull request `$1`. Read GitHub; write nothing to it.
+Learn from the review of pull request `$1`. Read GitHub. Write nothing to
+GitHub.
 
 When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
 follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
 With any other value, keep the plain style and tell the owner one time that the value is not known.
 
-1. **Fetch.** Resolve `{owner}/{repo}` with `gh repo view --json nameWithOwner`.
+1. **Fetch.** Find `{owner}/{repo}` with `gh repo view --json nameWithOwner`.
    Read the pull request (`gh api repos/{owner}/{repo}/pulls/$1`: title, head
-   branch, body), its inline comments
+   branch, body). Read its inline comments
    (`gh api repos/{owner}/{repo}/pulls/$1/comments`) and its reviews
-   (`gh api repos/{owner}/{repo}/pulls/$1/reviews`), keeping only reviews whose
-   body is non-empty. Replies count as part of the thread they answer.
+   (`gh api repos/{owner}/{repo}/pulls/$1/reviews`). Keep only the reviews that
+   have a body that is not empty. A reply is part of the thread that it answers.
 
-2. **Set pointers aside.** A comment the workflow posted itself - one sentence
-   starting "Look here:", as `task-run` step 9 writes them - is a pointer, not
-   feedback. List it as `pointer` and judge nothing in it. A reply under a
-   pointer is feedback.
+2. **Set pointers aside.** A comment that the workflow posted itself is a
+   pointer, not feedback. A pointer is one sentence that starts with
+   "Look here:", as `task-run` step 9 writes them. List it as `pointer`, and do
+   not judge its content. A reply under a pointer is feedback.
 
-3. **Nothing to learn.** When no feedback is left, report
-   `PR #$1: nothing to learn` - with the pointer count, if any - and stop.
-   Change no file.
+3. **Nothing to learn.** When no feedback remains, report
+   `PR #$1: nothing to learn`. Add the pointer count, if there are pointers.
+   Then stop. Change no file.
 
-4. **Find the plan.** Locate the plan dir as the `plan-start` skill's **Where
-   plans live** section says, and the project whose `TASKS.md` names the pull
-   request's head branch or number. When no plan names either, stop and ask
-   the owner which plan it belongs to; write nothing until they answer. Read its criteria for this pull request,
-   the repo's `CLAUDE.md`, and the code each comment points at, at the pull
-   request's head.
+4. **Find the plan.** Find the plan dir as the `plan-start` skill's **Where
+   plans live** section says. Then find the project whose `TASKS.md` names the
+   head branch or the number of the pull request. If no plan names the branch
+   or the number, stop. Ask the owner which plan the pull request belongs to.
+   Write nothing until the owner answers. Read the criteria of the plan for
+   this pull request and the `CLAUDE.md` of the repo. Also read the code that
+   each comment refers to, at the head of the pull request.
 
-5. **Judge each comment** against those three - the criteria, the code and
-   `CLAUDE.md` - never by deference to the reviewer. A reviewer can be wrong.
+5. **Judge each comment** against those three items: the criteria, the code and
+   `CLAUDE.md`. Never accept a comment only because a reviewer wrote it. A
+   reviewer can be wrong.
 
    | Verdict | When |
    | ------- | ---- |
-   | **valid** | The comment is right and the change it asks for belongs in this pull request |
-   | **partly valid** | Part of it holds; say which part |
-   | **not applicable** | Wrong, already handled, out of scope, or contradicts an agreed criterion or `CLAUDE.md` |
+   | **valid** | The comment is correct, and the change that it asks for belongs in this pull request |
+   | **partly valid** | Part of the comment is correct. Say which part |
+   | **not applicable** | The comment is wrong, the comment is already handled, it is out of scope, or it contradicts an agreed criterion or `CLAUDE.md` |
 
-   Give each a one-line reason, and a cause:
+   Give each comment a reason of one line and a cause:
 
    | Cause | The miss was in |
    | ----- | --------------- |
    | spec gap | the criteria never said it |
-   | test gap | the criteria said it, no test proved it |
-   | implementation | the test passed, the code is still wrong |
-   | review miss | `pr-reviewer` or the self-check should have caught it |
-   | taste | a preference no rule decides |
+   | test gap | the criteria said it, but no test proved it |
+   | implementation | the test passed, but the code is still wrong |
+   | review miss | `pr-reviewer` or the self-check had to find it, and did not |
+   | taste | a preference that no rule decides |
 
-6. **Log.** Append one session-log entry per comment to the plan's
-   `PROGRESS.md`, in the shape its template shows: the comment's link, the
-   verdict, the cause, and the fix - the new task - or the reason for no
-   action.
+6. **Log.** For each comment, add one session-log entry at the end of the
+   `PROGRESS.md` of the plan. Use the shape that its template shows:
 
-7. **Tasks.** Each valid comment, and the valid part of a partly valid one,
-   becomes a new task on the same pull request's branch, added to `TASKS.md`
-   and to the pull request's rows in `PROGRESS.md` as ⬜, with a model tier as
-   `plan-start` assigns one. Do not start them.
+   - the link of the comment
+   - the verdict
+   - the cause
+   - the fix (the new task) or the reason for no action
+
+7. **Tasks.** Each valid comment becomes a new task on the branch of the same
+   pull request. The valid part of a partly valid comment also becomes a new
+   task. Add each new task to `TASKS.md` and to the rows of the pull request in
+   `PROGRESS.md` as ⬜. Give it a model tier in the same way as `plan-start`.
+   Do not start the new tasks.
 
 8. **Report**, and nothing else:
 
@@ -74,11 +81,12 @@ With any other value, keep the plain style and tell the owner one time that the 
    Process change: <skill> <step or section>: <the change>.
    ```
 
-   At least one process change, derived from the causes - the commonest cause
-   first. Name the skill and the section to change, e.g. "plan-start step 7: add
-   an example input and output to each criterion". Suggest; edit no skill. A
-   run whose every comment is taste may say "none - every comment was taste". A nothing-to-learn run (step 3) makes no
-   process suggestion.
+   Give at least one process change. Get it from the causes, and put the most
+   frequent cause first. Name the skill and the section to change, for example
+   "plan-start step 7: add an example input and output to each criterion".
+   Suggest the change. Do not edit a skill. If each comment in a run is taste,
+   the run can say "none - every comment was taste". A nothing-to-learn run
+   (step 3) does not suggest a process change.
 
-Reply to nothing on GitHub. If a reply would help, draft it in the report and
-post it only when the owner approves.
+Reply to nothing on GitHub. If a reply can help, write a draft of it in the
+report. Post the reply only when the owner approves it.

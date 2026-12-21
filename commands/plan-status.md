@@ -4,47 +4,54 @@ argument-hint: "[project-name]"
 allowed-tools: Read, Glob
 ---
 
-Find the active plan under the plan dir, located as the `plan-start` skill's
-**Where plans live** section says. With an argument, use `<plan dir>/$1/`. Without one, use the folder whose
-`PROGRESS.md` was modified most recently; if several are close, list them and ask.
-
-Read `PROGRESS.md` for state and `QUESTIONS.md` for the questions themselves.
+Find the active plan under the plan dir. The `plan-start` skill's
+**Where plans live** section gives the plan dir. With an argument, use
+`<plan dir>/$1/`. Without an argument, use the folder whose `PROGRESS.md` has
+the most recent change. If the change times of several folders are close, list
+the folders and ask the owner.
 
 When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
 follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
 With any other value, keep the plain style and tell the owner one time that the value is not known.
 
-Report, and nothing else:
+Read `PROGRESS.md` for the state and `QUESTIONS.md` for the text of the
+questions.
 
-1. The ledger as it stands, grouped under its pull request rows, questions in
-   their positions, with a count line:
-   `n done · n in progress · n pending · n blocked`, and one for the pull
-   requests: `n merged · n ready · n draft · n not opened · n in discussion`.
-   Give each opened pull request its number and its size against both budgets
-   (`N / 400 code · M / 600 total`), and flag any
-   over either.
-2. Any **unanswered** (⬜) or **partly answered** (🚧) question: its ID, its
-   mark, the task it blocks, and its recommendation with the deciding reason in
-   one line. Every one of them is holding its task, so say
-   which tasks are unreachable until they are answered. Flag the ⚠️ ones
-   separately - those are the ones whose consequences the owner has to weigh.
-3. The last three session-log entries, one line each.
-4. The **frontier**: every ⬜ task whose blockers are settled and whose pull
-   request's criteria are agreed, with the model each declares. A pull request
-   whose criteria are still 📋 is listed as owed by the owner. The ledger's order says which is preferred, so list that one first.
-   Do not start any of them.
+Report only these items:
 
-   When the frontier is empty and the plan is unfinished, say so plainly - every
-   remaining task is waiting on the owner - and list what they owe.
+1. The ledger in its current state. Group it under its pull request rows, and
+   keep the questions in their positions. Add a count line:
+   `n done · n in progress · n pending · n blocked`. Add one count line for the
+   pull requests: `n merged · n ready · n draft · n not opened · n in discussion`.
+   Give each opened pull request its number and its size against the two
+   budgets (`N / 400 code · M / 600 total`). Flag each pull request that is over
+   a budget.
+2. Each **unanswered** (⬜) or **partly answered** (🚧) question. Give its ID,
+   its mark, the task that it blocks, and its recommendation. Give the reason
+   that decides the recommendation in one line. Each of these questions stops
+   its task. Thus, say which tasks you cannot reach until the owner answers
+   the questions. Flag the ⚠️ questions separately. The owner must examine the
+   consequences of these questions.
+3. The last three session-log entries, one line for each entry.
+4. The **frontier**: each ⬜ task whose blockers are settled and whose pull
+   request has agreed criteria. Give the model that each task declares. If the
+   criteria of a pull request are still 📋, list that pull request as owed by
+   the owner. The order of the ledger shows which task to prefer, so list that
+   task first. Do not start any of the tasks.
 
-This is a status report, not the question gate. Listing an open question here is
-not asking it: do not press the owner for an answer to a question whose task is
-not next, and do not apply any recommendation. If they answer one anyway, record
-it in `QUESTIONS.md` and flip it to ✅: its heading, the status table and its
-`PROGRESS.md` row.
+   When the frontier is empty and the plan is not complete, say this clearly:
+   each task that is not done waits for the owner. Then list what the owner
+   owes.
 
-If a question's heading, its status-table row and its `PROGRESS.md` row
-disagree, flag it.
+This report is a status report. It is not the question gate. A question in this
+list is not a question that you ask the owner. Do not push the owner for an
+answer to a question whose task is not the next task. Do not apply a
+recommendation. If the owner answers a question all the same, record the answer
+in `QUESTIONS.md`. Then change the question to ✅ in its heading, in the status
+table and in its `PROGRESS.md` row.
 
-If a row is 🔄 and the tree is clean with a commit since it was marked, flag it:
-the marker was probably never flipped to ✅.
+If a question's heading, its status-table row and its `PROGRESS.md` row do not
+agree, flag the question.
+
+Flag a 🔄 row if the tree is clean and a commit is more recent than the
+marker. Probably, nobody changed the marker to ✅.
