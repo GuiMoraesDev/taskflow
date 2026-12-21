@@ -1,62 +1,64 @@
 # Open questions — <Short Title>
 
-Decisions the plan cannot make on its own. Each is numbered, ordered by the task
-that needs it, owned by the repo owner, and answered **here** - not in a chat
-message that scrolls away.
+This file holds the decisions that the plan cannot make itself. Each question
+has a number and is in the order of the task that needs it. The repo owner owns
+each question. The owner answers **here**, not in a chat message that goes out
+of view.
 
-**An unanswered question blocks its task.** The run stops there and waits for the
-owner. A recommendation is advice for them to accept in one word - accepting it
-is their move to make, and every decision recorded below is one they actually
-made.
+**An unanswered question blocks its task.** The run stops at that task and waits
+for the owner. A recommendation is advice that the owner can accept in one
+word. Only the owner can accept it. The owner made each decision that this file
+records.
 
 Risk: 🟦 routine · ⚠️ critical
 
-The mark says how hard the question is to answer and how much the answer costs -
-not whether it blocks. Both block.
+The mark tells how difficult the question is and how much the answer costs. It
+does not tell if the question blocks. Both marks block.
 
 | Mark | Means                                                                                                                    | How it is put to the owner                                                                        |
 | ---- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| 🟦   | A preference, a name, a default. Cheap to reverse                                                                        | The question and the recommendation. Usually one line back                                        |
-| ⚠️   | Hard, expensive to reverse, narrowly specific to this business, high priority, **or carrying any security consequence** | Lead with the consequence, then the options. The owner has to see what the wrong answer costs |
+| 🟦   | A preference, a name or a default. It costs little to reverse                                                            | Give the question and the recommendation. Usually the owner answers in one line                   |
+| ⚠️   | Difficult, expensive to reverse, very specific to this business, high priority, **or with any security consequence** | Give the consequence first, then the options. The owner must see the cost of a wrong answer   |
 
-⚠️ is not a mood. It applies whenever the answer changes who can read or write
-data, crosses a trust boundary, or touches authorization - an object reference
-that is not ownership-checked (IDOR), a permission default, a token lifetime, a
-field added to a public response, a rate limit, anything logged. If the wrong
-answer here would be a vulnerability rather than a preference, it is ⚠️.
+⚠️ is not a feeling. Use it each time the answer changes who can read or write
+data. Use it each time the answer crosses a trust boundary or touches
+authorization. Examples: an object reference without an ownership check (IDOR),
+a permission default, a token lifetime, a field added to a public response, a
+rate limit, any logged data. If a wrong answer makes a vulnerability and not a
+preference, the mark is ⚠️.
 
-**Every question carries a recommendation, and the recommendation explains
-itself.** A question posed without one is unfinished work handed to the owner,
-and so is a bare "A, because it is simpler". The owner did not read the code,
-so the recommendation has to carry what you saw. It gives:
+**Each question has a recommendation, and the recommendation gives its
+reasons.** A question without a recommendation is unfinished work that you give
+to the owner. A bare "A, because it is simpler" is also unfinished work. The
+owner did not read the code, so the recommendation must tell what you saw. It
+gives:
 
-- **Why** - the deciding reason, tied to something the owner can check: the
-  code, the spec, the design, the existing behaviour. Also say why the other
-  options lose, not just why this one wins.
-- **What it looks like** - a concrete example: the copy the user would see, the
-  payload, the row before and after. For a copy or UX choice, give **one example
-  per option**, so the owner compares outcomes instead of descriptions.
-- **What it costs** - what this option gives up, or what extra has to be built.
-- **Reversible by** - how you would undo it, and how expensive that is.
+- **Why** - the reason for the decision. Connect it to something the owner can
+  examine: the code, the spec, the design or the existing behaviour. Also tell
+  why the other options are worse, not only why this option is better.
+- **What it looks like** - a concrete example: the copy that the user sees, the
+  payload, or the row before and after. For a copy or UX choice, give **one
+  example per option**. Then the owner compares results, not descriptions.
+- **What it costs** - what this option loses, or what more work it needs.
+- **Reversible by** - how to undo it, and how much that costs.
 
-**Only decisions live here.** If the answer is somewhere in the repository - the
-code, the config, the git history, the CI workflow - go and read it rather than
-asking. An unanswered question halts its task, so a question the repo could have
-answered stalls the work for nothing.
+**This file holds only decisions.** If the repository has the answer, read it
+there. Do not ask the owner. The answer can be in the code, the config, the git
+history or the CI workflow. An unanswered question stops its task. Thus a
+question that the repo can answer stops the work for no reason.
 
 ## Status
 
-Every question carries a status marker in its heading and in this table, and the
-two always agree:
+Each question has a status marker in its heading and in this table. The two
+markers must always agree:
 
 - ⬜ unanswered
-- 🚧 partly answered - the answer is ambiguous or opened something new
+- 🚧 partly answered - the answer is not clear or it opened a new question
 - ✅ answered
 
-The moment the owner answers, flip the question to ✅ in the same turn: the
-heading, this table and its `PROGRESS.md` row together. A decision recorded in
-the body while the heading still shows ⬜ reads as still open to every later
-reader.
+When the owner answers, change the question to ✅ in the same turn. Change the
+heading, this table and the `PROGRESS.md` row together. A reader sees a question
+as open if the body records a decision and the heading still shows ⬜.
 
 | ID | Mark | Question            | Blocks | Status                  |
 | -- | ---- | ------------------- | ------ | ----------------------- |
@@ -66,15 +68,17 @@ reader.
 
 ## Provenance
 
-Every decision records where it came from, because a choice made in a design
-conversation and one made at the gate are different kinds of evidence:
+Each decision records its source. A choice from a design conversation and a
+choice at the gate are different types of evidence:
 
-- **owner, at the gate** - asked when its task came up, answered then.
-- **owner, in the grilling** - settled in a grilling round at plan-start.
-- **owner, ahead of time** - settled in conversation before the question was
-  reached, and harvested into this file.
-- **prior decision** - already settled by an existing ADR or a previous plan.
-  Record what settled it, and do not re-litigate.
+- **owner, at the gate** - the run asked it when its task started, and the owner
+  answered then.
+- **owner, in the grilling** - the owner gave the answer in a grilling round at
+  plan-start.
+- **owner, ahead of time** - the owner gave the answer in conversation before
+  the run got to the question. The answer is copied into this file.
+- **prior decision** - an existing ADR or a previous plan gave the answer.
+  Record the source of the answer. Do not discuss the decision again.
 
 ---
 
@@ -82,7 +86,7 @@ conversation and one made at the gate are different kinds of evidence:
 
 **Blocks:** TASK-2 · **Asked when:** before TASK-2 starts
 
-**Why it is open:** what the plan looked at and could not settle from the code.
+**Why it is open:** what the plan examined and could not decide from the code.
 
 **Options:**
 
@@ -91,11 +95,11 @@ conversation and one made at the gate are different kinds of evidence:
 
 **Recommendation:** A.
 
-- **Why:** the deciding reason, tied to what the code or the spec shows, and why
-  B loses.
+- **Why:** the reason for the decision. Connect it to what the code or the spec
+  shows. Tell why B is worse.
 - **What it looks like:** under A, the user sees "..."; under B, they see "...".
-- **What it costs:** what A gives up, or what extra it needs.
-- **Reversible by:** how it is undone, and at what cost.
+- **What it costs:** what A loses, or what more work it needs.
+- **Reversible by:** how to undo it, and the cost.
 
 **Decision:** _unanswered — TASK-2 is blocked_
 
@@ -105,26 +109,26 @@ conversation and one made at the gate are different kinds of evidence:
 
 **Blocks:** TASK-5 · **Asked when:** before TASK-5 starts
 
-**Why it is open:** what the plan looked at and could not settle from the code.
+**Why it is open:** what the plan examined and could not decide from the code.
 
 **Options:**
 
 - **A —** what it means.
-  **Consequence:** state it plainly - who gains access to what, what becomes
-  unreversible, what breaks for existing clients, what has to be migrated.
+  **Consequence:** tell it clearly. Who gets access to what? What becomes
+  unreversible? What breaks for existing clients? What needs a migration?
 - **B —** what it means.
   **Consequence:** the same, for B.
 
 **Recommendation:** B.
 
-- **Why:** the deciding reason, and why A loses.
-- **What it looks like:** the concrete outcome of each option.
-- **What it costs:** what B gives up.
-- **Reversible by:** how it is undone, and at what cost.
+- **Why:** the reason for the decision, and why A is worse.
+- **What it looks like:** the concrete result of each option.
+- **What it costs:** what B loses.
+- **Reversible by:** how to undo it, and the cost.
 
-**Consequence of getting this wrong:** the concrete failure - "any authenticated
-user could read another user's invoices by guessing the ID", not "a security
-concern". Name it in the terms an incident report would use.
+**Consequence of getting this wrong:** the concrete failure. Write "any
+authenticated user could read another user's invoices by guessing the ID", not
+"a security concern". Use the words that an incident report uses.
 
 **Decision:** _unanswered — TASK-5 is blocked_
 
@@ -136,27 +140,28 @@ concern". Name it in the terms an incident report would use.
 
 **Recommendation:** A, because ... .
 
-**Decision:** **B** — brief reason, in the owner's terms.
-**Provenance:** owner, ahead of time — 2026-01-01, settled in conversation before
-TASK-7 was reached. TASK-7 is unblocked and this is not asked again.
+**Decision:** **B** — a short reason, in the words of the owner.
+**Provenance:** owner, ahead of time — 2026-01-01, given in conversation before
+the run got to TASK-7. TASK-7 is not blocked, and the run does not ask this
+again.
 
 ---
 
 ## When a decision outgrows this file
 
-This file is a working document in a gitignored folder: it dies with the project
-folder, and the reasoning dies with it. A decision that a future reader will need
-belongs in the repository instead.
+This file is a working document in a gitignored folder. When the project folder
+goes, this file and its reasons go too. Put a decision that a future reader
+needs in the repository.
 
-Graduate a decision to the repo's decision record when all three hold - the same
-bar the plan uses for the ⚠️ mark, applied after the fact:
+Move a decision to the decision record of the repo when all three conditions
+are true. The plan uses the same conditions for the ⚠️ mark, after the decision:
 
-1. **Hard to reverse** - changing your mind later has a real cost.
-2. **Surprising without context** - a future reader will ask why it was done this
-   way.
-3. **A genuine trade-off** - there were real alternatives and one was chosen for
-   stated reasons.
+1. **Hard to reverse** - a later change of mind has a real cost.
+2. **Surprising without context** - a future reader will ask why the work
+   was done this way.
+3. **A genuine trade-off** - there were real alternatives, and the decision
+   chose one for given reasons.
 
-`.claude/workflow.json` `decisions.adrDir` says where those live. When the repo
-has no such place, say so once when the decision is made, rather than letting the
-rationale disappear quietly.
+`.claude/workflow.json` `decisions.adrDir` gives the location of the decision
+record. If the repo has no such location, tell the owner one time when the
+decision is made. Do not let the reasons disappear without a word.
