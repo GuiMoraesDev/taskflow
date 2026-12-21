@@ -2,65 +2,77 @@
 
 ## Workflow
 
-Before touching code, create `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and
-`PROGRESS.md` in `docs/projects/<project-name>/`. Run `/plan-start
-<project-name>` to scaffold them.
+Before you change code, create `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and
+`PROGRESS.md` in `docs/projects/<project-name>/`. Run `/plan-start <project-name>`
+to scaffold them.
 
-The plan is split into pull requests - one topic each, under 400 changed lines
-of code and 600 in total counting tests and docs, the lockfile excluded - and
-each pull request carries acceptance criteria agreed with the repo owner before
-any of its tasks start. A pull request has one branch; its first task opens it
-as a draft, its last marks it ready, and it reaches the default branch only when
-the repo owner reviews and merges it. Its branch prefix, title prefix, labels,
-assignee and stacking follow `pullRequests` in
-`.claude/workflow.json`.
+Split the plan into pull requests. Each pull request has one topic. Keep each
+pull request under 400 changed lines of code and under 600 in total. The total
+includes tests and docs. Neither count includes the lockfile.
 
-One task per commit, applied one at a time. Every task declares the model that
-must take it, and its change is made on that model: ⚙️ and 🔧 inline when the
-session already runs it; 🧠, and any model switch, by a subagent spawned on it.
-Tests come first: each task's tests are derived from the criteria and watched failing
-for the right reason before the implementation is written to make them pass.
-The repo owner sees all of a pull request's tests once, up front, with why each
-matters, and each pull request is reviewed by an independent opus agent before
-it is marked ready. A task that changes no behaviour says so and why.
+Each pull request carries acceptance criteria. The repo owner agrees to the
+criteria before any task of the pull request starts. A pull request has one
+branch. Its first task opens the pull request as a draft. Its last task marks it
+ready. The pull request reaches the default branch only when the repo owner
+reviews and merges it. The branch prefix, title prefix, labels, assignee and
+stacking follow `pullRequests` in `.claude/workflow.json`.
+
+Make one commit for each task. Apply one task at a time. Each task declares the
+model that must take it. Make the change of the task on that model. Make ⚙️ and
+🔧 changes inline only when the session already runs that model. Make 🧠 changes,
+and any model switch, with a subagent that runs on that model.
+
+Write the tests first. Derive the tests of each task from the criteria. Watch
+the tests fail for the right reason before you write the implementation. Then
+write the implementation to make the tests pass. The repo owner sees all the
+tests of a pull request one time, up front, with the reason why each test
+matters. An independent opus agent reviews each pull request before you mark it
+ready. If a task changes no behaviour, the task says so and gives the reason.
 
 | Symbol | Model  | Scope                                                                                                                                         |
 | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🧠     | opus   | Crosses module boundaries, or touches the skill procedures and the `workflow.json` contract every skill reads. Plans, sequencing and findings also run here |
+| 🧠     | opus   | Crosses module boundaries, or touches the skill procedures and the `workflow.json` contract that every skill reads. Plans, sequencing and findings also run here |
 | ⚙️     | sonnet | One layer, one surface                                                                                                                        |
 | 🔧     | sonnet | Mechanical, proven by the gates alone: rename, copy fix, version bump                                                                        |
 | 🙋     | Human  | Only the repo owner can do it: a merge, a login, a credential                                                                                 |
 
-The tier binds whoever makes the change, and the mapping lives in
-`.claude/workflow.json`. A task applied on the wrong model is a deviation for the
-session log even when the diff is fine.
+The tier binds whoever makes the change. The map is in
+`.claude/workflow.json`. If a task runs on the wrong model, that is a
+deviation for the session log, even if the diff is good.
 
-Gates before every commit: `npm run version:check`, which the pre-commit hook
-runs. There is no lint, type check or e2e suite; the shell tests below cover the
+Run `npm run version:check` before every commit. The pre-commit hook runs it.
+There is no lint, type check or e2e suite. The shell tests below cover the
 scripts and hooks.
 
-Commit messages and pull requests carry no AI signature - no `Co-Authored-By`
-trailer for an AI, no "Generated with Claude Code" line - unless
-`.claude/workflow.json` sets `aiSignature: true`.
+Unless `.claude/workflow.json` sets `aiSignature: true`, do not put an AI
+signature in commit messages or pull requests. Do not add a `Co-Authored-By`
+trailer for an AI. Do not add a "Generated with Claude Code" line.
 
-A bug fix ships a test verified failing against the old behaviour. Deviations
-from the plan go in the session log.
+Ship a test with each bug fix. Verify that the test fails against the old
+behaviour. Put deviations from the plan in the session log.
 
-Git force flags are a last resort. Try the way without force first -
-`--force-with-lease`, a stash, a new branch. When force is the only way, the
-command's description says why it is necessary, not what it does; the guard
-hook refuses a force flag without one.
+Use a git force flag only as a last resort. First try the way without force:
+`--force-with-lease`, a stash or a new branch. If force is the only way, the
+description of the command must say why force is necessary, not what the command
+does. The guard hook refuses a force flag when the description gives no reason.
 
-Open questions live in `QUESTIONS.md`, each carrying a recommendation - why, a
-concrete example per option, the cost, how to reverse it - and a ⬜ / 🚧 / ✅
-status that flips the moment it is answered, and sitting in `PROGRESS.md`
-directly above the task it blocks. They are put to the repo owner when the run
-reaches that task and not before, and an answer given ahead of time is recorded
-with where it came from, rather than re-asked. Questions are for decisions only:
-anything this repository can answer, the agent reads for itself. An unanswered
-question blocks its task, whatever its mark. The mark sets how the question is
-put: 🟦 routine goes over in a line, while ⚠️ critical - hard, unreversible, or
-carrying a security consequence - leads with what the wrong answer costs.
+Write open questions in `QUESTIONS.md`. Each question carries a recommendation.
+The recommendation gives the reason, a concrete example for each option, the
+cost and how to reverse the option. Each question has a status: ⬜ / 🚧 / ✅.
+Change the status the moment the owner answers the question. In `PROGRESS.md`, put each
+question directly above the task that it blocks.
+
+Put a question to the repo owner when the run reaches the task that it blocks,
+and not before. If the owner gave an answer ahead of time, record where the
+answer came from. Do not ask the question again.
+
+Use questions for decisions only. If this repository can answer a question, the
+agent reads the repository for the answer. An unanswered question blocks its
+task, whatever its mark.
+
+The mark sets how you put the question. Put a 🟦 routine question in one line.
+For a ⚠️ critical question, start with what the wrong answer costs. A question is
+critical if it is hard, unreversible, or carries a security consequence.
 
 ## Commands
 

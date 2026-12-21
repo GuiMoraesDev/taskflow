@@ -7,7 +7,7 @@
     {
       "name": "taskflow",
       "source": "./",
-      "description": "Plan-and-task workflow: scope/tasks/questions/progress scaffolding, one-task-per-commit cycle, questions answered at the task that needs them, red-first bug fixes, docs-and-diagram sync, standards review."
+      "description": "Plan-and-task workflow. Scaffolds the scope, tasks, questions and progress files. Makes one commit for each task. Asks each question at the task that needs it. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Does a standards review."
     }
   ]
 }
