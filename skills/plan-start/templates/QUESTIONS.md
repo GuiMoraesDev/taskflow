@@ -23,9 +23,9 @@ does not tell if the question blocks. Both marks block.
 ⚠️ is not a feeling. Use it each time the answer changes who can read or write
 data. Use it each time the answer crosses a trust boundary or touches
 authorization. Examples: an object reference without an ownership check (IDOR),
-a permission default, a token lifetime, a field added to a public response, a
-rate limit, any logged data. If a wrong answer makes a vulnerability and not a
-preference, the mark is ⚠️.
+a permission default and a token lifetime. Other examples: a field added to a
+public response, a rate limit and any logged data. If a wrong answer makes a
+vulnerability and not a preference, the mark is ⚠️.
 
 **Each question has a recommendation, and the recommendation gives its
 reasons.** A question without a recommendation is unfinished work that you give
@@ -71,12 +71,12 @@ as open if the body records a decision and the heading still shows ⬜.
 Each decision records its source. A choice from a design conversation and a
 choice at the gate are different types of evidence:
 
-- **owner, at the gate** - the run asked it when its task started, and the owner
-  answered then.
+- **owner, at the gate** - the run asked it when the run got to its task, and
+  the owner answered then.
 - **owner, in the grilling** - the owner gave the answer in a grilling round at
   plan-start.
 - **owner, ahead of time** - the owner gave the answer in conversation before
-  the run got to the question. The answer is copied into this file.
+  the run got to the question. You copy the answer into this file.
 - **prior decision** - an existing ADR or a previous plan gave the answer.
   Record the source of the answer. Do not discuss the decision again.
 
@@ -154,7 +154,8 @@ goes, this file and its reasons go too. Put a decision that a future reader
 needs in the repository.
 
 Move a decision to the decision record of the repo when all three conditions
-are true. The plan uses the same conditions for the ⚠️ mark, after the decision:
+are true. These are the conditions of the ⚠️ mark. Here you apply them after
+the decision:
 
 1. **Hard to reverse** - a later change of mind has a real cost.
 2. **Surprising without context** - a future reader will ask why the work
@@ -164,4 +165,4 @@ are true. The plan uses the same conditions for the ⚠️ mark, after the decis
 
 `.claude/workflow.json` `decisions.adrDir` gives the location of the decision
 record. If the repo has no such location, tell the owner one time when the
-decision is made. Do not let the reasons disappear without a word.
+owner makes the decision. Do not let the reasons disappear without a word.
