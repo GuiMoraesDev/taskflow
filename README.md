@@ -117,8 +117,8 @@ The first four hooks run on Bash commands. The last three hooks are the
 
 ## Sensitive data guard 🔒
 
-The guard stops secrets and personal identifiers from entering the context of the model. It
-works on three paths:
+The guard does not let secrets and personal identifiers enter the context of the model.
+It works on three paths:
 
 - **Prompts.** `redact-prompt` blocks a prompt that carries a sensitive value. It shows a
   redacted version for you to copy, paste and send again. It never shows the original.
@@ -227,7 +227,7 @@ paths. It complements the guard. It does not replace the guard.
   and replaces the output with a notice.
 - `allowPaths` matches the path as written, so it does not recognise a symlink or a
   renamed file.
-- A secret that has only letters and is followed by more words, like
+- A secret that has only letters and more words after it, like
   `password: hunter is my pw`, passes. The guard redacts words with digits after a
   secret-like name, like `token: v1.2 is deprecated`.
 - The guard does not match lowercase and hyphenated `auth` and `pwd` names.
@@ -250,8 +250,8 @@ Claude writes plans to one of two places:
 
 See [`examples/workflow.env.example`](examples/workflow.env.example). `/init-workflow`
 sets it for you. With Obsidian on, Claude reads and writes plans in the vault only. If
-the value of the vault is not correct, Claude stops with a message. It does not use
-the repo instead.
+the vault keys in `.claude/workflow.env` are not correct, Claude stops with a message.
+It does not use the repo instead.
 
 > 💡 Claude writes plan files in a vault by absolute path, and each write asks for
 > permission. To stop the prompts, add the vault to `permissions.additionalDirectories`
@@ -296,5 +296,5 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 
 - The plugin follows the [Claude Code plugin structure](https://docs.claude.com/en/docs/claude-code/plugins): `skills/`, `agents/`, `commands/` and `hooks/` at the root, with the manifest and the marketplace entry in `.claude-plugin/`.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
-- If the plugin is installed while you work on it, its `version-bump` hook bumps the patch version in `plugin.json` on the first commit of a branch. It blocks a push that did not bump it.
+- If you install the plugin while you work on it, its `version-bump` hook bumps the patch version in `plugin.json` on the first commit of a branch. It blocks a push that did not bump it.
 - When a pull request merges into `main`, the [`Release`](.github/workflows/release.yml) workflow tags the merge commit `v<version>` and publishes a GitHub release.
