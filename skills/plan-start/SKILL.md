@@ -48,7 +48,8 @@ only these keys:
 When the source is `obsidian`, the plan dir is
 `<vault>/<TASKFLOW_OBSIDIAN_PATH>`. Otherwise, it is `<repo>/<projectsDir>`.
 Stop and tell the user if no vault key is set. Also stop if the vault name
-matches no vault or more than one vault, or if the inner path is not valid.
+matches no vault or more than one vault. Also stop if the inner path is not
+valid.
 Never use the repo as a silent fallback.
 
 Read and write plan files in a vault by their absolute path. Claude Code then
@@ -65,16 +66,16 @@ this skill. Write the plan from the result of the survey.
 
 If the repo keeps a glossary, read it. `.claude/workflow.json`
 `decisions.glossary` gives its name. Use its terms in all of the plan. A plan
-that renames the domain makes each reader translate. If the work contradicts an
-existing decision record, say this before you plan around it.
+that renames the domain makes each reader translate. If the work contradicts a
+current decision record, say this before you plan around it.
 
 ## 3. Grill the plan
 
 Before you write anything, follow `grilling.md` in the folder of this skill.
 Interview the owner in rounds over the design tree of the work. Each question
 gives your recommended answer. Continue until the frontier is empty and the
-owner confirms that you share an understanding. The survey from step 2 lets you
-find facts yourself, so you do not ask the owner for them.
+owner confirms that you and the owner have the same understanding. The survey
+from step 2 lets you find facts yourself, so you do not ask the owner for them.
 
 Its frontier is a frontier of **decisions**, not of tasks. The next step
 harvests each decision that the grilling makes. If the owner keeps a decision
@@ -84,7 +85,7 @@ open, it becomes a question in `QUESTIONS.md`. You ask it at its task.
 
 Before you write a question, harvest the decisions that **already exist**. Look
 for them in the grilling, in this conversation, in an earlier design session
-and in existing decision records. Each decision becomes an answered entry in
+and in current decision records. Each decision becomes an answered entry in
 `QUESTIONS.md` with its provenance. It is not an open question.
 
 Never ask the owner for an answer that they already gave you. A plan that opens
@@ -95,8 +96,8 @@ early answer is wasted effort.
 
 Copy `templates/SCOPE.md`.
 
-**The scope is the part that gives the most value.** Name the areas that the
-plan can change. Also name the tempting areas that it must not change. Write
+**The scope is the part that justifies the plan.** Name the areas that the
+plan can change. Also name the attractive areas that it must not change. Write
 the escape hatch clearly: if a task needs a change out of scope, stop and raise
 the change. Do not make the plan wider.
 
@@ -104,7 +105,7 @@ the change. Do not make the plan wider.
 
 Copy `templates/TASKS.md`. The owner reviews the work on GitHub. Thus, write
 the plan in the units that the owner will see there: **pull requests**. Each
-pull request holds the tasks that go on its branch.
+pull request holds the tasks whose commits are on its branch.
 
 A pull request is one **topic**: a feature, a fix, a refactor of one area or a
 set of files that belong together. Two topics are two pull requests, also when
@@ -131,7 +132,7 @@ it exists:
 | Ticket                        | Only if a prefix holds `{ticket}`: the ticket of the pull request. Unknown → a 🟦 question that blocks its first task |
 | Labels                        | Its labels from `pullRequests.labels`: `always`, plus `byType` for its type. Omit the field if no label applies |
 | Size                          | The estimate against the two budgets, `~310 / 400 code · ~450 / 600 total`. It is under only if the two budgets hold |
-| Tasks                         | The IDs of the tasks that go on it, in order. Each task is one commit                      |
+| Tasks                         | The IDs of the tasks whose commits are on its branch, in order. Each task is one commit                      |
 | What you will see on GitHub   | The commits in order, the files and the items that the reviewer checks                     |
 | Acceptance criteria           | Step 7                                                                                     |
 
@@ -159,7 +160,7 @@ Write the pull request sections into `TASKS.md` before you cut tasks. Mark their
 criteria `📋 in discussion`, so that a lost session does not lose the
 discussion. Then give them to the owner, one pull request at a time.
 **Discuss until they agree.** Take their edits. Propose what they missed: the
-error paths, the boundaries and the existing behaviour that must not move. Tell
+error paths, the boundaries and the current behaviour that must not move. Tell
 the owner the cost of each criterion that makes the work wider.
 
 When the owner agrees, mark the criteria of the pull request
@@ -187,11 +188,12 @@ two tasks. Each task declares these fields:
 | Tests        | The tests that it adds or changes, red first. Each test gives the criterion that it covers and why it is important. Or **No new test** and the reason                     |
 
 Each agreed criterion has at least one task that covers it. Each behaviour test
-names the criterion that it covers. A test that covers no criterion shows a
-missing criterion, or it has no value. Raise a missing criterion with the owner.
+names the criterion that it covers. A test that covers no criterion shows that a
+criterion is absent, or it has no value. Raise an absent criterion with the
+owner.
 
 **No new test** is valid only if the task changes no behaviour. Examples: a
-refactor that the existing suite proves (green before and after), a version
+refactor that the current suite proves (green before and after), a version
 bump, a docs edit, a 🙋 step. In the task, say which one applies.
 
 Put the tasks in an order where each task leaves the tree green. If the only
@@ -237,9 +239,9 @@ sees only labels, they must ask you what the labels mean. The recommendation is
 there to prevent that round trip.
 
 **Give every question a status marker**: ⬜ unanswered, 🚧 partly answered,
-✅ answered. Put it in the heading of the question (`### ⬜ Q1 · 🟦 …`) and in
-the status table at the top of the file. A question that you harvested as
-already decided starts at ✅.
+✅ answered. Put it in the heading of the question (`### ⬜ Q1 · 🟦 …`). Also
+put it in the status table at the top of the file. A question that you harvested
+as already decided starts at ✅.
 
 Then mark each question. The mark sets how hard you press the question. Each
 question blocks its task with either mark.
@@ -252,13 +254,14 @@ question blocks its task with either mark.
   `Consequence of getting this wrong:` line. Write these lines in the terms of
   an incident report.
 
-Mark a question ⚠️ if the answer changes who can read or write data, crosses a
-trust boundary or affects authorization. Examples: an unchecked object reference
-(IDOR), a permission default, a token lifetime, a field added to a public
-response, a rate limit, anything that goes into a log. If you are not sure which
-of the two marks applies, use ⚠️. If you mark ⚠️ without need, the cost is one
-consequence that you wrote without need. If you mark 🟦 when ⚠️ is correct, an
-owner can approve a vulnerability because nobody told them that it was one.
+Mark a question ⚠️ if the answer changes who can read or write data. Also mark
+it ⚠️ if the answer crosses a trust boundary or affects authorization.
+Examples: an unchecked object reference (IDOR), a permission default, a token
+lifetime, a field added to a public response, a rate limit, anything that goes
+into a log. If you are not sure which of the two marks applies, use ⚠️. If you
+mark ⚠️ without need, the cost is one consequence that you wrote without need.
+If you mark 🟦 when ⚠️ is correct, an owner can approve a vulnerability because
+nobody told them that it was one.
 
 ## 10. Write PROGRESS.md
 
@@ -292,15 +295,16 @@ prefer.
 
 ## 11. Hand back
 
-Report the plan as GitHub will show it. Give one line for each pull request:
-the title, the branch, the estimated size against the budget and if the
-criteria are agreed. Put its tasks below it, each with its category and model.
-A pull request with criteria that are still 📋 keeps its tasks off the
-frontier. Name that pull request and the items that the owner must still agree.
-Name the frontier (each task that can start now) and the model that the first
-task needs. Then stop. If there are stacks, show each stack as one chain. With
-`pullRequests.parallel`, tell which frontier tasks are on independent pull
-requests and can run together. Do not start the first task in the same turn.
+Report the plan as GitHub will show it. Give one line for each pull request.
+In the line, give the title, the branch and the estimated size against the
+budget. Also tell if the criteria are agreed. Put its tasks below it, each with
+its category and model. A pull request with criteria that are still 📋 keeps
+its tasks off the frontier. Name that pull request and the items that the owner
+must still agree. Name the frontier (each task that can start now) and the model
+that the first task needs. Then stop. If there are stacks, show each stack as
+one chain. With `pullRequests.parallel`, tell which frontier tasks are on
+independent pull requests and can run together. Do not start the first task in
+the same turn.
 
 Tell how many questions are open and how many are ⚠️. **Do not ask them yet.**
 Instead, name the task that each question is attached to. If the owner gives
