@@ -203,6 +203,10 @@ A blocked task holds itself, not the run. Every ⬜ task whose blockers are sett
 
 ## 11. Hand back
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 Report the plan as GitHub will show it: one line per pull request - title,
 branch, estimated size against the budget, criteria agreed - with its tasks
 beneath it, each with category and model. A pull request whose criteria are

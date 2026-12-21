@@ -306,5 +306,9 @@ A prose invariant rots the first time someone edits without reading it.
   A git force flag is refused outright unless the call's description says why
   force is needed. Confirm they are active with `/hooks`.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 Report the tier mapping, the diagram decision and the pull-request conventions that were chosen, which gates
 were detected, which were missing, where plans live, and what you gitignored.

@@ -327,6 +327,10 @@ the owner sees it on GitHub, so they should see it here first.
 
 Draft the message and commit; no approval is asked. The rules below hold.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ```
 <type>: <short imperative description>
 

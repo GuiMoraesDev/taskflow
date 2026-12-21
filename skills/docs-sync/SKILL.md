@@ -84,6 +84,10 @@ and not the history it replaced.
 - Say it once. One statement per point, tables over prose, no recap paragraph,
   no "this document describes".
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## 5. Commit shape
 
 A diagram-only change is its own `docs:` commit, with nothing else in it.

@@ -92,5 +92,9 @@ Not findings: style the repo already accepts, a rule broken on an untouched line
 a preference `CLAUDE.md` does not state, or a suggestion whose only argument is
 symmetry.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 End with one line naming what was checked and found clean. Say plainly when
 nothing failed - a clean diff is a result, not a reason to manufacture a nit.

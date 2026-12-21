@@ -25,6 +25,10 @@ to pass either way. This procedure is what separates the two.
 6. **Record it** in the session log: what the defect actually was, and that the
    test was verified failing against the old behaviour.
 
+When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE:
+follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
+With any other value, keep the plain style and tell the owner one time that the value is not known.
+
 ## Do not
 
 - Skip step 3 because the test "obviously" covers it. That belief is what this

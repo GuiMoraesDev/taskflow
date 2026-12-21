@@ -61,4 +61,54 @@ else
   failures=$((failures + 1))
 fi
 
+
+# normalised_prose <file>: the file's text with blockquote markers removed and each whitespace run collapsed to one space
+normalised_prose() {
+  sed 's/^[[:space:]]*>[[:space:]]\{0,1\}//' "$1" | tr -s '[:space:]' ' '
+}
+
+# Each output file tells the agent when to write in STE, when to keep the plain style and what to do with an unknown value
+writing_style_sentence='When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write this output in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style. With any other value, keep the plain style and tell the owner one time that the value is not known.'
+output_files="skills/plan-start/SKILL.md skills/task-run/SKILL.md skills/init-workflow/SKILL.md skills/standards-review/SKILL.md skills/docs-sync/SKILL.md skills/bug-red-test/SKILL.md commands/deviation.md commands/review-feedback.md commands/plan-status.md agents/pr-reviewer.md"
+files_without_sentence=""
+for output_file in $output_files; do
+  if [ ! -f "$ROOT/$output_file" ]; then
+    files_without_sentence="$files_without_sentence $output_file(missing)"
+  elif ! normalised_prose "$ROOT/$output_file" | grep -qF "$writing_style_sentence"; then
+    files_without_sentence="$files_without_sentence $output_file"
+  fi
+done
+if [ -z "$files_without_sentence" ]; then
+  echo "ok each output file has the writingStyle sentence"
+else
+  echo "FAIL writingStyle sentence missing from:$files_without_sentence"
+  failures=$((failures + 1))
+fi
+
+# references/ste.md has the content rules, the STE rules and the text that STE does not change, each under its own heading
+ste_rules_file="$ROOT/references/ste.md"
+if [ ! -f "$ste_rules_file" ]; then
+  echo "FAIL references/ste.md does not exist"
+  failures=$((failures + 1))
+else
+  missing_headings=""
+  for required_heading in '## Content rules' '## STE rules' '## Text that STE does not change'; do
+    grep -qxF "$required_heading" "$ste_rules_file" || missing_headings="$missing_headings '$required_heading'"
+  done
+  if [ -z "$missing_headings" ]; then
+    echo "ok references/ste.md has the content rules, STE rules and unchanged-text headings"
+  else
+    echo "FAIL references/ste.md is missing headings:$missing_headings"
+    failures=$((failures + 1))
+  fi
+fi
+
+# references/ste.md points to the ASD-STE100 specification for the approved words
+if [ -f "$ste_rules_file" ] && grep -q 'ASD-STE100' "$ste_rules_file"; then
+  echo "ok references/ste.md refers to the ASD-STE100 specification"
+else
+  echo "FAIL references/ste.md does not refer to the ASD-STE100 specification"
+  failures=$((failures + 1))
+fi
+
 [ "$failures" -eq 0 ]
