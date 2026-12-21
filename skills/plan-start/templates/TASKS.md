@@ -13,8 +13,8 @@ into **tasks**.
   maximum of `maxTotalLines` changed lines in total (600). Tests and docs in
   `codeExcludes` count only in the total. Generated files count in neither
   limit. The section of the pull request tells what the owner will see on
-  GitHub: the title, the branch, the commits in order, the files and the
-  acceptance criteria that it proves.
+  GitHub. This is the title, the branch, the commits in order, the files and
+  the acceptance criteria that it proves.
 - A **task** is one commit on that branch. Apply each task alone, and get a
   review of it before the next task. Each task declares a category and the model
   that must do it. Make the change on that model. If the session already runs

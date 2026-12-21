@@ -1,9 +1,9 @@
 # Critical logic
 
 A suite that passes proves that the code does what the tests say. Only the
-owner can say if that is what the domain needs. Thus this file names the code
-that most possibly diverges from the domain need. The owner does not have to
-find it.
+owner can say if that is what the domain needs. Thus the run names the code
+that most probably diverges from the domain need, so that the owner does not
+have to find it.
 
 ## What counts
 
@@ -14,8 +14,8 @@ A test or code counts if it contains:
 - domain validation rules, error boundaries, or edge cases;
 - data mappings, external service contracts, or persistence mutations.
 
-All other code goes through the usual review: glue code, renames, format
-changes and syntax.
+All other tests and code go through the usual review: glue code, renames,
+format changes and syntax.
 
 ## Where it is used
 
@@ -40,5 +40,5 @@ Name the edge case. Ask the owner what occurs in a case. Do not tell the owner
 what occurs. If the answer does not agree with the test, that difference is the
 finding. The owner decides which side is wrong.
 
-The subagent can choose a business rule itself, for example a default, a
-threshold, a fallback or a sort order. Such a rule is a question, never a fact.
+If the subagent chose a business rule itself (a default, a threshold, a
+fallback or an order), that rule is a question, never a fact.

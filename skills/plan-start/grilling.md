@@ -26,7 +26,7 @@ SOFTWARE.
 
 # Grilling
 
-Do not stop the interview until you and the user have a shared understanding.
+Do not stop the interview until you and the user have the same understanding.
 Show the work as a **design tree**. In the tree, each decision divides into the
 decisions that depend on it.
 
@@ -61,9 +61,9 @@ fact from the environment (filesystem, tools, etc.). Then send a sub-agent to
 find the fact. Do not ask the user for information that you can find yourself.
 Do not stop the round for the sub-agent. A sub-agent that still runs is a
 prerequisite that is not settled. Thus, only the questions that depend on it wait
-for the sub-agent's report. Ask the remaining frontier questions now. The user
+for the sub-agent's report. Ask the other frontier questions now. The user
 makes the _decisions_. Ask the user each decision and wait for the answer.
 
 The session is complete when the frontier is empty. Then you visited each branch
 of the design tree, and you made no silent assumption. Do not act on the result
-until the user confirms that you have a shared understanding.
+until the user confirms that you and the user have the same understanding.
