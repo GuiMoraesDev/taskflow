@@ -1,8 +1,10 @@
 {
   "name": "taskflow",
-  "description": "Plan-and-task workflow: scope/tasks/questions/progress scaffolding split into pull requests under a line budget, acceptance criteria agreed up front, tests red before green, one-task-per-commit cycle, questions answered at the task that needs them, red-first bug fixes, docs-and-diagram sync, standards review.",
-  "version": "0.11.5",
-  "author": { "name": "Guilherme Moraes" },
+  "description": "Plan-and-task workflow. Scaffolds the scope, tasks, questions and progress files, split into pull requests under a line budget. Agrees acceptance criteria first. Makes tests fail before they pass. Makes one commit for each task. Asks each question at the task that needs it. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Does a standards review.",
+  "version": "0.11.6",
+  "author": {
+    "name": "Guilherme Moraes"
+  },
   "license": "MIT",
   "icon": ".claude-plugin/icon.png"
 }
