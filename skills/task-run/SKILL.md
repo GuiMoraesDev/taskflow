@@ -445,8 +445,8 @@ The title is the title that the plan gave the pull request, with
 
 - **Labels**: use the labels of the plan, from `labels.always` and
   `labels.byType`, and give them as `--label`. First, check each label against
-  `gh label list`. Under `onMissing: "ask"`, put a label that does not exist to
-  the owner, with the nearest labels that exist as options. Under `"create"`,
+  `gh label list`. Under `onMissing: "ask"`, put a missing label to the owner.
+  Give the nearest labels that exist as options. Under `"create"`,
   create it with `gh label create` and say so in the report. Never drop a label
   silently.
 - **Assignee**: give `--assignee @me` when `assignOwner` is `true`.
