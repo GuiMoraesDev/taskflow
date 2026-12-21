@@ -143,6 +143,13 @@ only its name. Explain:
 
 If you give only the option labels, the owner must ask again what they mean.
 
+After the explanation, collect the answers through `AskUserQuestion`, as
+`plan-start/grilling.md` tells. Put the recommended option first, with
+`(Recommended)` after its label. One call has a maximum of four questions; send
+the remaining questions in a second call. A question with an open answer stays
+in the text. If the tool is not available, the owner answers in the reply. In
+the sitting, the test table stays text: the owner approves it in the reply.
+
 When the answer arrives, record it with its provenance. Then change the
 question to ✅ immediately. Do this in three places: its heading marker, the
 status table in `QUESTIONS.md` and its `PROGRESS.md` row. A partial answer goes to 🚧 in all

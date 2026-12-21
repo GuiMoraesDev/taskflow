@@ -79,6 +79,31 @@ then answer in one word.
 Give an option that the code shows to be wrong too, if the owner can think of
 it. Tell why it is wrong. Mark a question ⚠️ with the rule of `SKILL.md` step 9.
 
+### Collect the answers in the question dialog
+
+Write the full format of the round as text first. Then, in the same turn, call
+`AskUserQuestion` to collect the answers. The dialog does not replace the text:
+the text gives the reasons, the dialog gives the choice.
+
+- Make one dialog question for each question of the round. Its `header` is the
+  number, for example `Q1`, or `⚠️ Q2` for a critical question. Its `question`
+  is the title of the question, ended with a question mark.
+- Make one option for each option of the text. The `label` is the letter and
+  a name of one to five words, for example `A. Inline toast`. The
+  `description` tells what the user sees or what the payload is, in one line.
+- Put the recommended option first, with `(Recommended)` after its label.
+- Do not add an "Other" option. The dialog always adds it, and the owner uses
+  it for an answer that the options do not cover, or for a question back.
+- One call has a maximum of four questions. If the round has more, send a
+  second call after the owner answers the first. Keep the numbers of the text.
+- A question with only one option, or with an open answer, stays out of the
+  dialog. Tell the owner to answer it in the reply.
+- If the `AskUserQuestion` tool is not available, the owner answers in the
+  reply. The text format alone is then the round.
+
+An answer through Other is not a choice of an option. Read it with the rules
+below: it can be a question from the owner, a partial answer or a conflict.
+
 Apply these rules in each round:
 
 - **Never ask a shorter question.** Each time that you ask a question again (a

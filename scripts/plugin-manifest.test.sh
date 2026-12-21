@@ -201,6 +201,19 @@ else
   failures=$((failures + 1))
 fi
 
+# grilling.md and task-run collect the answers through the AskUserQuestion dialog
+for question_file in "$ROOT/skills/plan-start/grilling.md" "$ROOT/skills/task-run/SKILL.md"; do
+  question_file_name="${question_file#"$ROOT"/}"
+  if grep -qF 'AskUserQuestion' "$question_file" \
+    && grep -qF '(Recommended)' "$question_file" \
+    && grep -qF 'maximum of four questions' "$question_file"; then
+    echo "ok $question_file_name collects the answers through AskUserQuestion"
+  else
+    echo "FAIL $question_file_name does not collect the answers through AskUserQuestion with the recommendation first and the four-question cap"
+    failures=$((failures + 1))
+  fi
+done
+
 # grilling.md gives the four rules for a round
 missing_rules=""
 for rule in 'Never ask a shorter question' 'Answer a question from the owner first' 'Tell why a recommendation changed' 'Ask a conflict as a new question'; do
