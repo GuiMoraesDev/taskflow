@@ -25,29 +25,30 @@ Only the events in this table stop work:
 
 | Stop | What to give the owner |
 | ---- | ---------------------- |
-| A critical decision: it has a security consequence or you cannot reverse it | The consequence first, then the options and your recommendation |
+| A ⚠️ critical decision, as **The mark of a question** in `plan-start` tells | The consequence first, then the options and your recommendation |
 | Work that is out of the scope of `PLAN.md` | The area, the reason and the cost |
 | Acceptance criteria that are not `✅ agreed` | The open criteria |
 | The test table at the first task of a pull request, if the kickoff did not approve it | The table from step 1 |
-| An approved test that must become weaker, or that you must remove | The lost coverage and the behaviour risk |
+| An approved or existing test that must become weaker, or that you must remove | The lost coverage and the behaviour risk |
 | A gate that continues to fail after real attempts to correct it | The error and the attempts |
 | A reviewer blocker that stays after the second review | The finding and the attempts |
 | A 🙋 row, a login, a merge or a necessary tool that is not available | The action that the owner must do |
 
-A stop blocks only its task and the tasks that depend on it. Mark the task 🚧.
+A stop for the criteria or the test table blocks all the tasks of its pull request.
+Each other stop blocks only its task and the tasks that depend on it. Mark them 🚧.
 Continue with the other tasks of the frontier. When the frontier is empty, give all
-the stops to the owner in one message.
+the stops to the owner in one message. When the owner settles a stop,
+return its 🚧 tasks to ⬜. Then continue the run in the same turn.
 
 ### Decisions during the run
 
 First, look for the answer in the repository and in `PLAN.md`. Do not ask an
 answered question again. If the answer is not there, use this rule:
 
-- **Cheap to reverse** (a name, a default, a text): use your recommendation. Record
-  it in the `PLAN.md` decisions with the source `agent, reversible`. Give the
-  reason. List it in the pull request body and in the final report.
-- **Critical or out of scope**: this is a hard stop. If you are not sure that a
-  decision is cheap to reverse, it is critical.
+- **🟦 routine** (a name, a default, a text): use your recommendation. Record it, its
+  reason and the source `agent, reversible` in the `PR-<n>.md`. Use `PLAN.md` if it
+  affects more pull requests. List it in the pull request body and the final report.
+- **⚠️ critical or out of scope**: this is a hard stop. If you are not sure, use ⚠️.
 
 Never record a decision of the agent as a decision of the owner. An answer from the
 owner that is not clear is not a decision. Ask again.
@@ -131,7 +132,7 @@ different file in the plan scope, change it and log a deviation.
 ## Step 3 - check
 
 1. **Tests.** Compare the tests with the approved table. When the diff changes a
-   test, run the **Test changes** check of `standards-review`.
+   test, run the **Test changes** check of `standards-review`. An alert is a hard stop.
 2. **Decisions.** Apply the decision rule to each business rule of the writer.
 3. **Gates.** Run the `gates` of `.claude/workflow.json` in this order: lint, types,
    unit. Run e2e when a changed or new file matches `e2eTriggerPaths`. Use the
@@ -153,11 +154,11 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/pr-size.js" <base>
 ```
 
 The size never stops the run. It is a guide for an easy review. Report the counts.
-Over the guide, give the reviewer a reading order in the pull request body. Exit 2
-is a usage or config error: correct it. If the pull request has two topics, split it
-by topic, never through the middle of a behaviour. The agreed criteria move with
-their tasks and stay agreed. Record the new shape in the plan and tell the owner. A
-new criterion needs the agreement of the owner first.
+Never cut a test or compress code for a smaller count. Over the guide, give a
+reading order in the pull request body. Exit 2 is a usage or config error: correct
+it. If the pull request has two topics, split it by topic, not through a behaviour.
+The agreed criteria move with their tasks and stay agreed. Record the new shape in
+the plan and tell the owner. The owner must agree to a new criterion first.
 
 Commit without a request for approval. Put the tests and the implementation in the
 same commit. The message is `<type>: <short imperative description>`.
@@ -190,7 +191,7 @@ Push the branch. Then use the position of the task:
   complete.
 - **Labels:** the labels in the plan. Compare them with `gh label list`. If a label
   is missing, `onMissing: "create"` creates it. With `"ask"`, continue without the
-  label and tell the owner in the final report.
+  label. Name it and the nearest existing labels in the final report.
 - **Assignee:** `--assignee @me` when `assignOwner` is `true`.
 - **Stack:** the tool submits the pull request (`gt submit --stack --draft`,
   `git town propose`). Then set the labels and the assignee with `gh pr edit`.
@@ -246,4 +247,4 @@ be independent: no **Depends on**, no common stack and no common file.
   `git worktree add ../<repo>-<branch> <branch>`. Give its path to the subagent.
 - Spawn the subagents together in one message, each on the model of its task. Each
   pull request still applies one task at a time.
-- Use `git -C <path>` to commit and push. Ask the owner before you remove a worktree.
+- Use `git -C <path>` to commit and push. List the worktrees in the final report.

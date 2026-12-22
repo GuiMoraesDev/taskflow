@@ -220,17 +220,17 @@ The third call:
 
 | # | Asked when | Question | Options | Config |
 | - | ---------- | -------- | ------- | ------ |
-| 5 | Question 3 chose labels | A label is not in the repo when a pull request opens. Create it, or ask which existing one to use instead? | Ask (Recommended) - a label created by an agent is noise every other pull request inherits · Create | `labels.onMissing`: `ask`, `create` |
+| 5 | Question 3 chose labels | A label is not in the repo when a pull request opens. Create it, or continue without it and ask at the end? | Ask (Recommended) - the final report names the nearest existing labels, and a label created by an agent is noise every other pull request inherits · Create | `labels.onMissing`: `ask`, `create` |
 | 6 | A stacking tool was detected | Is the stack the standard? | Stack the pull requests that depend on each other (Recommended) · stack every pull request in a plan, one chain · Do not use the stack - plain branches with a base | `stack`: `{ "tool": "graphite", "scope": "dependent" }`, `"scope": "all"`, or `null` |
 | 7 | Always | When a plan has pull requests that do not depend on each other - outside any stack - may their tasks run in parallel subagents? | No (Recommended) - one task at a time, the owner's attention on one diff · Yes - one subagent per pull request, each in its own worktree | `parallel`: `false`, `true` |
 
 `{ticket}` in a prefix is a placeholder. The plan records the ticket of each pull
-request. A pull request without a ticket gets a question at its first task. If a
+request. A pull request without a ticket gets a question in the kickoff. If a
 prefix is the same on each pull request, write it as literal text.
 
 In its option, say what the parallel answer costs. The subagents do their work at
 the same time. But each owner stop (the test table and the other hard stops)
-stays in the main session, one pull request at a time. It saves wall time on the
+stays in the main session, and the stops come together in one message. It saves wall time on the
 text and the gates. It does not save attention.
 
 On a re-run, ask only the conventions that change. Put the current value first,
