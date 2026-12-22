@@ -7,9 +7,7 @@ description: Set up the plan-and-task workflow in a repo that does not have it. 
 
 Each other skill in this plugin reads `.claude/workflow.json`. This skill writes it.
 
-When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE:
-follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style.
-With any other value, keep the plain style and tell the owner one time that the value is not known.
+Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.
 
 ## 0. If the config already exists, this is a re-run
 
@@ -23,7 +21,6 @@ is, or change it.
 
 | What you found | What to do |
 | -------------- | ---------- |
-| The config has no `writingStyle` key | This is drift. Ask the writing-style question in step 4. Write the key in step 5 |
 | Detection agrees with the file | Say so and stop. The expected result of a re-run is no change |
 | Detection found drift: a renamed script, a doc that is not there now, a new diagram folder | List each difference as `current -> found`. For each field, ask which value to keep |
 | The owner wants a change to a tier, the diagram decision, the plan source or a pull-request convention | Ask **only** those questions again. Make the current value the first option, with the label `(current)` |
@@ -226,7 +223,6 @@ The third call:
 | 5 | Question 3 chose labels | A label is not in the repo when a pull request opens. Create it, or ask which existing one to use instead? | Ask (Recommended) - a label created by an agent is noise every other pull request inherits · Create | `labels.onMissing`: `ask`, `create` |
 | 6 | A stacking tool was detected | Is the stack the standard? | Stack the pull requests that depend on each other (Recommended) · stack every pull request in a plan, one chain · Do not use the stack - plain branches with a base | `stack`: `{ "tool": "graphite", "scope": "dependent" }`, `"scope": "all"`, or `null` |
 | 7 | Always | When a plan has pull requests that do not depend on each other - outside any stack - may their tasks run in parallel subagents? | No (Recommended) - one task at a time, the owner's attention on one diff · Yes - one subagent per pull request, each in its own worktree | `parallel`: `false`, `true` |
-| 8 | Always | Which writing style does the plugin use for its output? | plain (Recommended) - the default, the current output · ste - ASD-STE100 Simplified Technical English, with the rules in `${CLAUDE_PLUGIN_ROOT}/references/ste.md` | `writingStyle`: `plain`, `ste` |
 
 `{ticket}` in a prefix is a placeholder. The plan records the ticket of each pull
 request. A pull request without a ticket gets a question at its first task. If a
@@ -236,10 +232,6 @@ In its option, say what the parallel answer costs. The subagents do their work a
 the same time. But each owner stop (the sitting and the hard stops after it)
 stays in the main session, one pull request at a time. It saves wall time on the
 text and the gates. It does not save attention.
-
-Question 8 is a 🟦 routine question. Always write the key, for example
-`"writingStyle": "plain"`, so that the owner can see the setting. On a re-run,
-keep the value that the config has now.
 
 On a re-run, ask only the conventions that change. Put the current value first,
 with the label `(current)`. If the owner dismisses a question, use the

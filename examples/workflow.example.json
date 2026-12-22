@@ -57,7 +57,6 @@
     "parallel": false
   },
   "aiSignature": false,
-  "writingStyle": "plain",
   "sensitiveData": {
     "enabled": true,
     "pii": { "contact": false },
