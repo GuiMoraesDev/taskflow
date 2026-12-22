@@ -22,9 +22,10 @@ here which workflow binds. Two workflows that record the same work give two
 answers about which work is done. The repo owner chooses which workflow owns
 the work. Neither tool makes this decision.
 
-The plan contains pull requests. Each pull request has one topic. Each pull
-request has fewer than `<MAX_LINES>` changed lines. This count does not include
-tests and generated files. Each pull request has acceptance criteria. The repo
+The plan contains pull requests. Each pull request has one topic. The size
+guide is `<MAX_LINES>` changed lines, for an easy review. It is not a limit.
+This count does not include tests and generated files. A larger pull request
+gives the reviewer a reading order. Each pull request has acceptance criteria. The repo
 owner agrees to these criteria before any task of the pull request starts. A
 pull request has one branch. The first task of the pull request opens it as a
 draft. The last task marks it ready. The pull request goes into the default

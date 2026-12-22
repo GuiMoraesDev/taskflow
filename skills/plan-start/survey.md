@@ -41,14 +41,14 @@ priority, a trade-off or an intent. Find all other information yourself.
    each batch small enough to stay green alone. Each batch is a separate task.
    Last, delete the old form in a task that each batch blocks.
 4. **Group the tasks into pull requests.** Give each pull request one topic: a
-   feature, a fix or the refactor of one area. Each pull request stays under two
-   budgets from `.claude/workflow.json`. The two budgets count additions plus
-   deletions. The code stays under `pullRequests.maxLines` (400 if it has no
-   value). The code plus the `codeExcludes` paths (tests, listed docs) stays
-   under `maxTotalLines` (600 if it has no value). The `excludeFromCount` files
-   (lockfiles, generated files) count in neither budget. Estimate the size of
+   feature, a fix or the refactor of one area. Two size guides
+   from `.claude/workflow.json` keep the review simple. They count additions plus
+   deletions. The guide for code is `pullRequests.maxLines` (400 if it has no
+   value). The code plus the `codeExcludes` paths (tests, listed docs) has
+   the guide `maxTotalLines` (600 if it has no value). The `excludeFromCount` files
+   (lockfiles, generated files) count in neither guide. Estimate the size of
    each pull request from the files that you read. If a pull request is over a
-   budget, split it by topic or by file group. Do not split it through the
+   guide, look for a second topic and split there. Do not split it through the
    middle of a behaviour.
    Write a draft of the **acceptance criteria** for each pull request. Each
    criterion is an observable result in given/when/then form. Make each
@@ -83,7 +83,7 @@ into.
 - **Scope** - what is in scope, and the attractive areas that are out of scope.
   The constraints. What "done" means.
 - **Pull requests** - one block for each pull request. Give the title, the
-  branch and the base. Give the estimated size against the two budgets
+  branch and the base. Give the estimated size against the two guides
   (`~N / 400 code · ~M / 600 total`). Also give the task IDs that it holds, what
   the owner will see on GitHub, and the draft acceptance criteria.
 - **Tasks** - a table with these columns: ID, pull request, title, category,

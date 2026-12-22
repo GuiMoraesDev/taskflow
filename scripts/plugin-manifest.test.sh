@@ -237,4 +237,15 @@ else
   failures=$((failures + 1))
 fi
 
+size_stops="$(grep -rnEi 'over (the|a) budget|stop before you|below the (limit|budget)|size over|line budget' "$ROOT"/skills "$ROOT"/commands "$ROOT/README.md" "$ROOT/CLAUDE.md")"
+if [ -z "$size_stops" ] \
+  && normalised_prose "$ROOT/skills/task-run/SKILL.md" | grep -qF 'The size never stops the run' \
+  && grep -qF 'reading order' "$ROOT/skills/task-run/SKILL.md" \
+  && grep -qF 'reading order' "$ROOT/skills/task-run/templates/PR-body.md"; then
+  echo "ok the pull request size is a guide with a reading order, not a stop"
+else
+  echo "FAIL the pull request size still stops a run or has no reading order: ${size_stops:-no stop text}"
+  failures=$((failures + 1))
+fi
+
 [ "$failures" -eq 0 ]

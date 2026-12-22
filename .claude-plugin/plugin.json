@@ -1,7 +1,7 @@
 {
   "name": "taskflow",
-  "description": "Plan-and-task workflow. Scaffolds the scope, tasks, questions and progress files, split into pull requests under a line budget. Agrees acceptance criteria first. Makes tests fail before they pass. Makes one commit for each task. Asks each question at the task that needs it. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Does a standards review.",
-  "version": "0.13.0",
+  "description": "Plan-and-task workflow. Scaffolds the scope, tasks, questions and progress files, split into pull requests that are easy to review. Agrees acceptance criteria first. Makes tests fail before they pass. Makes one commit for each task. Asks each question at the task that needs it. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Does a standards review.",
+  "version": "0.14.0",
   "author": {
     "name": "Guilherme Moraes"
   },

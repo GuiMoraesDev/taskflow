@@ -6,9 +6,10 @@ Before you change code, create `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and
 `PROGRESS.md` in `docs/projects/<project-name>/`. Run `/plan-start <project-name>`
 to scaffold them.
 
-Split the plan into pull requests. Each pull request has one topic. Keep each
-pull request under 400 changed lines of code and under 600 in total. The total
-includes tests and docs. Neither count includes the lockfile.
+Split the plan into pull requests. Each pull request has one topic. The
+size is a guide for an easy review, not a limit: 400 changed lines of code and
+600 in total. The total includes tests and docs. Neither count includes the
+lockfile. A larger pull request gives the reviewer a reading order.
 
 Each pull request carries acceptance criteria. The repo owner agrees to the
 criteria before any task of the pull request starts. A pull request has one
