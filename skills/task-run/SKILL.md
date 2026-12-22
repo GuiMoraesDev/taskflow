@@ -376,8 +376,10 @@ cannot parse. Fix it and measure again.
 The size never stops the run. It is a guide that keeps the review simple. When
 the pull request is over the guide, give the reviewer a reading order in
 **Where to look**: the files in the order to read them. If the pull request has
-two topics, split it by topic, never through the middle of a behaviour. Then
-record the new shape in `TASKS.md` and `PROGRESS.md`. Never cut a test or
+two topics, split it by topic, never through the middle of a behaviour. The
+agreed criteria move with their tasks and stay agreed. Record the new shape in
+`TASKS.md` and `PROGRESS.md`, and tell the owner. A new criterion needs the
+agreement of the owner first. Never cut a test or
 compress code to make the count smaller.
 
 Report the line of the script with the two counts.

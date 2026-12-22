@@ -38,6 +38,13 @@ const count = excludes => {
     .reduce((sum, [added, deleted]) => sum + Number(added) + Number(deleted), 0)
 }
 
+try {
+  execFileSync('git', ['rev-parse', '--verify', '--quiet', `${base}^{commit}`], { stdio: 'ignore' })
+} catch {
+  console.error(`pr-size: cannot compare with ${base}`)
+  process.exit(2)
+}
+
 const code = count([...excludeFromCount, ...codeExcludes])
 const total = count(excludeFromCount)
 

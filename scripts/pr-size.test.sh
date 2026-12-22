@@ -75,6 +75,10 @@ check bad-config 2 "cannot parse .claude/workflow.json"
 repo '{"pullRequests":{"maxLines":400,"maxTotalLines":600}}'; lines 380 skills/a.md; lines 300 scripts/foo.test.js
 check total-only 0 "380/400 code · 680/600 total" "over the total guide" "reading order"
 
+repo "$NEW_SHAPE"
+out="$(node "$SCRIPT" nosuchref 2>&1)"; code=$?
+if [ "$code" -eq 2 ] && [ "$out" = "pr-size: cannot compare with nosuchref" ]; then echo "PASS unknown-base"; else echo "FAIL unknown-base (exit $code, wanted 2)"; failures=$((failures + 1)); fi
+
 node "$SCRIPT" >/dev/null 2>&1; code=$?
 if [ "$code" -eq 2 ]; then echo "PASS no-base"; else echo "FAIL no-base (exit $code, wanted 2)"; failures=$((failures + 1)); fi
 
