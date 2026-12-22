@@ -228,4 +228,31 @@ else
   failures=$((failures + 1))
 fi
 
+task_run="$ROOT/skills/task-run/SKILL.md"
+expected_steps='## Step 1 - preflight
+## Step 2 - build
+## Step 3 - check
+## Step 4 - ship
+## Step 5 - log'
+actual_steps="$(grep '^## Step ' "$task_run")"
+report "task-run has exactly five steps" "$([ "$actual_steps" = "$expected_steps" ] || echo "$actual_steps")"
+
+hard_stops_headings="$(grep -ciE '^#+ .*hard stops' "$task_run")"
+report "task-run has one hard-stops list" "$([ "$hard_stops_headings" = 1 ] || echo "$hard_stops_headings headings")"
+
+task_run_lines="$(wc -l < "$task_run" | tr -d ' ')"
+report "task-run/SKILL.md has 250 lines or fewer" "$([ "$task_run_lines" -le 250 ] || echo "$task_run_lines lines")"
+
+report "task-run has the rules for reversible decisions, weaker tests and added tests" \
+  "$(missing_lines "$task_run" 'agent, reversible' 'The test table at the first task of a pull request' 'An added test is not a stop' 'Set each 🚧 task with settled blockers to ⬜')"
+report "task-run stops for each critical, out-of-scope and test event" \
+  "$(missing_lines "$task_run" 'Only the events in this table stop work' '| A ⚠️ critical decision' '| Work that is out of the scope' '| An approved or existing test that must become weaker')"
+report "task-run holds a whole pull request with no approved test table, and restarts after an answer" \
+  "$(missing_lines "$task_run" 'blocks all the tasks of its pull request' 'return its 🚧 tasks to ⬜')"
+
+next_task="$ROOT/commands/next-task.md"
+report "next-task continues without an ID" \
+  "$(normalised_prose "$next_task" | grep -oiE 'stop after the task|do not start the next row')$(missing_lines "$next_task" '**Without an argument:**' 'Continue through the')"
+report "next-task with an ID runs one task" "$(missing_lines "$next_task" 'run only the task that `$1` names')"
+
 [ "$failures" -eq 0 ]

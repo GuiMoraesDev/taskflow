@@ -21,13 +21,13 @@ format changes and syntax.
 
 | Where | What |
 | ----- | ---- |
-| `task-run` step 0, the sitting | The test rows that pin these kinds get the questions below |
-| `task-run` step 3 | The subagent flags each site of these kinds that it writes, with the path and the line |
-| `task-run` step 9 | The inline pointers show the flagged sites, after the findings of the reviewer |
+| `task-run` step 1, the test table | The test rows that pin these kinds get the questions below |
+| `task-run` step 2 | The writer reports each site of these kinds that it writes, with the path and the line |
+| `task-run` step 4 | The inline comments show the flagged sites, after the findings of the reviewer |
 
 ## Questioning the tests
 
-At the sitting, ask **concise, high-impact questions** about intent, edge cases
+With the test table, ask **concise, high-impact questions** about intent, edge cases
 and domain invariants. Do not ask about trivial syntax. Connect each question
 to a test row:
 
@@ -40,5 +40,5 @@ Name the edge case. Ask the owner what occurs in a case. Do not tell the owner
 what occurs. If the answer does not agree with the test, that difference is the
 finding. The owner decides which side is wrong.
 
-If the subagent chose a business rule itself (a default, a threshold, a
-fallback or an order), that rule is a question, never a fact.
+If the writer selected a business rule (a default, a threshold, a fallback or an
+order), that rule is a decision, not a fact. Use the decision rule of `SKILL.md`.

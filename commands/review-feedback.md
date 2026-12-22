@@ -18,7 +18,7 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 2. **Set pointers aside.** A comment that the workflow posted itself is a
    pointer, not feedback. A pointer is one sentence that starts with
-   "Look here:", as `task-run` step 9 writes them. List it as `pointer`, and do
+   "Look here:", as `task-run` step 4 writes them. List it as `pointer`, and do
    not judge its content. A reply under a pointer is feedback.
 
 3. **Nothing to learn.** When no feedback remains, report
