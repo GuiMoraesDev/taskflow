@@ -288,8 +288,9 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks the question at the task that needs it. The question blocks only that task.
 6. **Tests before code.** You see the tests and why they matter. You watch them fail. Then Claude implements until they pass, without a change to the tests. The pull request carries one-line "Look here:" comments on the critical logic that Claude wrote. Nothing reaches the default branch without a reviewed pull request.
 7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the current tests cover it. The test of a bug fix targets how the bug happens.
-8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done. Claude writes all output in ASD-STE100 Simplified Technical English, with the rules in `references/ste.md`.
+8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done.
 9. **Record surprises.** Claude puts each change from the plan in the log. The plan shows what you expected. The log shows what happened.
+10. **One clear language.** Claude writes all output in ASD-STE100 Simplified Technical English. The rules are in `references/ste.md`.
 
 ## Project Maintenance 👨‍🔧
 
