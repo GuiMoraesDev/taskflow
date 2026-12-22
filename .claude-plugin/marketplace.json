@@ -7,7 +7,7 @@
     {
       "name": "taskflow",
       "source": "./",
-      "description": "Plan-and-task workflow. Scaffolds the scope, tasks, questions and progress files. Makes one commit for each task. Asks each question at the task that needs it. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Does a standards review."
+      "description": "Plan-and-task workflow. Scaffolds the plan and one file for each pull request. Makes one commit for each task. Asks all questions in one kickoff. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Does a standards review."
     }
   ]
 }

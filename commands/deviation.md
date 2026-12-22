@@ -1,10 +1,10 @@
 ---
-description: Record a departure from the plan in the session log
+description: Record a departure from the plan in the log of its pull request file
 argument-hint: "<what turned out differently>"
 allowed-tools: Read, Glob
 ---
 
-Add a session-log entry at the end of the active `PROGRESS.md`. The plan dir is
+Add a log entry at the end of the `PR-<n>.md` that has the task. The plan dir is
 the one that the `plan-start` skill's **Where plans live** section gives. The
 entry records: `$1`
 

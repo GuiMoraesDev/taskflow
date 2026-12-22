@@ -115,11 +115,11 @@ def in_progress_files(cwd):
 
     base, label = resolved
     found = []
-    for path in glob.glob(os.path.join(base, "*", "PROGRESS.md")):
+    for path in sorted(glob.glob(os.path.join(base, "*", "PR-*.md"))):
         try:
             with open(path) as fh:
                 if any(IN_PROGRESS_ROW.match(line) for line in fh):
-                    found.append("%s/%s/PROGRESS.md" % (label, basename(os.path.dirname(path))))
+                    found.append("%s/%s/%s" % (label, basename(os.path.dirname(path)), basename(path)))
         except OSError:
             continue
     return found

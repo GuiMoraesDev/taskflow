@@ -1,6 +1,6 @@
 ---
 name: task-run
-description: Apply exactly one task from TASKS.md through the full cycle - the question and acceptance-criteria gate (one owner sitting for each pull request, at its first task), the pull request's branch, the in-progress mark, the tests (written and seen to fail), the implementation to green on the task's model (inline or in a subagent), a self-check of the tests that the owner approved at the start, the review, the gates, the size check, the commit, the draft or ready pull request and the session log. Then take the next frontier task, and stop only when the owner is necessary. Use when the user says "do TASK-3", "next task", "continue the plan", or approves a task for implementation.
+description: Apply exactly one task from the plan through the full cycle - the question and acceptance-criteria gate (one owner sitting for each pull request, at its first task), the pull request's branch, the in-progress mark, the tests (written and seen to fail), the implementation to green on the task's model (inline or in a subagent), a self-check of the tests that the owner approved at the start, the review, the gates, the size check, the commit, the draft or ready pull request and the session log. Then take the next frontier task, and stop only when the owner is necessary. Use when the user says "do TASK-3", "next task", "continue the plan", or approves a task for implementation.
 ---
 
 # task-run
@@ -29,7 +29,8 @@ With this value, one task for each **independent** pull request can run at the
 same time. See [Parallel pull requests](#parallel-pull-requests). Each pull
 request still runs one task at a time, and each task still gets its review alone.
 
-The plan's `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md` are in the plan dir. The
+If the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`.
+The plan's `PLAN.md` and `PR-<n>.md` files are in the plan dir. The
 **Where plans live** section of the `plan-start` skill finds that dir. The dir
 can be an Obsidian vault outside the repo.
 
@@ -41,7 +42,7 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 0. The gate. At a pull request's first task, the sitting: its questions, then
    every task's test table, in one message ──► approved? the rest runs through
 1. Work on the pull request's branch, never the default branch
-2. Mark the row 🔄 in PROGRESS.md
+2. Mark the row 🔄 in the PR-<n>.md
 3. Red: the task's model writes the tests, nothing else - inline or spawned
    compare with the approved table ──► new or changed test? stop, ask on it
    run them ──► each must fail, for its criterion's reason
@@ -75,16 +76,16 @@ spots that most need the attention of the owner.
 
 ## Step 0 - the gate
 
-First, find the pull request of the task. Its acceptance criteria in `TASKS.md`
+First, find the pull request of the task. Its acceptance criteria in its `PR-<n>.md`
 must show `✅ agreed`. If they are still 📋 in discussion, **stop**: the tests of
 the task then have no source. Give the open criteria to the owner. Discuss them
-until the owner agrees, as `plan-start` step 7 does. Then mark them agreed and
+until the owner agrees, as `plan-start` step 6 does. Then mark them agreed and
 log it.
 
 **The sitting.** At the first task of the pull request, send one message to the
 owner. First, give the open questions of each task in the pull request, each
 with its recommendation. Then give the test table of each task, from the tests
-that `TASKS.md` names for that task:
+that the `PR-<n>.md` names for that task:
 
 | Test | Covers | Why it matters |
 | ---- | ------ | -------------- |
@@ -102,13 +103,11 @@ with its provenance. After that, the later tasks of the pull request go through
 this gate directly. The exception is a question that came after the sitting:
 put that question alone.
 
-For each question, do the action for its state in `QUESTIONS.md`. The sitting
-is the only time to raise these questions. That is why you did not raise them
-before.
+For each question, do the action for its state in the `PR-<n>.md`.
 
 | State                              | Do |
 | ---------------------------------- | -- |
-| Already answered                   | Continue. Never ask again: the owner possibly gave the answer some turns before, without a request. If the heading or the status table still shows ⬜, change it to ✅ first |
+| Already answered                   | Continue. Never ask again: the owner possibly gave the answer some turns before, without a request. If the heading still shows ⬜, change it to ✅ first |
 | Unanswered                         | **Stop.** Put it to the owner with its recommendation. Mark the question row and the task row 🚧. Wait |
 | Answered, but you are still unsure | **Stop.** Mark 🚧. Say exactly which part is not yet decided |
 
@@ -148,9 +147,8 @@ in the text. If the tool is not available, the owner answers in the reply. In
 the sitting, the test table stays text: the owner approves it in the reply.
 
 When the answer arrives, record it with its provenance. Then change the
-question to ✅ immediately. Do this in three places: its heading marker, the
-status table in `QUESTIONS.md` and its `PROGRESS.md` row. A partial answer goes to 🚧 in all
-three places. Do this before you do anything else with the answer.
+heading of the question to ✅ immediately. A partial answer goes to 🚧.
+Do this before you do anything else with the answer.
 
 When you put a ⚠️ question to the owner, give the consequence first, before the
 options. "Answering B means any authenticated user can fetch another user's
@@ -172,7 +170,7 @@ first answer again after the owner hears the third question.
 
 Call the knot what it is: a design problem, not a decision. Recommend a design
 session before the plan continues. That session is the grilling from
-`plan-start` step 3, but only on the knot. Then record what the session settles
+`plan-start` step 4, but only on the knot. Then record what the session settles
 as answered entries with their provenance. If the shape changed, plan the
 affected tasks again.
 
@@ -193,8 +191,8 @@ the decision. The owner can then choose to keep it in a different location.
 
 ## Step 1 - the branch
 
-Each task goes on its **pull request's branch**, the branch that its `TASKS.md`
-section names. Never put a task on the default branch. Commits get to the
+Each task goes on its **pull request's branch**, the branch that its `PR-<n>.md`
+names. Never put a task on the default branch. Commits get to the
 default branch only through that pull request, after the owner reviews and
 merges it.
 
@@ -216,7 +214,7 @@ tool opens the branch on top of the branch below it. Use `gt create`,
 
 Use one branch for each pull request and one commit for each task.
 
-Before the first task of a pull request, examine each 👀 row in `PROGRESS.md`.
+Before the first task of a pull request, examine each 👀 row in `PLAN.md`.
 Find the owner comments or reviews that `/review-feedback` did not log yet. Use
 one `gh api` GET for each pull request. The "Look here:" pointers of the
 workflow do not count. If you find any, name the pull request and offer
@@ -239,7 +237,7 @@ subagent with `model` set to the value of the tier. Its prompt must be complete
 in itself, because the subagent sees nothing of this conversation. The prompt
 contains:
 
-- the full entry of the task from `TASKS.md`;
+- the full entry of the task from the `PR-<n>.md`;
 - the agreed acceptance criteria that the task covers;
 - the answered questions that the task depends on, with their decisions;
 - the rules in the repo's `CLAUDE.md` that apply to the change, its test
@@ -376,7 +374,7 @@ the pull request is over the guide, give the reviewer a reading order in
 **Where to look**: the files in the order to read them. If the pull request has
 two topics, split it by topic, never through the middle of a behaviour. The
 agreed criteria move with their tasks and stay agreed. Record the new shape in
-`TASKS.md` and `PROGRESS.md`, and tell the owner. A new criterion needs the
+the plan files, and tell the owner. A new criterion needs the
 agreement of the owner first. Never cut a test or
 compress code to make the count smaller.
 
@@ -403,8 +401,8 @@ the change. A task that moves files **and** fixes a defect is a `fix`, not a
   Never commit on the default branch. Put the tests and the implementation that
   makes them pass in the same commit.
 - The message gives the change, not the conversation that produced it. Do not
-  write "as requested" or "previously X now Y". Never refer to `TASKS.md`,
-  `SCOPE.md`, `QUESTIONS.md` or `PROGRESS.md`. They are gitignored, so the
+  write "as requested" or "previously X now Y". Never refer to
+  `PLAN.md` or `PR-<n>.md`. They are gitignored, so the
   reference points to nothing.
 - Add no AI signature unless `.claude/workflow.json` `aiSignature` is `true`.
   Its default is `false`. With `false`, add no `Co-Authored-By` trailer for an
@@ -513,7 +511,7 @@ request stops that pull request, not the others.
 
 After you push the commit of the task, change the task row to ✅. Then move the
 pull request row. After the first task, it goes to 📝 draft with its number.
-After the last task, it goes to 👀 ready, with the measured size in its summary. Add one session-log entry
+After the last task, it goes to 👀 ready, with the measured size in its Size column. Add one session-log entry
 with these items:
 
 - the hash;
