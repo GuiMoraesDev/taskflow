@@ -246,4 +246,9 @@ report "task-run/SKILL.md has 250 lines or fewer" "$([ "$task_run_lines" -le 250
 report "task-run has the rules for reversible decisions, weaker tests and added tests" \
   "$(missing_lines "$task_run" 'agent, reversible' 'The test table at the first task of a pull request' 'An approved test that must become weaker' 'An added test is not a stop')"
 
+next_task="$ROOT/commands/next-task.md"
+report "next-task continues without an ID" \
+  "$(normalised_prose "$next_task" | grep -oiE 'stop after the task|do not start the next row')$(missing_lines "$next_task" '**Without an argument:**' 'Continue through the')"
+report "next-task with an ID runs one task" "$(missing_lines "$next_task" 'run only the task that `$1` names')"
+
 [ "$failures" -eq 0 ]

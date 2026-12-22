@@ -77,7 +77,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 | --- | --- |
 | `/init-workflow` | Creates or updates the workflow config for your repo |
 | `/plan-status [project]` | Shows the task list, the open questions, the latest log entries and the next task that you can do |
-| `/next-task [TASK-ID]` | Picks the next task, or the task that you name. Then runs the cycle on that task |
+| `/next-task [TASK-ID]` | Continues the plan until a hard stop. With an ID, runs only that task |
 | `/deviation <what changed>` | Logs a deviation from the plan |
 | `/review-feedback <pr>` | Judges the review comments of a pull request, logs each comment and suggests a process change |
 
