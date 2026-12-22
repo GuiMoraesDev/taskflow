@@ -9,8 +9,7 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 The owner made the decisions in the kickoff of `plan-start`. This skill does the
 work. Apply one task at a time, in one commit. After the log, start the next task
-of the frontier in the same turn. Tell the owner in one line which task you start.
-Do not ask if you can continue.
+of the frontier in the same turn. Name it in one line. Do not ask if you can continue.
 
 The **frontier** is each ⬜ task with settled blockers and agreed criteria. The
 order in the plan shows which task to prefer. If the owner names one task, apply
@@ -38,7 +37,8 @@ A stop for the criteria or the test table blocks all the tasks of its pull reque
 Each other stop blocks only its task and the tasks that depend on it. Mark them 🚧.
 Continue with the other tasks of the frontier. When the frontier is empty, give all
 the stops to the owner in one message. When the owner settles a stop,
-return its 🚧 tasks to ⬜. Then continue the run in the same turn.
+return its 🚧 tasks to ⬜, or a complete 🙋 row to ✅. Continue in the same turn. Start
+each task from the step where it stopped.
 
 ### Decisions during the run
 
