@@ -11,7 +11,7 @@
 Taskflow is a [Claude Code](https://docs.claude.com/en/docs/claude-code) plugin that
 gives Claude a disciplined way to ship work:
 
-- 🗺️ **Plan first.** Claude plans the work as the pull requests that you will review. Each pull request has one topic and a line budget.
+- 🗺️ **Plan first.** Claude plans the work as the pull requests that you will review. Each pull request has one topic and a size that is easy to review.
 - ✅ **Agree what "done" means.** You approve the acceptance criteria of each pull request before Claude writes any code.
 - 🔴🟢 **Red before green.** You see the tests fail for the right reason. After that, Claude writes the implementation.
 - 📦 **One task, one commit.** Claude does one task from start to end, then starts the next task. Claude stops only when it needs you.
@@ -271,7 +271,7 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 | `docsChecklist` | Each doc and what it covers. Claude checks them before a behaviour change is done |
 | `decisions` | Where your decision records and glossary live |
 | `diagrams` | Whether you keep diagrams, where, in what format and who edits them |
-| `pullRequests` | Line budgets: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee, the stacking and whether independent pull requests run in parallel |
+| `pullRequests` | Size guides for an easy review: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee, the stacking and whether independent pull requests run in parallel |
 | `aiSignature` | Whether commits and pull requests may carry an AI signature |
 | `writingStyle` | `"plain"` (default) or `"ste"`. With `"ste"`, the plugin writes plans, commits, pull requests, logs and findings in ASD-STE100 Simplified Technical English. It follows `references/ste.md` |
 | `sensitiveData` | The sensitive data guard: whether it is on, whether it redacts contact details, your own patterns and the paths that `Read` may return unredacted (see Sensitive data guard above) |
@@ -283,7 +283,7 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 ## The rules it follows 📏
 
 1. **No code before the plan.** `SCOPE.md` says what may change and what may not change. `TASKS.md` holds the work. `QUESTIONS.md` holds the open decisions. `PROGRESS.md` tracks progress.
-2. **Plans are pull requests.** Each pull request has one topic. It stays under two line budgets: 400 changed lines of code and 600 lines in total. Tests and listed docs count only toward the total. Claude records the title, branch, commits and files of a pull request before any of them exist.
+2. **Plans are pull requests.** Each pull request has one topic. Two size guides keep the review simple: 400 changed lines of code and 600 lines in total. Tests and listed docs count only toward the total. A larger pull request gives the reviewer a reading order. Claude records the title, branch, commits and files of a pull request before any of them exist.
 3. **Criteria come first.** You agree the acceptance criteria of each pull request before its tasks start.
 4. **One task, one commit.** Each task makes something visibly true. It lists its category, model tier, files and tests. Claude does a wide mechanical change as expand, migrate, contract.
 5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks the question at the task that needs it. The question blocks only that task.

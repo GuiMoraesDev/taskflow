@@ -8,11 +8,11 @@ The plan divides the work into **pull requests**, and divides each pull request
 into **tasks**.
 
 - A **pull request** is the unit that the owner reviews on GitHub. It has one
-  topic and one branch. It has a maximum of `pullRequests.maxLines` changed lines
-  of code (400 if `workflow.json` does not set a different value). It has a
-  maximum of `maxTotalLines` changed lines in total (600). Tests and docs in
+  topic and one branch. The size guides are `pullRequests.maxLines` changed
+  lines of code (400 if `workflow.json` does not set a different value) and
+  `maxTotalLines` changed lines in total (600). Tests and docs in
   `codeExcludes` count only in the total. Generated files count in neither
-  limit. The section of the pull request tells what the owner will see on
+  guide. The section of the pull request tells what the owner will see on
   GitHub. This is the title, the branch, the commits in order, the files and
   the acceptance criteria that it proves.
 - A **task** is one commit on that branch. Apply each task alone, and get a
@@ -144,9 +144,8 @@ If one batch alone cannot go green, write this in the plan. Do not ship a red
 commit. This is a scope question for the owner. Do not solve it with a bigger
 batch.
 
-The line budget applies here too. Put the phases into pull requests, and keep
-each pull request below the budget. Usually: the expand phase in one pull
-request, the migrate batches in as many as the budget needs, and the contract
+The size guide applies here too. Put the phases into pull requests. Usually: the expand phase in one pull
+request, the migrate batches in as many as an easy review needs, and the contract
 phase in the last.
 
 ### TASK-4 · Expand: add `<new form>` alongside `<old form>`

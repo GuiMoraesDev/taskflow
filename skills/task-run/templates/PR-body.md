@@ -1,6 +1,7 @@
 <!-- Write a maximum of ten lines above <details> when the PR has three criteria
 or fewer. Do not write plan-file paths, task IDs, text from the conversation or
-an AI signature. -->
+an AI signature. Over the size guide, add a reading order to Where to look: the
+files in the order to read them. -->
 
 **Intent** - <one or two sentences, from the acceptance criteria>
 

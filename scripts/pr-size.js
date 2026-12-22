@@ -1,4 +1,3 @@
-// Counts the branch's changed lines against the code and total budgets in .claude/workflow.json.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 
@@ -25,8 +24,8 @@ if (existsSync(CONFIG)) {
 const excludeFromCount = config.excludeFromCount ?? []
 const codeExcludes = config.codeExcludes ?? DEFAULT_TEST_GLOBS
 const maxLines = config.maxLines ?? 400
-const hasTotalBudget = config.codeExcludes !== undefined || config.maxTotalLines !== undefined
-const maxTotalLines = hasTotalBudget ? config.maxTotalLines ?? 600 : undefined
+const hasTotalGuide = config.codeExcludes !== undefined || config.maxTotalLines !== undefined
+const maxTotalLines = hasTotalGuide ? config.maxTotalLines ?? 600 : undefined
 
 const count = excludes => {
   const pathspecs = excludes.map(pattern => `:(glob,exclude)${pattern}`)
@@ -47,10 +46,9 @@ if (maxTotalLines !== undefined) parts.push(`${total}/${maxTotalLines} total`)
 console.log(parts.join(' · '))
 
 const over = []
-if (code > maxLines) over.push('code budget')
-if (maxTotalLines !== undefined && total > maxTotalLines) over.push('total budget')
+if (code > maxLines) over.push('code guide')
+if (maxTotalLines !== undefined && total > maxTotalLines) over.push('total guide')
 
 if (over.length) {
-  console.error(`pr-size: over the ${over.join(' and the ')}`)
-  process.exit(1)
+  console.log(`pr-size: over the ${over.join(' and the ')}. Give the reviewer a reading order, or split the pull request if it has two topics.`)
 }

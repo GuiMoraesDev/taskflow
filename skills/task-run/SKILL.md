@@ -16,7 +16,6 @@ only at a hard stop or when the frontier is empty. The hard stops are:
 - criteria that are still 📋;
 - a new question;
 - a test that the sitting did not approve;
-- a size over the budget;
 - a gate that fails and that you cannot fix;
 - a reviewer blocker that is not resolved;
 - a 🙋 row;
@@ -51,7 +50,7 @@ With any other value, keep the plain style and tell the owner one time that the 
 4. Green: the same writer implements until they pass, the tests untouched
 5. Self-check: approved tests unchanged, the Test changes check ──► alert? stop
 6. Run the gates                ──► any fail? fix, re-run
-7. Stage, check the pull request's size ──► over budget? stop, raise the split
+7. Stage, check the pull request's size ──► over the guide? add a reading order
 8. Draft the commit message, commit
 9. Push. The first task opens the pull request as a draft; the last marks it ready
    after the review ──► blocking? fix red to green, review once more
@@ -367,22 +366,21 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/pr-size.js" <base>
 ```
 
 `<base>` is the merge base with the branch that the pull request targets. The
-limit for code is `pullRequests.maxLines` (400 when not set). The total adds the
+guide for code is `pullRequests.maxLines` (400 when not set). The total adds the
 `codeExcludes` paths: the tests by default, plus the docs that it lists. The
-limit for the total is `maxTotalLines` (600 when not set). That limit applies
+guide for the total is `maxTotalLines` (600 when not set). That guide applies
 only when the config sets `codeExcludes` or `maxTotalLines`. The `excludeFromCount` paths
-count toward neither budget. Exit 2 is a usage error or a config that the script
+count toward neither guide. Exit 2 is a usage error or a config that the script
 cannot parse. Fix it and measure again.
 
-Exit 1 means that the pull request is over a budget: **stop before you
-commit.** Say which budget (code or total), the count and the files that make
-the count. Propose where to split the pull request: by topic or by file group,
-never through the middle of a behaviour. A split changes the plan, so the owner
-decides. Put the new shape into `TASKS.md` and `PROGRESS.md` before you make a
-commit. Never cut a test or compress code to go below the limit.
+The size never stops the run. It is a guide that keeps the review simple. When
+the pull request is over the guide, give the reviewer a reading order in
+**Where to look**: the files in the order to read them. If the pull request has
+two topics, split it by topic, never through the middle of a behaviour. Then
+record the new shape in `TASKS.md` and `PROGRESS.md`. Never cut a test or
+compress code to make the count smaller.
 
-In each case, report the line of the script with the two counts against their
-budgets. The owner sees it on GitHub, so show it here first.
+Report the line of the script with the two counts.
 
 ## Step 8 - the commit
 
@@ -467,7 +465,8 @@ pull request has three criteria or fewer, use ten lines or fewer outside
 plan-file references, no task IDs and no conversation. Add no AI signature
 unless `aiSignature` is `true`. Tick each Proven by line when its task lands.
 When the last task lands, fill Where to look. Give the one to three spots that
-most need the attention of the reviewer. Also combine the behaviour that the
+most need the attention of the reviewer. Over the size guide, also give the
+reading order. Also combine the behaviour that the
 sitting agreed into one list in `<details>`. That list is the source of truth.
 It has no duplicates and gives the behaviour of the system as the pull request
 leaves it.
@@ -501,7 +500,7 @@ whatever the plan says. Do them one after the other.
   task.
 - Each owner stop stays in this session and takes **one pull request at a
   time**, with its name at the top. The owner stops are: the sitting, a new
-  question or test, a size over the budget, a reviewer blocker. A second pull
+  question or test, a reviewer blocker. A second pull
   request waits at its stop until the first pull request goes through its stop.
   The owner never sits for two pull requests in one message.
 - Commit and push from each worktree with `git -C <path>`. Remove a worktree
@@ -518,7 +517,7 @@ After the last task, it goes to 👀 ready, with the measured size in its summar
 with these items:
 
 - the hash;
-- the pull request and its size against the budget;
+- the pull request and its size against the guide;
 - what really changed;
 - the tests that went from red to green;
 - the agreed behaviour of the task;

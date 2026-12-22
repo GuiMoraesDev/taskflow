@@ -1,6 +1,6 @@
 ---
 name: plan-start
-description: Make the plan docs - SCOPE.md, TASKS.md, QUESTIONS.md and PROGRESS.md - for new work before you change any code. The plan gives the scope. It divides the work into pull requests that each have one topic, less than 400 lines of code and less than 600 lines in total. The owner agrees the acceptance criteria for each pull request. Each task is one commit and has a category and the model that must do it. Each task gives the tests that it proves red first. Each open question has a recommendation. Use this skill when you start a feature, a refactor or a bug batch. Also use it when the user says "plan this" or "start a project", or names a project folder that does not exist yet.
+description: Make the plan docs - SCOPE.md, TASKS.md, QUESTIONS.md and PROGRESS.md - for new work before you change any code. The plan gives the scope. It divides the work into pull requests that each have one topic and a size that is easy to review. The owner agrees the acceptance criteria for each pull request. Each task is one commit and has a category and the model that must do it. Each task gives the tests that it proves red first. Each open question has a recommendation. Use this skill when you start a feature, a refactor or a bug batch. Also use it when the user says "plan this" or "start a project", or names a project folder that does not exist yet.
 ---
 
 # plan-start
@@ -109,18 +109,19 @@ pull request holds the tasks whose commits are on its branch.
 
 A pull request is one **topic**: a feature, a fix, a refactor of one area or a
 set of files that belong together. Two topics are two pull requests, also when
-they are small. Each pull request stays under two budgets. Each budget counts
+they are small. Two size guides keep the review simple. Each guide counts
 additions plus deletions:
 
-- The code stays under `pullRequests.maxLines` (400 if it is not set).
-- The total stays under `maxTotalLines` (600 if it is not set). The total is
+- The guide for code is `pullRequests.maxLines` (400 if it is not set).
+- The guide for the total is `maxTotalLines` (600 if it is not set). The total is
   the code plus the `pullRequests.codeExcludes` paths, the tests and the listed
   docs.
 
 The `pullRequests.excludeFromCount` paths (lockfiles, snapshots, generated
-files) count in neither budget.
+files) count in neither guide.
 Make the estimate from the files that the survey named. If an estimate is over,
-split by topic or by file group. Never cut a behaviour in half.
+look for a second topic and split there. One topic can go over the guide.
+Never cut a behaviour in half.
 
 Each pull request section tells what the owner will see on GitHub, before any of
 it exists:
@@ -131,7 +132,7 @@ it exists:
 | Branch                        | `<type>/<slug>` after `pullRequests.branchPrefix`, and its base: the default branch, or the branch of the pull request that it depends on |
 | Ticket                        | Only if a prefix holds `{ticket}`: the ticket of the pull request. Unknown → a 🟦 question that blocks its first task |
 | Labels                        | Its labels from `pullRequests.labels`: `always`, plus `byType` for its type. Omit the field if no label applies |
-| Size                          | The estimate against the two budgets, `~310 / 400 code · ~450 / 600 total`. It is under only if the two budgets hold |
+| Size                          | The estimate against the two guides, `~310 / 400 code · ~450 / 600 total`. |
 | Tasks                         | The IDs of the tasks whose commits are on its branch, in order. Each task is one commit                      |
 | What you will see on GitHub   | The commits in order, the files and the items that the reviewer checks                     |
 | Acceptance criteria           | Step 7                                                                                     |
@@ -297,7 +298,7 @@ prefer.
 
 Report the plan as GitHub will show it. Give one line for each pull request.
 In the line, give the title, the branch and the estimated size against the
-budget. Also tell if the criteria are agreed. Put its tasks below it, each with
+guide. Also tell if the criteria are agreed. Put its tasks below it, each with
 its category and model. If the criteria of a pull request are still 📋, its
 tasks are not on the frontier. Name that pull request and the items that the
 owner must still agree. Name the frontier (each task that can start now) and

@@ -24,8 +24,8 @@ Report only these items:
    `n done · n in progress · n pending · n blocked`. Add one count line for the
    pull requests: `n merged · n ready · n draft · n not opened · n in discussion`.
    Give each opened pull request its number and its size against the two
-   budgets (`N / 400 code · M / 600 total`). Flag each pull request that is over
-   a budget.
+   guides (`N / 400 code · M / 600 total`). Flag each pull request that is over
+   a guide.
 2. Each **unanswered** (⬜) or **partly answered** (🚧) question. Give its ID,
    its mark, the task that it blocks, and its recommendation. Give the reason
    that decides the recommendation in one line. Each of these questions stops
