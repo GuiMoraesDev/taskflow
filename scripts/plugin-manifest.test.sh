@@ -193,7 +193,14 @@ old_plan_names='(SCOPE|TASKS|QUESTIONS|PROGRESS)\.md'
 old_name_files="$(grep -rlE "$old_plan_names" "${shipped_files[@]}" --exclude='*.test.sh' | grep -vxF "$plan_start/SKILL.md")"
 old_name_lines="$(awk '/^##/ { convert = ($0 == "### Convert an old plan") } !convert' "$plan_start/SKILL.md" | grep -E "$old_plan_names")"
 report "only the conversion rule names the old plan files" "$old_name_files$old_name_lines"
-report "plan-start converts an old plan" "$(missing_lines "$plan_start/SKILL.md" '### Convert an old plan')"
+report "plan-start converts an old plan one time" \
+  "$(missing_lines "$plan_start/SKILL.md" '### Convert an old plan' 'convert it one time' 'Write `PLAN.md` last' 'Keep the old files')"
+report "next-task and task-run convert an old plan" \
+  "$(for entry in commands/next-task.md skills/task-run/SKILL.md; do normalised_prose "$ROOT/$entry" | grep -qF 'If the plan has no `PLAN.md`, first do **Convert an old plan**' || printf ' %s' "$entry"; done)"
+report "the four old templates do not exist" \
+  "$(for name in SCOPE TASKS QUESTIONS PROGRESS; do [ ! -e "$plan_start/templates/$name.md" ] || printf ' %s.md' "$name"; done)"
+report "plan-start numbers the tasks and questions across the full plan" \
+  "$(missing_lines "$plan_start/SKILL.md" 'Number `TASK-n` and `Q-n` across the full plan')"
 
 missing_steps=""
 for step in 'Preflight' 'Kickoff' 'Start'; do

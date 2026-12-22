@@ -49,10 +49,11 @@ Read and write plan files in a vault by their absolute path. Claude Code then as
 ### Convert an old plan
 
 An old plan has `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md`. When the owner continues an
-unfinished old plan, convert it one time. Move the scope into the overview of `PLAN.md`. Move each pull
-request, with its rows, questions and log entries, into its `PR-<n>.md`. Keep each status, answer and
-agreement date. Keep the old files until the owner deletes them. If `PLAN.md` exists, the plan is already
-converted. Do not convert a finished plan.
+unfinished old plan, convert it one time. Move each pull request, with its rows, questions and log entries,
+into its `PR-<n>.md`. Keep each ID, status, answer and agreement date. Write `PLAN.md` last, with the scope as
+the overview. It also gets the questions and log entries that belong to no single pull request. If `PLAN.md`
+exists, the plan is already converted. Keep the old files until the owner deletes them. Do not convert a
+finished plan.
 
 ## 2. Survey
 
@@ -84,6 +85,9 @@ Follow `grilling.md` in the folder of this skill. Ask the owner in rounds until 
 - **Ask everything now.** Include the questions of the last task. A question that you delay stops
   the run.
 - **Always give a recommendation**, with the four lines of the round format.
+- **Keep a lasting decision in the repo.** If a decision is hard to reverse, surprising without context and a
+  real trade-off, write it in `decisions.adrDir`, in the commit of its first task. If that key is not set, tell
+  the owner one time.
 
 ### The mark of a question
 
@@ -112,7 +116,8 @@ needs a change out of scope, stop and tell the owner. Do not make the plan wider
 ### The pull requests
 
 A pull request is one **topic**. Two topics are two pull requests, also when they are small. The size
-guides of `pullRequests` (`maxLines`, `maxTotalLines`) make the review easy. They are not a limit. If an
+guides of `pullRequests` make the review easy. They are not a limit. `maxLines` (400) counts the code.
+`maxTotalLines` (600) also counts the `codeExcludes` paths. `excludeFromCount` paths count in neither. If an
 estimate is over a guide, look for a second topic and split there. Never cut a behaviour in half. One topic
 can go over the guide. Then give the reviewer a reading order.
 
@@ -137,6 +142,7 @@ in the place of the criteria.
 
 **One task is one commit.** If one commit message cannot describe a task, it is two tasks. Each task leaves
 the tree green. Do not write a task whose only reason is "we will need it later".
+Number `TASK-n` and `Q-n` across the full plan. An ID then names one item only.
 
 - **Category:** 🔴 bug · 🟡 refactor · 🟢 chore · 🔍 investigation (gives a finding, not a commit).
 - **Model:** 🧠 deep · ⚙️ single-surface · 🔧 mechanical · 🙋 human-only, with the model from `models`.
@@ -154,7 +160,7 @@ vertical slice stays green. Use three phases, each with its own tasks:
 
 1. **Expand:** add the new form next to the old form.
 2. **Migrate:** move the call sites in batches. Each batch stays green alone.
-3. **Contract:** delete the old form after all the batches.
+3. **Contract:** delete the old form. Each migrate task blocks this task. Write that in its Progress row.
 
 ## 6. Kickoff: the agreement
 

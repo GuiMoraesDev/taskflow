@@ -7,6 +7,7 @@ allowed-tools: Read, Glob, Grep
 Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.
 
 Find the plan as the `plan-start` skill's **Where plans live** section says.
+If the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`.
 
 Take the task that `$1` names. Without an argument, take the first ⬜ task row
 in the `PR-<n>.md` files, in the order of `PLAN.md`, that obeys two conditions.

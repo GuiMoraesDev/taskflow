@@ -25,7 +25,7 @@ Source: owner, kickoff · owner, ahead of time · prior decision (give its locat
 
 Status: ⬜ not opened · 📝 draft · 👀 ready for review · ✅ merged · ❌ skipped
 
-| Status | PR | Title | Branch | Base |
-| ------ | -- | ----- | ------ | ---- |
-| 📝 draft #12 | [PR-1](PR-1.md) | feat: <title> | `feat/<slug>` | `main` |
-| ⬜ not opened | [PR-2](PR-2.md) | fix: <title> | `fix/<slug>` | PR-1 |
+| Status | PR | Title | Branch | Base | Size |
+| ------ | -- | ----- | ------ | ---- | ---- |
+| 📝 draft #12 | [PR-1](PR-1.md) | feat: <title> | `feat/<slug>` | `main` | 140 / 400 code · 210 / 600 total |
+| ⬜ not opened | [PR-2](PR-2.md) | fix: <title> | `fix/<slug>` | PR-1 | ~120 / 400 code · ~180 / 600 total |

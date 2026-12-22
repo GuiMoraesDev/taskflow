@@ -29,6 +29,7 @@ With this value, one task for each **independent** pull request can run at the
 same time. See [Parallel pull requests](#parallel-pull-requests). Each pull
 request still runs one task at a time, and each task still gets its review alone.
 
+If the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`.
 The plan's `PLAN.md` and `PR-<n>.md` files are in the plan dir. The
 **Where plans live** section of the `plan-start` skill finds that dir. The dir
 can be an Obsidian vault outside the repo.
@@ -510,7 +511,7 @@ request stops that pull request, not the others.
 
 After you push the commit of the task, change the task row to ✅. Then move the
 pull request row. After the first task, it goes to 📝 draft with its number.
-After the last task, it goes to 👀 ready, with the measured size in its summary. Add one session-log entry
+After the last task, it goes to 👀 ready, with the measured size in its Size column. Add one session-log entry
 with these items:
 
 - the hash;
