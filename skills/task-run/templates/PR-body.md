@@ -1,13 +1,16 @@
 <!-- Write a maximum of ten lines above <details> when the PR has three criteria
 or fewer. Do not write plan-file paths, task IDs, text from the conversation or
-an AI signature. Over the size guide, add a reading order to Where to look: the
-files in the order to read them. -->
+an AI signature. Remove each section that has no content. -->
 
 **Intent** - <one or two sentences, from the acceptance criteria>
 
 **Proven by**
 - [ ] <criterion> → `<test file>`: <test name>
 - [ ] <criterion> → No new test: <reason>
+
+**Reading order** - <the reading order of the files or commits, only when the PR is over the size guide>
+
+**Decided by the agent** - <decision>: <reason>. Reverse it: <how>
 
 **Where to look** - `<path>:<line>` <what to check there>
 

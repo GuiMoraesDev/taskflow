@@ -1,535 +1,250 @@
 ---
 name: task-run
-description: Apply exactly one task from the plan through the full cycle - the question and acceptance-criteria gate (one owner sitting for each pull request, at its first task), the pull request's branch, the in-progress mark, the tests (written and seen to fail), the implementation to green on the task's model (inline or in a subagent), a self-check of the tests that the owner approved at the start, the review, the gates, the size check, the commit, the draft or ready pull request and the session log. Then take the next frontier task, and stop only when the owner is necessary. Use when the user says "do TASK-3", "next task", "continue the plan", or approves a task for implementation.
+description: Apply the tasks of a plan, one commit for each task, in five steps - preflight, build, check, ship and log. Continue until the frontier is empty or a hard stop occurs. Use when the user says "do TASK-3", "next task", "continue the plan", or approves a task for implementation.
 ---
 
 # task-run
 
-Apply one task at a time. Do not put several tasks into one review. This cycle
-exists to prevent that failure.
-
-**Do not stop until the owner is necessary.** When you log a task, take the next
-frontier task and run its cycle in the same turn. The owner sits one time for
-each pull request, at the start, at its first task (step 0). After that, stop
-only at a hard stop or when the frontier is empty. The hard stops are:
-
-- criteria that are still 📋;
-- a new question;
-- a test that the sitting did not approve;
-- a gate that fails and that you cannot fix;
-- a reviewer blocker that is not resolved;
-- a 🙋 row;
-- a merge.
-
-Say in one line which task you start. Do not end a turn with "should I start the
-next one?".
-
-The one exception is `pullRequests.parallel: true` in `.claude/workflow.json`.
-With this value, one task for each **independent** pull request can run at the
-same time. See [Parallel pull requests](#parallel-pull-requests). Each pull
-request still runs one task at a time, and each task still gets its review alone.
-
-If the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`.
-The plan's `PLAN.md` and `PR-<n>.md` files are in the plan dir. The
-**Where plans live** section of the `plan-start` skill finds that dir. The dir
-can be an Obsidian vault outside the repo.
-
 Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.
 
-## The cycle
-
-```
-0. The gate. At a pull request's first task, the sitting: its questions, then
-   every task's test table, in one message ──► approved? the rest runs through
-1. Work on the pull request's branch, never the default branch
-2. Mark the row 🔄 in the PR-<n>.md
-3. Red: the task's model writes the tests, nothing else - inline or spawned
-   compare with the approved table ──► new or changed test? stop, ask on it
-   run them ──► each must fail, for its criterion's reason
-4. Green: the same writer implements until they pass, the tests untouched
-5. Self-check: approved tests unchanged, the Test changes check ──► alert? stop
-6. Run the gates                ──► any fail? fix, re-run
-7. Stage, check the pull request's size ──► over the guide? add a reading order
-8. Draft the commit message, commit
-9. Push. The first task opens the pull request as a draft; the last marks it ready
-   after the review ──► blocking? fix red to green, review once more
-10. Mark ✅ and append a session-log entry naming the hash and the pull request
-```
-
-The session that runs this skill controls the cycle. It owns the gate, the
-owner's approvals, the commit and the pull request. The task's model writes the
-tests and the code. For ⚙️ and 🔧, the session writes them inline when it
-already runs on that model. For 🧠, and for each change of model, a subagent
-spawned on that model writes them. Never ask the owner to change the model of
-the session.
-
-The work starts from the specification. The owner agreed the acceptance
-criteria of the pull request at plan time. The tests come from those
-criteria, and the implementation comes from the tests. Each step answers to the
-step before it.
-
-The owner decides one time for each pull request, before any of its code
-exists. At step 0, the sitting settles its questions and approves the tests of
-each task. The code gets its check from the independent `pr-reviewer` at step 9
-and from the inline pointers that the reviewer leaves. The pointers go on the
-spots that most need the attention of the owner.
-
-## Step 0 - the gate
-
-First, find the pull request of the task. Its acceptance criteria in its `PR-<n>.md`
-must show `✅ agreed`. If they are still 📋 in discussion, **stop**: the tests of
-the task then have no source. Give the open criteria to the owner. Discuss them
-until the owner agrees, as `plan-start` step 6 does. Then mark them agreed and
-log it.
-
-**The sitting.** At the first task of the pull request, send one message to the
-owner. First, give the open questions of each task in the pull request, each
-with its recommendation. Then give the test table of each task, from the tests
-that the `PR-<n>.md` names for that task:
-
-| Test | Covers | Why it matters |
-| ---- | ------ | -------------- |
-| `it("refuses the sixth failed login within a minute with 429")` | AC-1 | Pins the threshold |
-
-- **Why it matters** gives, in a phrase, the regression that the test catches.
-  If you cannot justify a test in this way, the test does not belong in the
-  plan.
-- A **changed** test gives what it asserted before and why that changes.
-- An agreed criterion with no test, or a test with no criterion, is a gap. Say
-  so. A task that declares No new test gives the reason.
-
-If an answer changes a test, put that row to the owner again. Log the approval
-with its provenance. After that, the later tasks of the pull request go through
-this gate directly. The exception is a question that came after the sitting:
-put that question alone.
-
-For each question, do the action for its state in the `PR-<n>.md`.
-
-| State                              | Do |
-| ---------------------------------- | -- |
-| Already answered                   | Continue. Never ask again: the owner possibly gave the answer some turns before, without a request. If the heading still shows ⬜, change it to ✅ first |
-| Unanswered                         | **Stop.** Put it to the owner with its recommendation. Mark the question row and the task row 🚧. Wait |
-| Answered, but you are still unsure | **Stop.** Mark 🚧. Say exactly which part is not yet decided |
-
-**An unanswered question blocks its task.** Wait for the owner. The
-recommendation exists so that the owner can answer with one word. That is its
-only function.
-
-Each decision that this ledger records is a decision that a person really made.
-The gate exists to protect that property. If the agent closes a question
-itself, each later reader thinks that the question is settled. The record then
-shows an agreement that did not occur.
-
-The last row is as important as the middle row. An answer is not yet an answer
-in these conditions:
-- it is ambiguous;
-- it assumes something that the plan did not assume;
-- it opens a case that nobody considered.
-
-If you resolve such an answer by
-inference, the plan silently becomes a different plan. Ask again: the cost is
-one message.
-
-When you put a question to the owner, explain the recommendation. Do not give
-only its name. Explain:
-- why it wins, and why the alternatives lose;
-- what each option looks like in practice: the copy, the payload, the row;
-- what it costs;
-- how to reverse it.
-
-If you give only the option labels, the owner must ask again what they mean.
-
-After the explanation, collect the answers through `AskUserQuestion`, as
-`plan-start/grilling.md` tells. Put the recommended option first, with
-`(Recommended)` after its label. One call has a maximum of four questions; send
-the remaining questions in a second call. A question with an open answer stays
-in the text. If the tool is not available, the owner answers in the reply. In
-the sitting, the test table stays text: the owner approves it in the reply.
-
-When the answer arrives, record it with its provenance. Then change the
-heading of the question to ✅ immediately. A partial answer goes to 🚧.
-Do this before you do anything else with the answer.
-
-When you put a ⚠️ question to the owner, give the consequence first, before the
-options. "Answering B means any authenticated user can fetch another user's
-invoice by ID" is the sentence that the owner needs. The list of options comes
-after it.
-
-A block stops the task, not the session. Each ⬜ task with settled blockers is on
-the **frontier**, and you can take it instead. Say which row you take and which
-blocked row you skip. Do not change the order of the ledger. A new order hides
-the fact that something is blocked.
-
-### When the question is a knot
-
-Sometimes a blocked task does not wait for one decision. It waits for a tangle
-of decisions, where no single answer has a meaning alone. Do not send a knot
-through the gate one question at a time: that is the wrong shape. Each answer
-then arrives without the context of the others. The owner must then decide the
-first answer again after the owner hears the third question.
-
-Call the knot what it is: a design problem, not a decision. Recommend a design
-session before the plan continues. That session is the grilling from
-`plan-start` step 4, but only on the knot. Then record what the session settles
-as answered entries with their provenance. If the shape changed, plan the
-affected tasks again.
-
-### When a decision should outlive the plan
-
-The plan folder is gitignored or outside the repo. Keep a decision in the
-repository if it meets all three of these conditions:
-- it is hard to reverse;
-- it is surprising without context;
-- it is a genuine trade-off.
-
-Such a decision must not stay in a file that is lost with the project folder.
-
-`.claude/workflow.json` `decisions.adrDir` gives the location. Write the
-decision there as part of the commit of the task. In the session log, write
-where it is. If the repo has no such location, say so one time, at the time of
-the decision. The owner can then choose to keep it in a different location.
-
-## Step 1 - the branch
-
-Each task goes on its **pull request's branch**, the branch that its `PR-<n>.md`
-names. Never put a task on the default branch. Commits get to the
-default branch only through that pull request, after the owner reviews and
-merges it.
-
-- The first task of the pull request creates the branch from its base. The base
-  is the default branch, or the branch of the pull request that it depends on,
-  if that pull request has not merged yet. Then the review shows only the diff
-  of this pull request.
-- Each later task checks out the existing branch and adds its commit on top. If
-  the remote already has the branch, pull first.
-
-The branch name is the name that the plan gave. It already contains
-`pullRequests.branchPrefix`. If the plan could not fill a `{ticket}`, that is an
-open question for this step. Do not push it as a placeholder.
-
-When `pullRequests.stack` names a tool and the pull request is on a stack, the
-tool opens the branch on top of the branch below it. Use `gt create`,
-`git town append` or the commands recorded for the tool, not
-`git checkout -b`. Then the tool knows the chain that it must restack.
-
-Use one branch for each pull request and one commit for each task.
-
-Before the first task of a pull request, examine each 👀 row in `PLAN.md`.
-Find the owner comments or reviews that `/review-feedback` did not log yet. Use
-one `gh api` GET for each pull request. The "Look here:" pointers of the
-workflow do not count. If you find any, name the pull request and offer
-`/review-feedback <pr>` first. This is an offer: if the owner does not accept
-it, continue.
-
-## Step 3 - red: the tests
-
-The value of the tier in `.claude/workflow.json` `models` sets the model of the
-writer. If you apply a task on the wrong model, record a deviation in the
-session log. Record it also when the diff is correct.
-
-**Inline**: for a ⚙️ or 🔧 task, when the session already runs on its model. The
-session writes only the tests, with no production code. It uses the same brief
-as the spawn prompt: the task's Files, and the critical-logic sites and the
-business rules that it must flag. Then it runs the tests as below.
-
-**Spawn**: for a 🧠 task, or for each model mismatch. Spawn a `general-purpose`
-subagent with `model` set to the value of the tier. Its prompt must be complete
-in itself, because the subagent sees nothing of this conversation. The prompt
-contains:
-
-- the full entry of the task from the `PR-<n>.md`;
-- the agreed acceptance criteria that the task covers;
-- the answered questions that the task depends on, with their decisions;
-- the rules in the repo's `CLAUDE.md` that apply to the change, its test
-  conventions first;
-- for this step, the instruction to write **the tests only** and no production
-  code. The tests are the tests that the task names, or better tests that
-  prove the same criteria;
-- the instruction to change only the task's `Files`;
-- the instruction to run no git command that writes (no add, commit, push or
-  branch);
-- the instruction to report the files that it changed and each test with the
-  criterion that it covers. The report also gives each deviation from the plan
-  and each item that it could not settle;
-- the instruction to flag each **critical-logic site** that it writes, with path
-  and line (the kinds that `grilling-code.md` lists). It also flags each
-  business rule that it had to choose itself: a default, a threshold, a
-  fallback, an order. It never settles a business rule silently.
-
-A tier can map to a Codex model: a value that is not a Claude alias, for example
-`gpt-6-luna`. That tier runs through Codex, not through a Claude model. Spawn
-`codex:codex-rescue` with `--model <value>` at the start of its prompt and the
-same brief after it. This needs the Codex plugin, installed and logged in. If
-the plugin is not available, stop and say so. Do not use a Claude model as a
-fallback.
-
-🙋 rows belong to the repo owner. Do not try to do them. Report what is
-necessary.
-
-**Compare with the approved table.** The owner approved these tests at the
-sitting. If a test is not in the table, or asserts something different from its
-approved row, **stop the run**. Put that test alone to the owner, with its row
-and the reason that the task needs it. Then wait. If a test changes to fit the
-implementation, and not because a criterion says so, it is a ⚠️ alert. See
-step 5.
-
-**Run them, and read the failure.** Run only the new and changed tests, with the
-unit script of the repo. Each test must be red, for the reason of its
-criterion: an assertion on the behaviour that the criterion names. Some
-failures prove nothing: an import that is not there, a bad fixture, a syntax
-error or an unrelated assertion. For these failures, fix the test and run it
-again. A test that passes before the implementation exists also proves nothing.
-Then the behaviour is already there, or the test does not check it. Tell the
-owner: it is a finding, not a test.
-
-Record the red run in the session log. Give each test and the failure that it
-gave, for example "nothing counts attempts yet: got 401". Then continue. Do not wait.
-
-🔴 bug tasks also follow `bug-red-test`: write the test against the mechanism of
-the bug, not against its symptom.
-
-**A task that declares No new test** does not do the red run. Give the reason
-that the plan gave. Run the existing suite one time before the change, so that
-step 6 has a baseline. Then go to step 4.
-
-## Step 4 - green: the implementation
-
-The same writer (the session, or the same subagent with its context kept)
-implements the change until the approved tests pass. It **does not edit the
-tests**. If it finds a test that it cannot satisfy in its current form, it stops
-and reports why. It does not change the test. That is a conversation with the
-owner about the criterion, not an edit.
-
-Run the new tests again, then the rest of the suite. All tests must pass.
-Record the before and the after for the log: the tests that went from red to
-green.
-
-The scope is the task's `Files` list. Work outside that list is a deviation, not
-a bonus. Do the useful thing, then record that you did it.
-
-## Step 5 - the self-check
-
-There is no owner stop here. Make sure that no approved test changed between
-step 3 and now. Compare the test files with the table that the sitting
-approved. Treat each difference as an alert. Keep the critical-logic sites and
-the business rules that the writer flagged, for the pointers at step 9. A
-business rule that the sitting did not settle is a new question: step 0 puts
-it.
-
-When the diff touches a test, run the **Test changes** check from
-`standards-review` before the gates. The check asks if each test change follows
-a behaviour change, or if the writer bent the test to make it pass. A ⚠️ alert
-stops the run. Give the alert to the owner, with the lost coverage and the
-behaviour risk. Wait for the decision of the owner. Do not answer an alert with
-a new change to the test. Gates that pass prove nothing about a test that the
-writer loosened to make them pass.
-
-## Step 6 - the gates
-
-Run the commands in `.claude/workflow.json` `gates`, in this order: lint →
-types → unit. Also run e2e when a path from `git diff --name-only HEAD` or
-`git ls-files --others --exclude-standard` matches `e2eTriggerPaths`. This
-makes staged files and new files count.
-
-Run a tool through the project's own script, also for a one-off run. Give the
-extra flags or paths after `--` (`npm run test:unit -- src/foo.test.ts`). When
-no script fits, add one to `package.json`. Do not call the binary
-(`npx eslint`, `npx tsc`) directly.
-
-Run the gates in this session. Run each gate to completion, also if an earlier
-gate failed. Do not edit anything to bypass a failure. Report each gate in one
-of two forms:
-
-- **pass**, with a count in one line;
-- **fail**, with the names of the tests that fail and the error cut to its
-  cause.
-
-Pass lines contain only counts, so no full log gets to the session. The report
-says if e2e ran. It also lists the files that lint fixed, and these files go in
-the same commit. End with `ALL GREEN` or `BLOCKED: <gate>`.
-
-A task that affects behaviour must also do the docs checklist. Run `docs-sync`
-before you say that the task is done.
-
-## Step 7 - the size
-
-Stage the task's files with an explicit pathspec. Then, from the repo root,
-measure the pull request as GitHub counts it. The count includes all of the
-branch since its base, plus the staged changes:
+The owner made the decisions in the kickoff of `plan-start`. This skill does the
+work. Apply one task at a time, in one commit. After the log, start the next task
+of the frontier in the same turn. Tell the owner in one line which task you start.
+Do not ask if you can continue.
+
+The **frontier** is each ⬜ task with settled blockers and agreed criteria. The
+order in the plan shows which task to prefer. If the owner names one task, apply
+only that task.
+
+The **Where plans live** section of `plan-start` finds `PLAN.md` and the `PR-<n>.md`
+files. If the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`.
+
+## Hard stops
+
+Only the events in this table stop work:
+
+| Stop | What to give the owner |
+| ---- | ---------------------- |
+| A critical decision: it has a security consequence or you cannot reverse it | The consequence first, then the options and your recommendation |
+| Work that is out of the scope of `PLAN.md` | The area, the reason and the cost |
+| Acceptance criteria that are not `✅ agreed` | The open criteria |
+| The test table at the first task of a pull request, if the kickoff did not approve it | The table from step 1 |
+| An approved test that must become weaker, or that you must remove | The lost coverage and the behaviour risk |
+| A gate that continues to fail after real attempts to correct it | The error and the attempts |
+| A reviewer blocker that stays after the second review | The finding and the attempts |
+| A 🙋 row, a login, a merge or a necessary tool that is not available | The action that the owner must do |
+
+A stop blocks only its task and the tasks that depend on it. Mark the task 🚧.
+Continue with the other tasks of the frontier. When the frontier is empty, give all
+the stops to the owner in one message.
+
+### Decisions during the run
+
+First, look for the answer in the repository and in `PLAN.md`. Do not ask an
+answered question again. If the answer is not there, use this rule:
+
+- **Cheap to reverse** (a name, a default, a text): use your recommendation. Record
+  it in the `PLAN.md` decisions with the source `agent, reversible`. Give the
+  reason. List it in the pull request body and in the final report.
+- **Critical or out of scope**: this is a hard stop. If you are not sure that a
+  decision is cheap to reverse, it is critical.
+
+Never record a decision of the agent as a decision of the owner. An answer from the
+owner that is not clear is not a decision. Ask again.
+
+Give each question in the full format of `plan-start/grilling.md`. Then collect the
+answers through `AskUserQuestion`. Put the recommended option first, with
+`(Recommended)` after its label. One call has a maximum of four questions. A
+question with an open answer stays in the text. If the tool is not available, the
+owner answers in the reply. Record each answer and its source immediately. Set the
+question heading to ✅.
+
+If several open decisions depend on each other, do not ask them one at a time.
+Recommend a new grilling session for that part of the plan.
+
+## Step 1 - preflight
+
+1. **Criteria.** Make sure that the criteria of the pull request are agreed.
+2. **Feedback.** Before the first task of a pull request, read each 👀 pull
+   request with one `gh api` GET. Look for owner comments that the log does not
+   have. Ignore the "Look here:" comments. If you find feedback, tell the owner to
+   run `/review-feedback <pr>`. Then continue.
+3. **Tests.** At the first task of a pull request, collect the test table of all
+   its tasks. Continue if the kickoff approved the table. If not, it is a hard stop:
+
+   | Test | Covers | Why it is important |
+   | ---- | ------ | ------------------- |
+   | `it("refuses the sixth failed login within a minute with 429")` | AC-1 | Pins the threshold |
+
+   For a changed test, tell what it asserted before and why that changes. Name each
+   criterion that has no test. Use `grilling-code.md` for the questions about
+   critical logic. Log the approval and its source.
+4. **Branch.** Use the branch that the pull request file names. Never commit on the
+   default branch. The first task creates the branch from its base. If the pull
+   request depends on an open one, the base is the branch of that pull request. Do
+   not wait for the merge. A later task uses the same branch and pulls first. If
+   `pullRequests.stack` names a tool, create the branch with that tool. Then set the
+   task to 🔄.
+
+## Step 2 - build
+
+`.claude/workflow.json` `models` gives the model of each tier. If the session runs
+that model, the session writes the change. If not, spawn a `general-purpose`
+subagent with `model` set to that value. Never ask the owner to change the model of
+the session. A task on the wrong model is a deviation. The subagent does not see this
+conversation. Give it all of these items:
+
+- the full task, its criteria and the decisions that it depends on;
+- the rules of the repo `CLAUDE.md` that apply, with the test conventions;
+- a net-line limit, and a list of what to delete;
+- the instruction to change only the `Files` of the task;
+- the instruction to run no git command that writes;
+- the instruction to write only the tests first, and to stop after them;
+- the instruction to report the changed files, the deviations and the open items;
+- the instruction to report each business rule that it selected, and each
+  critical-logic site (see `grilling-code.md`) with its path and line.
+
+If a tier has a Codex model, for example `gpt-6-luna`, spawn `codex:codex-rescue`.
+Start its prompt with `--model <value>`. If the Codex plugin is not available, this
+is a hard stop. Do not use a Claude model as a replacement.
+
+### Red
+
+Write only the tests. Then run the new and changed tests. Each test must fail on the
+behaviour that its criterion names. An import error, a bad fixture or a syntax error
+proves nothing. Correct the test and run it again. If a test passes before the
+implementation, it also proves nothing. Correct it, or log that the behaviour
+already exists. Log each test with its failure.
+
+An added test is not a stop. Log it with the criterion that it covers. For a 🔴 bug,
+also follow `bug-red-test`.
+
+If the task has **No new test**, run the current suite one time as the baseline.
+
+### Green
+
+The same writer implements the change until the tests pass. The writer does not edit
+the tests. If a test cannot pass in its approved form, look at the criterion. A
+weaker test is a hard stop. Change only the `Files` of the task. If the task needs a
+different file in the plan scope, change it and log a deviation.
+
+## Step 3 - check
+
+1. **Tests.** Compare the tests with the approved table. When the diff changes a
+   test, run the **Test changes** check of `standards-review`.
+2. **Decisions.** Apply the decision rule to each business rule of the writer.
+3. **Gates.** Run the `gates` of `.claude/workflow.json` in this order: lint, types,
+   unit. Run e2e when a changed or new file matches `e2eTriggerPaths`. Use the
+   scripts of the project, not the binaries. Run each gate to its end, also if an
+   earlier gate failed. Never bypass a failure. Correct the cause and run the gates
+   again. Report each gate in one line: a pass and its count, or a fail and its cause.
+4. **Docs.** If the task changes behaviour, run `docs-sync`.
+
+## Step 4 - ship
+
+### Commit
+
+Stage the files of the task with an explicit pathspec. Include the files that lint
+corrected. Never use `git add -A`, `git add .` or `--no-verify`. Then measure the
+pull request against its base:
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/pr-size.js" <base>
 ```
 
-`<base>` is the merge base with the branch that the pull request targets. The
-guide for code is `pullRequests.maxLines` (400 when not set). The total adds the
-`codeExcludes` paths: the tests by default, plus the docs that it lists. The
-guide for the total is `maxTotalLines` (600 when not set). That guide applies
-only when the config sets `codeExcludes` or `maxTotalLines`. The `excludeFromCount` paths
-count toward neither guide. Exit 2 is a usage error or a config that the script
-cannot parse. Fix it and measure again.
+The size never stops the run. It is a guide for an easy review. Report the counts.
+Over the guide, give the reviewer a reading order in the pull request body. Exit 2
+is a usage or config error: correct it. If the pull request has two topics, split it
+by topic, never through the middle of a behaviour. The agreed criteria move with
+their tasks and stay agreed. Record the new shape in the plan and tell the owner. A
+new criterion needs the agreement of the owner first.
 
-The size never stops the run. It is a guide that keeps the review simple. When
-the pull request is over the guide, give the reviewer a reading order in
-**Where to look**: the files in the order to read them. If the pull request has
-two topics, split it by topic, never through the middle of a behaviour. The
-agreed criteria move with their tasks and stay agreed. Record the new shape in
-the plan files, and tell the owner. A new criterion needs the
-agreement of the owner first. Never cut a test or
-compress code to make the count smaller.
+Commit without a request for approval. Put the tests and the implementation in the
+same commit. The message is `<type>: <short imperative description>`.
 
-Report the line of the script with the two counts.
+- Add a body only when the diff does not show the reason.
+- Use a type from `commitTypes`. A change that corrects a defect is a `fix`.
+- Describe the change, not the conversation. Do not name plan files or task IDs.
+- Add no AI signature unless `aiSignature` is `true`. This rule has priority over
+  the default attribution of the harness.
+- In a repo with `.claude-plugin/plugin.json`, the `version-bump` hook increases the
+  patch number. Increase the minor or major number yourself when it is necessary.
 
-## Step 8 - the commit
+If a decision is hard to reverse, surprising without context and a real trade-off,
+keep it in the repo. Write it in `decisions.adrDir`, in the same commit. If that key
+is not set, tell the owner one time in the final report.
 
-Write the message and commit. Do not ask for approval. The rules below apply.
+### Pull request
 
+Push the branch. Then use the position of the task:
+
+| Task | Action |
+| ---- | ------ |
+| First | Open a draft: `gh pr create --draft`, with the base, the labels and the assignee |
+| Middle | No more actions |
+| Last | Do the review. Update the body. Then run `gh pr ready` |
+| Only one | Do the review. Then open the pull request as ready |
+
+- **Title:** the title in the plan, after `pullRequests.titlePrefix`.
+- **Body:** `templates/PR-body.md`. Tick the line of each criterion when its task is
+  complete.
+- **Labels:** the labels in the plan. Compare them with `gh label list`. If a label
+  is missing, `onMissing: "create"` creates it. With `"ask"`, continue without the
+  label and tell the owner in the final report.
+- **Assignee:** `--assignee @me` when `assignOwner` is `true`.
+- **Stack:** the tool submits the pull request (`gt submit --stack --draft`,
+  `git town propose`). Then set the labels and the assignee with `gh pr edit`.
+
+### Review
+
+Spawn `pr-reviewer` with `model` set to `models.deep`. Give it the base, the exact
+criteria and the path of the repo `CLAUDE.md`. For a Codex model, use
+`codex:codex-rescue`.
+
+Correct each blocker on the model of its task, in its own commit. For a real bug,
+write a test that fails first (`bug-red-test`). Do step 3 again. Then run the
+reviewer one more time. Log the findings that do not block.
+
+After the pull request is ready, post a maximum of three inline comments. Take the
+top findings that do not block, then the critical-logic sites. Write one sentence
+that starts with "Look here:", with no AI signature:
+
+```bash
+gh api repos/{owner}/{repo}/pulls/{n}/comments -f body=... -f commit_id=<head sha> -f path=... -F line=... -f side=RIGHT
 ```
-<type>: <short imperative description>
 
-[body only when the why is not obvious from the diff]
-```
+If the line is not in the diff, put the comment in **Where to look**. If the post
+fails, report it and continue.
 
-The types come from `.claude/workflow.json` `commitTypes`. Select the type for
-the change. A task that moves files **and** fixes a defect is a `fix`, not a
-`refactor`. A reader must find the defect later, so the defect sets the type.
+## Step 5 - log
 
-- Stage an explicit pathspec. Never use `git add -A` or `git add .`: the tree
-  usually contains unrelated local files.
-- Never use `--no-verify`. Let the pre-commit hook run.
-- Make one commit for each task, on the pull request's branch from step 1.
-  Never commit on the default branch. Put the tests and the implementation that
-  makes them pass in the same commit.
-- The message gives the change, not the conversation that produced it. Do not
-  write "as requested" or "previously X now Y". Never refer to
-  `PLAN.md` or `PR-<n>.md`. They are gitignored, so the
-  reference points to nothing.
-- Add no AI signature unless `.claude/workflow.json` `aiSignature` is `true`.
-  Its default is `false`. With `false`, add no `Co-Authored-By` trailer for an
-  AI, no anthropic.com address and no "Generated with Claude Code" line. This
-  rule overrides each default attribution that the harness asks for. The
-  `guard-signature` hook refuses a commit that contains a signature.
-- In a repo that contains `.claude-plugin/plugin.json`, the `version-bump` hook
-  increases the patch version. It stages that change on the first commit of the
-  branch. Increase the minor or major number manually when the change makes it
-  necessary.
+Set the task to ✅. Set the pull request to 📝 after its first task and to 👀 when it
+is ready. Change `PLAN.md` (with the measured size) and the `PR-<n>.md` file
+together. Add one log entry with these items:
 
-## Step 9 - the pull request
+- the commit hash, the pull request number and the size;
+- the actual change, and the tests that went from red to green;
+- the suite counts;
+- each decision, with its source;
+- each **deviation**. A smaller task and a larger task are both deviations.
 
-Push the branch. The next action depends on the position of the task in its
-pull request:
+Use ⚠️ for a partial task and ❌ for a skipped task. Tell what you did not do and
+why. Never use ✅ for a partial task.
 
-| The task is | Do |
-| ----------- | -- |
-| The first of its pull request | Open it **as a draft** (`gh pr create --draft`) against the base from step 1, with its labels and assignee |
-| In the middle | Do nothing more. The push adds its commit to the open draft |
-| The last | Mark it ready for review (`gh pr ready`). Update the body |
-| Alone in its pull request | Open it ready for review |
+Then start the next task. When the frontier is empty, give the final report:
 
-**Review before ready.** Spawn the `pr-reviewer` agent with `model` set to
-`models.deep`. Do this before `gh pr ready`, or before you open a pull request
-that is alone as ready. Give it the base from step 1 and the criteria of the
-pull request word for word. Also give it the path to the repo's `CLAUDE.md`. If `models.deep` is a
-Codex model, run the agent through `codex:codex-rescue`, as the Codex paragraph
-in step 3 does. Fix each blocker on the branch, on the task's model, inline or
-spawned as in step 3. Each fix is its own commit. If a finding is a real bug, go
-from red to green first, by `bug-red-test`. Write a test and see it fail against
-the old behaviour. Then write the fix, then do steps 6 to 8. Then run the reviewer one more
-time. If a finding still blocks, stop the run for the owner before you mark the
-pull request ready. Put the findings of the final review that do not block in
-the session log. The top three of these findings go into the pointers below.
-
-On a stack, the tool submits instead of `gh pr create`: `gt submit --stack
---draft`, `git town propose`. Then set the labels and the assignee with
-`gh pr edit` on the pull request that the tool opened.
-
-The title is the title that the plan gave the pull request, with
-`pullRequests.titlePrefix`. Then apply the conventions:
-
-- **Labels**: use the labels of the plan, from `labels.always` and
-  `labels.byType`, and give them as `--label`. First, check each label against
-  `gh label list`. Under `onMissing: "ask"`, put a missing label to the owner.
-  Give the nearest labels that exist as options. Under `"create"`,
-  create it with `gh label create` and say so in the report. Never drop a label
-  silently.
-- **Assignee**: give `--assignee @me` when `assignOwner` is `true`.
-
-The body follows `templates/PR-body.md` in the folder of this skill. It has
-**Intent**, then **Proven by**, then **Where to look**, then the
-**Agreed behaviour** collapsed in `<details>`. **Proven by** has one line for each
-criterion to the test that proves it, or "No new test" and the reason. When the
-pull request has three criteria or fewer, use ten lines or fewer outside
-`<details>`. Write the body in the register of the commit message. Put in no
-plan-file references, no task IDs and no conversation. Add no AI signature
-unless `aiSignature` is `true`. Tick each Proven by line when its task lands.
-When the last task lands, fill Where to look. Give the one to three spots that
-most need the attention of the reviewer. Over the size guide, also give the
-reading order. Also combine the behaviour that the
-sitting agreed into one list in `<details>`. That list is the source of truth.
-It has no duplicates and gives the behaviour of the system as the pull request
-leaves it.
-
-When the last task marks the pull request ready, also post inline review
-comments. Post a maximum of three, on the spots that the owner must check most. Take them
-first from the top three findings of the reviewer that do not block. Then take
-them from the critical-logic sites that the writer flagged during the task.
-Each comment is one sentence, for example "Look here:
-the 429 threshold is the business rule; agreed 5/minute.", and has no AI
-signature. If the line of a pointer is not in the diff, put the pointer in
-Where to look. A failed post never makes the step fail: report it and continue.
-`gh api repos/{owner}/{repo}/pulls/{n}/comments -f body=... -f commit_id=<head sha> -f path=... -F line=... -f side=RIGHT`
-
-Only the repo owner decides the merge. When the last task of a pull request
-lands, the next pull request waits for that merge only if it depends on it. If
-not, continue with the frontier.
+1. the pull requests that are ready to merge, in merge order, with their sizes;
+2. the decisions that the agent made, with their reasons;
+3. the deviations that change the result;
+4. the items that the owner must do, and what each item blocks.
 
 ## Parallel pull requests
 
-Use this only when `pullRequests.parallel` is `true`. Use it only across pull
-requests that are **independent**. Independent pull requests have no
-**Depends on** between them, are not on the same stack and have no common file. Two tasks that touch one file are not parallel,
-whatever the plan says. Do them one after the other.
+Use this section only when `pullRequests.parallel` is `true`. The pull requests must
+be independent: no **Depends on**, no common stack and no common file.
 
-- Use one worktree for each pull request, on its branch:
-  `git worktree add ../<repo>-<branch> <branch>`. The subagent works there and
-  in no other location. Its prompt gives the path.
-- Spawn the red subagents together in one message. Later, spawn the green
-  subagents together in the same way. Each subagent runs on the model of its
-  task.
-- Each owner stop stays in this session and takes **one pull request at a
-  time**, with its name at the top. The owner stops are: the sitting, a new
-  question or test, a reviewer blocker. A second pull
-  request waits at its stop until the first pull request goes through its stop.
-  The owner never sits for two pull requests in one message.
-- Commit and push from each worktree with `git -C <path>`. Remove a worktree
-  only after you log its task, and only after you ask the owner.
-
-Report the outcome of each pull request on its own lines. A failure in one pull
-request stops that pull request, not the others.
-
-## Step 10 - the log
-
-After you push the commit of the task, change the task row to ✅. Then move the
-pull request row. After the first task, it goes to 📝 draft with its number.
-After the last task, it goes to 👀 ready, with the measured size in its Size column. Add one session-log entry
-with these items:
-
-- the hash;
-- the pull request and its size against the guide;
-- what really changed;
-- the tests that went from red to green;
-- the agreed behaviour of the task;
-- the suite counts;
-- each **deviation**.
-
-Deviations in the two directions count. A task that was not necessary and a
-task that had to do more than it said are equally important to record. The plan
-is evidence of the expectation. The log is evidence of the facts.
-
-⚠️ partial and ❌ skipped are correct outcomes. Say what you did not do and why.
-Never mark ✅ on a partial.
-
-If the owner settles a question during the task, give it its own line. The
-line gives the ID, the decision and the reasons of the owner in a phrase. Each decision in the log
-is a decision that a person really made. This workflow exists to protect that
-property.
+- Use one worktree for each pull request:
+  `git worktree add ../<repo>-<branch> <branch>`. Give its path to the subagent.
+- Spawn the subagents together in one message, each on the model of its task. Each
+  pull request still applies one task at a time.
+- Use `git -C <path>` to commit and push. Ask the owner before you remove a worktree.

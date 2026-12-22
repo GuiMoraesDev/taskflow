@@ -19,15 +19,15 @@ reviews and merges it. The branch prefix, title prefix, labels, assignee and
 stacking follow `pullRequests` in `.claude/workflow.json`.
 
 Make one commit for each task. Apply one task at a time. Each task declares the
-model that must take it. Make the change of the task on that model. Make ⚙️ and
-🔧 changes inline only when the session already runs that model. Make 🧠 changes,
-and any model switch, with a subagent that runs on that model.
+model that must take it. Make the change inline when the session already runs
+that model. If not, use a subagent that runs on that model.
 
 Write the tests first. Derive the tests of each task from the criteria. Watch
 the tests fail for the right reason before you write the implementation. Then
-write the implementation to make the tests pass. The repo owner sees all the
-tests of a pull request one time, up front, with the reason why each test
-matters. An independent opus agent reviews each pull request before you mark it
+write the implementation to make the tests pass. The repo owner approves all
+the tests of a pull request one time, up front, with the reason why each test
+matters. Log an added test. Do not make an approved test weaker without the
+owner. An independent opus agent reviews each pull request before you mark it
 ready. If a task changes no behaviour, the task says so and gives the reason.
 
 | Symbol | Model  | Scope                                                                                                                                         |

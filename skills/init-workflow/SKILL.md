@@ -229,7 +229,7 @@ request. A pull request without a ticket gets a question at its first task. If a
 prefix is the same on each pull request, write it as literal text.
 
 In its option, say what the parallel answer costs. The subagents do their work at
-the same time. But each owner stop (the sitting and the hard stops after it)
+the same time. But each owner stop (the test table and the other hard stops)
 stays in the main session, one pull request at a time. It saves wall time on the
 text and the gates. It does not save attention.
 

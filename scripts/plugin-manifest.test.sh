@@ -228,4 +228,22 @@ else
   failures=$((failures + 1))
 fi
 
+task_run="$ROOT/skills/task-run/SKILL.md"
+expected_steps='## Step 1 - preflight
+## Step 2 - build
+## Step 3 - check
+## Step 4 - ship
+## Step 5 - log'
+actual_steps="$(grep '^## Step ' "$task_run")"
+report "task-run has exactly five steps" "$([ "$actual_steps" = "$expected_steps" ] || echo "$actual_steps")"
+
+hard_stops_headings="$(grep -ciE '^#+ .*hard stops' "$task_run")"
+report "task-run has one hard-stops list" "$([ "$hard_stops_headings" = 1 ] || echo "$hard_stops_headings headings")"
+
+task_run_lines="$(wc -l < "$task_run" | tr -d ' ')"
+report "task-run/SKILL.md has 250 lines or fewer" "$([ "$task_run_lines" -le 250 ] || echo "$task_run_lines lines")"
+
+report "task-run has the rules for reversible decisions, weaker tests and added tests" \
+  "$(missing_lines "$task_run" 'agent, reversible' 'The test table at the first task of a pull request' 'An approved test that must become weaker' 'An added test is not a stop')"
+
 [ "$failures" -eq 0 ]

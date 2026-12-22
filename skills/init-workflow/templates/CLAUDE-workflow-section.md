@@ -34,14 +34,14 @@ in `.claude/workflow.json` sets the branch prefix, the title prefix, the labels,
 the assignee and the stack settings of each pull request.
 
 Each commit contains one task. Apply and review the tasks one at a time. Each
-task gives the model that must do it. Make the change of the task on that
-model. For ⚙️ and 🔧, make the change inline if the session already runs that
-model. For 🧠, and for each change of model, start a subagent on that model to
-make the change. Write the tests first. Make the tests of the task from the
-acceptance criteria. Show the tests to the repo owner, with the reason that each
-test is important. Make sure that each test fails for the correct reason. Then
-write the implementation that makes the tests pass. A task that changes no
-behaviour must say this and give the reason.
+task gives the model that must do it. Make the change inline if the session
+already runs that model. If not, start a subagent on that model. Write the
+tests first. Make the tests of the task from the acceptance criteria. The repo
+owner approves all the tests of a pull request one time, before its first task.
+Log an added test. Do not make an approved test weaker without the owner. Make
+sure that each test fails for the correct reason. Then write the implementation
+that makes the tests pass. A task that changes no behaviour must say this and
+give the reason.
 
 | Symbol | Model              | Scope                                                                                                         |
 | ------ | ------------------ | ------------------------------------------------------------------------------------------------------------- |
