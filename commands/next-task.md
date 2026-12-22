@@ -9,8 +9,9 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 Find the plan as the `plan-start` skill's **Where plans live** section says.
 
 Take the task that `$1` names. Without an argument, take the first ⬜ task row
-in `PROGRESS.md` that obeys two conditions. All its blockers are settled, and
-its pull request has agreed acceptance criteria. If the frontier has more than
+in the `PR-<n>.md` files, in the order of `PLAN.md`, that obeys two conditions.
+All its blockers are settled, and its pull request has agreed acceptance
+criteria. If the frontier has more than
 one such row, say which other rows you could take.
 
 Before you do other work, state the task ID, its pull request, its category and
@@ -33,8 +34,7 @@ one stack, and they share no file. Run them through the skill's
 **Parallel pull requests** section. Before you start, name each task that you
 take, with its pull request and its model.
 
-Ask **only** the questions that this task names in its **Blocked by** line. Do
-not ask the questions that the plan attaches to later tasks. This rule also
-applies when you want to clear all the questions at one time.
+The kickoff settled the questions. If a new ⚠️ question blocks this task, ask
+it. If a new 🟦 question occurs, decide it, log it and report it.
 
 A 🙋 row belongs to the repo owner. Report what is necessary and stop.

@@ -51,24 +51,22 @@ Then, in the repo where you want to use the plugin, run these commands:
 ## How a piece of work flows 🔁
 
 ```
-  plan  ──▶  agree criteria  ──▶  run a task  ──▶  repeat  ──▶  check in
+  kickoff  ──▶  run a task  ──▶  repeat  ──▶  check in
 ```
 
-1. **Plan.** Ask for a plan, for example _"plan the export feature"_. Claude asks you
-   questions about the design until you both agree. Then Claude writes `SCOPE.md`,
-   `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md` in your plan folder (see Where plans live).
-2. **Agree the criteria.** Agree the acceptance criteria of each pull request before
-   its first task starts.
-3. **Run a task.** `/next-task` picks the first task that is not blocked. To pick a
+1. **Kickoff.** Ask for a plan, for example _"plan the export feature"_. Claude checks
+   your setup and asks you every question about the design. Then Claude writes `PLAN.md`
+   and one `PR-<n>.md` for each pull request in your plan folder (see Where plans live).
+   You agree all the acceptance criteria in one sitting. The work starts when you say "go".
+2. **Run a task.** `/next-task` picks the first task that is not blocked. To pick a
    task yourself, use `/next-task TASK-3`. At the first task of a pull request, you
-   have one session with Claude: its open questions first, then the tests of every
-   task. After that, Claude runs each task through these steps: branch, tests that fail,
-   implementation, self-check, gates, size check, commit, push and log. Claude stops
+   approve the tests of every task. After that, Claude runs each task through these
+   steps: branch, tests that fail, implementation, self-check, gates, size check, commit, push and log. Claude stops
    only when it needs you.
-4. **Repeat.** The first task of a pull request opens it as a draft. The last task
+3. **Repeat.** The first task of a pull request opens it as a draft. The last task
    marks it ready for review. A senior review comes before that, and Claude fixes the
    blockers of that review first.
-5. **Check in.** `/plan-status` shows where you are, the open questions and what they
+4. **Check in.** `/plan-status` shows where you are, the open questions and what they
    block. `/deviation` records each event that did not go as planned.
 
 ## What's inside 🎁
@@ -88,8 +86,8 @@ Then, in the repo where you want to use the plugin, run these commands:
 | Skill | What it does |
 | --- | --- |
 | `init-workflow` | Reads the scripts and the layout of your repo. Asks about what it cannot learn (models, diagrams, pull-request conventions). Then writes `.claude/workflow.json` and the workflow section of `CLAUDE.md`. If you run it again, it asks only about what changed |
-| `plan-start` | Asks you questions about the design. Then writes the four plan docs: the scope, the pull requests, their acceptance criteria, the one-commit tasks with their tests, and the open questions. Each open question has a recommendation |
-| `task-run` | Holds one session with you for each pull request, before the work starts: the questions first, then the tests of every task. Then runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
+| `plan-start` | Asks you questions about the design. Then writes `PLAN.md` with the overview, the decisions and the pull requests, and one file for each pull request with its progress, questions, criteria, tasks and log. Checks your setup, settles everything in one kickoff and starts the work |
+| `task-run` | Holds one session with you for each pull request, before the work starts, to approve the tests of every task. Then runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
 | `bug-red-test` | Proves that a regression test fails against the old behaviour before the fix ships |
 | `docs-sync` | Checks your docs checklist. Also checks the glossary and the diagrams if your repo has them |
 | `standards-review` | Checks a diff against the standards in your `CLAUDE.md`. Warns you when someone bent a test to pass it, instead of updating the test with the behaviour |
@@ -110,7 +108,7 @@ The first four hooks run on Bash commands. The last three hooks are the
 | `guard-bash` | `PreToolUse` | Asks before `git commit --no-verify` and `git branch -D`, and prints why. Denies a git force flag, unless the description of the command says why force is necessary. If the description gives a reason, asks and shows that reason. Also asks before a command reads the clipboard (`pbpaste`, `wl-paste`, `xclip -o`, `xsel -o`, `osascript` on the clipboard), the keychain (`security find-generic-password`, `find-internet-password`, `dump-keychain`) or a password manager (`pass`, `op read`, `op item get`, `bw get`, `gpg -d`) |
 | `guard-signature` | `PreToolUse` | Denies `git commit`, `gh pr create`, `gh pr edit` and `gh api` calls that carry an AI `Co-Authored-By` trailer, an `anthropic.com` noreply address or a "Generated with Claude" line. The exception is when `workflow.json` sets `aiSignature: true` (`false` by default) |
 | `version-bump` | `PreToolUse` | On `git commit`, bumps the patch version in `.claude-plugin/plugin.json` and stages it, when the version is not above the version on the remote default branch. Then tells you. On `git push`, denies the push if the version is not above the version of the remote. Does nothing in a repo without that manifest |
-| `progress-reminder` | `PostToolUse` | After a `git commit`, if the `PROGRESS.md` of a plan still has a 🔄 row, prints a reminder. The reminder tells you to change the row to ✅ (or ⚠️ / ❌) and to add a session-log entry |
+| `progress-reminder` | `PostToolUse` | After a `git commit`, if a `PR-<n>.md` of a plan still has a 🔄 row, prints a reminder. The reminder tells you to change the row to ✅ (or ⚠️ / ❌) and to add a session-log entry |
 | `redact-prompt` | `UserPromptSubmit` | Blocks a prompt that carries a secret or a personal identifier. Shows a redacted copy to send instead. Also blocks a prompt that it cannot read |
 | `redact-output` | `PostToolUse` | Replaces sensitive values in the output of `Read`, `Bash` and MCP tools with placeholders before Claude sees the output |
 | `file-mentions-warning` | `SessionStart` | On a fresh startup, warns that `@file` mentions skip the guard. It does not warn if `CLAUDE_CODE_DISABLE_FILE_MENTIONS=1` is set or the guard is off |
@@ -281,11 +279,11 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 
 ## The rules it follows 📏
 
-1. **No code before the plan.** `SCOPE.md` says what may change and what may not change. `TASKS.md` holds the work. `QUESTIONS.md` holds the open decisions. `PROGRESS.md` tracks progress.
+1. **No code before the plan.** `PLAN.md` says what may change and what may not change, and lists the decisions. Each `PR-<n>.md` holds the work, the questions and the progress of one pull request.
 2. **Plans are pull requests.** Each pull request has one topic. Two size guides keep the review simple: 400 changed lines of code and 600 lines in total. Tests and listed docs count only toward the total. A larger pull request gives the reviewer a reading order. Claude records the title, branch, commits and files of a pull request before any of them exist.
 3. **Criteria come first.** You agree the acceptance criteria of each pull request before its tasks start.
 4. **One task, one commit.** Each task makes something visibly true. It lists its category, model tier, files and tests. Claude does a wide mechanical change as expand, migrate, contract.
-5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks the question at the task that needs it. The question blocks only that task.
+5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks every question at the kickoff. During the work, Claude decides a new question that is cheap to reverse and reports it. Claude stops for a critical question.
 6. **Tests before code.** You see the tests and why they matter. You watch them fail. Then Claude implements until they pass, without a change to the tests. The pull request carries one-line "Look here:" comments on the critical logic that Claude wrote. Nothing reaches the default branch without a reviewed pull request.
 7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the current tests cover it. The test of a bug fix targets how the bug happens.
 8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done.

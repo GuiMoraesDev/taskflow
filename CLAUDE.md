@@ -2,9 +2,9 @@
 
 ## Workflow
 
-Before you change code, create `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and
-`PROGRESS.md` in `docs/projects/<project-name>/`. Run `/plan-start <project-name>`
-to scaffold them.
+Before you change code, create `PLAN.md` and one `PR-<n>.md` for each pull
+request in `docs/projects/<project-name>/`. Run `/plan-start <project-name>` to
+scaffold them.
 
 Split the plan into pull requests. Each pull request has one topic. The
 size is a guide for an easy review, not a limit: 400 changed lines of code and
@@ -57,23 +57,16 @@ Use a git force flag only as a last resort. First try the way without force:
 description of the command must say why force is necessary, not what the command
 does. The guard hook refuses a force flag when the description gives no reason.
 
-Write open questions in `QUESTIONS.md`. Each question carries a recommendation.
-The recommendation gives the reason, a concrete example for each option, the
-cost and how to reverse the option. Each question has a status: ⬜ / 🚧 / ✅.
-Change the status the moment the owner answers the question. In `PROGRESS.md`, put each
-question directly above the task that it blocks.
+Ask the repo owner all questions in one kickoff, before the work starts. Use
+questions only for decisions. If this repository can give the answer, read the
+answer there. Each question has a recommendation: the reason, a real example for
+each option, the cost and the method to reverse it. Record each answer and its
+source in the plan. Do not ask an answered question again.
 
-Put a question to the repo owner when the run reaches the task that it blocks,
-and not before. If the owner gave an answer ahead of time, record where the
-answer came from. Do not ask the question again.
-
-Use questions for decisions only. If this repository can answer a question, the
-agent reads the repository for the answer. An unanswered question blocks its
-task, whatever its mark.
-
-The mark sets how you put the question. Put a 🟦 routine question in one line.
-For a ⚠️ critical question, start with what the wrong answer costs. A question is
-critical if it is hard, unreversible, or carries a security consequence.
+During the run, decide a new 🟦 routine question, log the decision and report it.
+Stop for a new ⚠️ critical question: it is hard, cannot be reversed or has a
+security consequence. Start it with the cost of a wrong answer. If an answer is
+not clear, ask again.
 
 ## Commands
 

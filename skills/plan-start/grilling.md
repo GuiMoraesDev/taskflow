@@ -77,7 +77,8 @@ then answer in one word.
 ```
 
 Give an option that the code shows to be wrong too, if the owner can think of
-it. Tell why it is wrong. Mark a question ⚠️ with the rule of `SKILL.md` step 9.
+it. Tell why it is wrong. Mark a question ⚠️ with the rule of `SKILL.md`,
+**The mark of a question**.
 
 ### Collect the answers in the question dialog
 
@@ -135,6 +136,6 @@ prerequisite that is not settled. Thus, only the questions that depend on it wai
 for the sub-agent's report. Ask the other frontier questions now. The user
 makes the _decisions_. Ask the user each decision and wait for the answer.
 
-The session is complete when the frontier is empty. Then you visited each branch
-of the design tree, and you made no silent assumption. Do not act on the result
-until the user confirms that you and the user have the same understanding.
+The rounds are complete when the frontier is empty. Then you visited each branch
+of the design tree, and you made no silent assumption. Ask no separate question to
+confirm this. The agreement of `SKILL.md` step 6 confirms it, with the full plan.

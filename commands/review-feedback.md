@@ -26,7 +26,7 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
    Then stop. Change no file.
 
 4. **Find the plan.** Find the plan dir as the `plan-start` skill's **Where
-   plans live** section says. Then find the project whose `TASKS.md` names the
+   plans live** section says. Then find the project whose `PLAN.md` names the
    head branch or the number of the pull request. If no plan names the branch
    or the number, stop. Ask the owner which plan the pull request belongs to.
    Write nothing until the owner answers. Read the criteria of the plan for
@@ -53,8 +53,8 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
    | review miss | `pr-reviewer` or the self-check had to find it, and did not |
    | taste | a preference that no rule decides |
 
-6. **Log.** For each comment, add one session-log entry at the end of the
-   `PROGRESS.md` of the plan. Use the shape that its template shows:
+6. **Log.** For each comment, add one log entry at the end of the `PR-<n>.md`
+   of the pull request. Use the shape that its template shows:
 
    - the link of the comment
    - the verdict
@@ -63,8 +63,8 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 7. **Tasks.** Each valid comment becomes a new task on the branch of the same
    pull request. The valid part of a partly valid comment also becomes a new
-   task. Add each new task to `TASKS.md` and to the rows of the pull request in
-   `PROGRESS.md` as ⬜. Give it a model tier in the same way as `plan-start`.
+   task. Add each new task to the `PR-<n>.md` of the pull request, with a
+   ⬜ row in its progress table. Give it a model tier in the same way as `plan-start`.
    Do not start the new tasks.
 
 8. **Report**, and nothing else:
@@ -81,7 +81,7 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
    Give at least one process change. Get it from the causes, and put the most
    frequent cause first. Name the skill and the section to change, for example
-   "plan-start step 7: add an example input and output to each criterion".
+   "plan-start step 5: add an example input and output to each criterion".
    Suggest the change. Do not edit a skill. If each comment in a run is taste,
    the run can say "none - every comment was taste". A nothing-to-learn run
    (step 3) does not suggest a process change.

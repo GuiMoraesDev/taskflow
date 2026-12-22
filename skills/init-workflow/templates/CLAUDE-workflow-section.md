@@ -7,8 +7,8 @@ bracketed values.
 
 ## Workflow
 
-Before you change code, create `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and
-`PROGRESS.md` in `<project-name>/` under the plan directory. The plan directory
+Before you change code, create `PLAN.md` and one `PR-<n>.md` for each pull
+request in `<project-name>/` under the plan directory. The plan directory
 comes from `.claude/workflow.json` and `.claude/workflow.env` (see plan-start).
 Run `/plan-start <project-name>` to create them.
 
@@ -78,21 +78,16 @@ write in the description of the command why force is necessary. Do not write
 what the command does. The guard hook refuses a force flag that has no such
 description.
 
-Write open questions in `QUESTIONS.md`. Each question has a recommendation. The
-recommendation gives the reason, a real example for each option, the cost and
-the method to reverse it. Each question has a ⬜ / 🚧 / ✅ status. Change the
-status immediately when the question gets an answer. Put each question in
-`PROGRESS.md` directly above the task that it blocks. Ask the repo owner a
-question when the run gets to that task, not before. If an answer comes before
-that time, record the answer and its source. Do not ask the question again. Use
-questions only for decisions. If this repository can give the answer, the agent
-reads the answer itself. A question without an answer blocks its task, whatever
-its mark is. The recommendation makes the answer easy to give. It does not let
-the work continue without the answer. The mark sets how you ask the question.
-Ask a 🟦 routine question in one line. A ⚠️ critical question is hard, cannot be
-reversed, or has a security consequence, for example an unchecked object
-reference. Start a ⚠️ critical question with the cost of a wrong answer. If an
-answer leaves the next step really unclear, that answer also blocks the task.
+Ask the repo owner all questions in one kickoff, before the work starts. Use
+questions only for decisions. If this repository can give the answer, read the
+answer there. Each question has a recommendation: the reason, a real example for
+each option, the cost and the method to reverse it. Record each answer and its
+source in the plan. Do not ask an answered question again.
+
+During the run, decide a new 🟦 routine question, log the decision and report it.
+Stop for a new ⚠️ critical question: it is hard, cannot be reversed or has a
+security consequence. Start it with the cost of a wrong answer. If an answer is
+not clear, ask again.
 
 ## Commands
 

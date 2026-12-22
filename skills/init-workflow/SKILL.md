@@ -280,10 +280,8 @@ doc in that folder. Before you write the rule, examine
 ```
 <projectsDir>/
 !<projectsDir>/examples/
-!<projectsDir>/examples/SCOPE.md
-!<projectsDir>/examples/TASKS.md
-!<projectsDir>/examples/QUESTIONS.md
-!<projectsDir>/examples/PROGRESS.md
+!<projectsDir>/examples/PLAN.md
+!<projectsDir>/examples/PR-1.md
 !<projectsDir>/<any other committed doc>
 ```
 

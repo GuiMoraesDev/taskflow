@@ -6,19 +6,19 @@ allowed-tools: Read, Glob
 
 Find the active plan under the plan dir. The `plan-start` skill's
 **Where plans live** section gives the plan dir. With an argument, use
-`<plan dir>/$1/`. Without an argument, use the folder whose `PROGRESS.md` has
+`<plan dir>/$1/`. Without an argument, use the folder whose plan files have
 the most recent change. If the change times of several folders are close, list
 the folders and ask the owner.
 
 Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.
 
-Read `PROGRESS.md` for the state and `QUESTIONS.md` for the text of the
-questions.
+Read `PLAN.md` for the pull requests and the decisions. Read each `PR-<n>.md`
+for its progress, its questions and its log.
 
 Report only these items:
 
-1. The ledger in its current state. Group it under its pull request rows, and
-   keep the questions in their positions. Add a count line:
+1. The ledger in its current state. Group the tasks under their pull requests.
+   Add a count line:
    `n done · n in progress · n pending · n blocked`. Add one count line for the
    pull requests: `n merged · n ready · n draft · n not opened · n in discussion`.
    Give each opened pull request its number and its size against the two
@@ -41,15 +41,9 @@ Report only these items:
    each task that is not done waits for the owner. Then list what the owner
    owes.
 
-This report is a status report. It is not the question gate. A question in this
-list is not a question that you ask the owner. Do not push the owner for an
-answer to a question whose task is not the next task. Do not apply a
-recommendation. If the owner answers a question all the same, record the answer
-in `QUESTIONS.md`. Then change the question to ✅ in its heading, in the status
-table and in its `PROGRESS.md` row.
-
-If a question's heading, its status-table row and its `PROGRESS.md` row do not
-agree, flag the question.
+This report is a status report. Do not apply a recommendation. If the owner
+answers a question, record the answer under the question in its `PR-<n>.md` and
+change its heading to ✅.
 
 Flag a 🔄 row if the tree is clean and a commit is more recent than the
 marker. Probably, nobody changed the marker to ✅.

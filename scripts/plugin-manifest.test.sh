@@ -163,16 +163,52 @@ else
   failures=$((failures + 1))
 fi
 
-# templates/QUESTIONS.md open questions use the ask and the need, not "Why it is open"
-questions_template="$ROOT/skills/plan-start/templates/QUESTIONS.md"
-if [ "$(grep -cF '**The ask:**' "$questions_template")" -ge 2 ] \
-  && [ "$(grep -cF '**What it needs:**' "$questions_template")" -ge 2 ] \
-  && ! grep -qF '**Why it is open:**' "$questions_template"; then
-  echo "ok templates/QUESTIONS.md open questions use the ask and the need"
-else
-  echo "FAIL templates/QUESTIONS.md open questions do not use the ask and the need in place of Why it is open"
-  failures=$((failures + 1))
-fi
+report() {
+  local label="$1" problem="$2"
+  if [ -z "$problem" ]; then
+    echo "ok $label"
+  else
+    echo "FAIL $label: $problem"
+    failures=$((failures + 1))
+  fi
+}
+
+missing_lines() {
+  local file="$1"; shift
+  [ -f "$file" ] || { printf ' %s does not exist' "$(basename "$file")"; return; }
+  for wanted_line in "$@"; do
+    grep -qF -- "$wanted_line" "$file" || printf ' [%s]' "$wanted_line"
+  done
+}
+
+plan_start="$ROOT/skills/plan-start"
+shipped_files=("$ROOT"/skills "$ROOT"/commands "$ROOT"/agents "$ROOT"/hooks "$ROOT"/examples "$ROOT/README.md" "$ROOT/CLAUDE.md")
+
+report "templates/PLAN.md starts with the overview" \
+  "$(missing_lines "$plan_start/templates/PLAN.md" '## Overview' '**Goal:**' '**In scope:**' '**Out of scope:**' '**Constraints:**' '**Done:**' '## Decisions' '## Pull requests')"
+report "templates/PR.md has the progress, questions, criteria, tasks and log" \
+  "$(missing_lines "$plan_start/templates/PR.md" '## Progress' '## Questions' '**The ask:**' '**What it needs:**' '**Recommendation:**' '## Acceptance criteria' '## Tasks' '## Log')"
+
+old_plan_names='(SCOPE|TASKS|QUESTIONS|PROGRESS)\.md'
+old_name_files="$(grep -rlE "$old_plan_names" "${shipped_files[@]}" --exclude='*.test.sh' | grep -vxF "$plan_start/SKILL.md")"
+old_name_lines="$(awk '/^##/ { convert = ($0 == "### Convert an old plan") } !convert' "$plan_start/SKILL.md" | grep -E "$old_plan_names")"
+report "only the conversion rule names the old plan files" "$old_name_files$old_name_lines"
+report "plan-start converts an old plan" "$(missing_lines "$plan_start/SKILL.md" '### Convert an old plan')"
+
+missing_steps=""
+for step in 'Preflight' 'Kickoff' 'Start'; do
+  grep -qE "^## [0-9]+\. $step" "$plan_start/SKILL.md" || missing_steps="$missing_steps $step"
+done
+report "plan-start has the preflight, kickoff and start steps" "$missing_steps"
+
+late_questions=""
+while IFS= read -r shipped_file; do
+  normalised_prose "$shipped_file" | grep -qiE 'ask late|not before|do not ask them yet' && late_questions="$late_questions ${shipped_file#"$ROOT"/}"
+done < <(find "${shipped_files[@]}" -name '*.md')
+report "no file delays a question to its task" "$late_questions"
+
+plan_start_lines="$(wc -l < "$plan_start/SKILL.md" | tr -d ' ')"
+report "plan-start/SKILL.md has 200 lines or fewer" "$([ "$plan_start_lines" -le 200 ] || echo "$plan_start_lines lines")"
 
 size_stops="$(grep -rnEi 'over (the|a) budget|stop before you|below the (limit|budget)|size over|line budget' "$ROOT"/skills "$ROOT"/commands "$ROOT/README.md" "$ROOT/CLAUDE.md")"
 if [ -z "$size_stops" ] \
