@@ -67,62 +67,24 @@ normalised_prose() {
   sed 's/^[[:space:]]*>[[:space:]]\{0,1\}//' "$1" | tr -s '[:space:]' ' '
 }
 
-# Each output file tells the agent when to write in STE, when to keep the plain style and what to do with an unknown value
-writing_style_sentence='When `.claude/workflow.json` sets `writingStyle` to `"ste"`, write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`. With no value or `"plain"`, keep the plain style. With any other value, keep the plain style and tell the owner one time that the value is not known.'
-output_files="skills/plan-start/SKILL.md skills/task-run/SKILL.md skills/init-workflow/SKILL.md skills/standards-review/SKILL.md skills/docs-sync/SKILL.md skills/bug-red-test/SKILL.md commands/deviation.md commands/review-feedback.md commands/plan-status.md agents/pr-reviewer.md"
-files_without_sentence=""
+ste_rule='Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.'
+output_files="skills/plan-start/SKILL.md skills/task-run/SKILL.md skills/init-workflow/SKILL.md skills/standards-review/SKILL.md skills/docs-sync/SKILL.md skills/bug-red-test/SKILL.md commands/deviation.md commands/review-feedback.md commands/plan-status.md commands/next-task.md agents/pr-reviewer.md"
+files_without_rule=""
 for output_file in $output_files; do
-  if [ ! -f "$ROOT/$output_file" ]; then
-    files_without_sentence="$files_without_sentence $output_file(missing)"
-  elif ! normalised_prose "$ROOT/$output_file" | grep -qF "$writing_style_sentence"; then
-    files_without_sentence="$files_without_sentence $output_file"
-  fi
+  awk '/^## / { exit } { print }' "$ROOT/$output_file" | grep -qxF "$ste_rule" || files_without_rule="$files_without_rule $output_file"
 done
-if [ -z "$files_without_sentence" ]; then
-  echo "ok each output file has the writingStyle sentence"
+if [ -z "$files_without_rule" ]; then
+  echo "ok each output file has the STE rule before its first section heading"
 else
-  echo "FAIL writingStyle sentence missing from:$files_without_sentence"
+  echo "FAIL no STE rule before the first section heading in:$files_without_rule"
   failures=$((failures + 1))
 fi
 
-# In each output file the writingStyle sentence starts before the first section heading, so it covers the whole file
-writing_style_start='When `.claude/workflow.json` sets `writingStyle`'
-files_with_late_sentence=""
-for output_file in $output_files; do
-  [ -f "$ROOT/$output_file" ] || continue
-  sentence_line="$(grep -nF "$writing_style_start" "$ROOT/$output_file" | head -1 | cut -d: -f1)"
-  first_section_line="$(grep -n '^## ' "$ROOT/$output_file" | head -1 | cut -d: -f1)"
-  if [ -z "$sentence_line" ]; then
-    files_with_late_sentence="$files_with_late_sentence $output_file(no-sentence)"
-  elif [ -n "$first_section_line" ] && [ "$sentence_line" -ge "$first_section_line" ]; then
-    files_with_late_sentence="$files_with_late_sentence $output_file(line-$sentence_line-after-heading-$first_section_line)"
-  fi
-done
-if [ -z "$files_with_late_sentence" ]; then
-  echo "ok each output file has the writingStyle sentence before its first section heading"
+files_with_setting="$(cd "$ROOT" && grep -rl 'writingStyle' skills commands agents references examples README.md CLAUDE.md .claude/workflow.json | tr '\n' ' ')"
+if [ -z "$files_with_setting" ]; then
+  echo "ok no shipped file names writingStyle"
 else
-  echo "FAIL writingStyle sentence is not before the first section heading in:$files_with_late_sentence"
-  failures=$((failures + 1))
-fi
-
-# section_of <file> <heading prefix>: the lines from the heading that starts with the prefix to the next section heading
-section_of() {
-  awk -v prefix="$2" 'index($0, prefix) == 1 { inside = 1; print; next } inside && /^## / { exit } inside { print }' "$1"
-}
-
-# init-workflow's re-run step treats a config with no writingStyle key as drift
-if section_of "$ROOT/skills/init-workflow/SKILL.md" '## 0.' | grep -qF 'writingStyle'; then
-  echo "ok init-workflow re-run step names writingStyle"
-else
-  echo "FAIL init-workflow step 0 does not name writingStyle, so a config with no writingStyle key never gets it"
-  failures=$((failures + 1))
-fi
-
-# init-workflow asks the writing-style question with the other conventions in step 4
-if section_of "$ROOT/skills/init-workflow/SKILL.md" '## 4.' | grep -qF 'writingStyle'; then
-  echo "ok init-workflow asks the writing-style question in step 4"
-else
-  echo "FAIL init-workflow step 4 has no writing-style question"
+  echo "FAIL writingStyle is still in: $files_with_setting"
   failures=$((failures + 1))
 fi
 
@@ -149,31 +111,6 @@ if [ -f "$ste_rules_file" ] && grep -q 'ASD-STE100' "$ste_rules_file"; then
   echo "ok references/ste.md refers to the ASD-STE100 specification"
 else
   echo "FAIL references/ste.md does not refer to the ASD-STE100 specification"
-  failures=$((failures + 1))
-fi
-
-# examples/workflow.example.json shows the writingStyle key with the default value
-example_style="$(node -e 'const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).writingStyle; if (typeof v === "string") process.stdout.write(v)' "$ROOT/examples/workflow.example.json" 2>/dev/null)"
-if [ "$example_style" = "plain" ]; then
-  echo "ok examples/workflow.example.json sets writingStyle to plain"
-else
-  echo "FAIL examples/workflow.example.json writingStyle was: ${example_style:-missing} (wanted: plain)"
-  failures=$((failures + 1))
-fi
-
-# init-workflow writes the writingStyle key with the default value into the config
-if normalised_prose "$ROOT/skills/init-workflow/SKILL.md" | grep -qF '"writingStyle": "plain"'; then
-  echo "ok init-workflow writes writingStyle with the default plain"
-else
-  echo "FAIL init-workflow has no step that writes \"writingStyle\": \"plain\""
-  failures=$((failures + 1))
-fi
-
-# The README configuration table has a writingStyle row
-if grep -q '^| `writingStyle` |' "$ROOT/README.md"; then
-  echo "ok README configuration table has a writingStyle row"
-else
-  echo "FAIL README configuration table has no writingStyle row"
   failures=$((failures + 1))
 fi
 

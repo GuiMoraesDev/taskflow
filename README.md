@@ -273,7 +273,6 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 | `diagrams` | Whether you keep diagrams, where, in what format and who edits them |
 | `pullRequests` | Size guides for an easy review: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee, the stacking and whether independent pull requests run in parallel |
 | `aiSignature` | Whether commits and pull requests may carry an AI signature |
-| `writingStyle` | `"plain"` (default) or `"ste"`. With `"ste"`, the plugin writes plans, commits, pull requests, logs and findings in ASD-STE100 Simplified Technical English. It follows `references/ste.md` |
 | `sensitiveData` | The sensitive data guard: whether it is on, whether it redacts contact details, your own patterns and the paths that `Read` may return unredacted (see Sensitive data guard above) |
 | `commitTypes` | The allowed conventional-commit types |
 | `models` | Which model each tier uses, for example `{ "deep": "opus", "surface": "sonnet", "mechanical": "haiku" }` |
@@ -291,6 +290,7 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the current tests cover it. The test of a bug fix targets how the bug happens.
 8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done.
 9. **Record surprises.** Claude puts each change from the plan in the log. The plan shows what you expected. The log shows what happened.
+10. **One clear language.** Claude writes all output in ASD-STE100 Simplified Technical English. The rules are in `references/ste.md`.
 
 ## Project Maintenance 👨‍🔧
 

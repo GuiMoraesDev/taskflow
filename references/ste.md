@@ -1,6 +1,6 @@
 # STE writing rules
 
-This file gives the rules for ASD-STE100 Simplified Technical English (STE). The plugin's output files follow it when `.claude/workflow.json` sets `writingStyle` to `"ste"`.
+This file gives the rules for ASD-STE100 Simplified Technical English (STE). All output of the plugin follows it. No setting changes this.
 
 ## Content rules
 

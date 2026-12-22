@@ -4,6 +4,8 @@ argument-hint: "[TASK-ID]"
 allowed-tools: Read, Glob, Grep
 ---
 
+Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.
+
 Find the plan as the `plan-start` skill's **Where plans live** section says.
 
 Take the task that `$1` names. Without an argument, take the first ⬜ task row
