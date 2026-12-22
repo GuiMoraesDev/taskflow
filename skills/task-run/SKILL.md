@@ -218,13 +218,12 @@ fails, report it and continue.
 
 ## Step 5 - log
 
-Set the task to ✅. Set the pull request to 📝 after its first task and to 👀 when it
-is ready. Change `PLAN.md` (with the measured size) and the `PR-<n>.md` file
-together. Add one log entry with these items:
+Set the task to ✅. Set each 🚧 task with settled blockers to ⬜. Set the pull request to
+📝 after its first task and to 👀 when it is ready. Change `PLAN.md` (with the measured
+size) and the `PR-<n>.md` file together. Add one log entry with these items:
 
 - the commit hash, the pull request number and the size;
-- the actual change, and the tests that went from red to green;
-- the suite counts;
+- the actual change, the tests that went from red to green and the suite counts;
 - each decision, with its source;
 - each **deviation**. A smaller task and a larger task are both deviations.
 
