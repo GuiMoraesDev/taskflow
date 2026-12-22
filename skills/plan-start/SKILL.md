@@ -51,7 +51,8 @@ Read and write plan files in a vault by their absolute path. Claude Code then as
 An old plan has `SCOPE.md`, `TASKS.md`, `QUESTIONS.md` and `PROGRESS.md`. When the owner continues an
 unfinished old plan, convert it one time. Move each pull request, with its rows, questions and log entries,
 into its `PR-<n>.md`. Keep each ID, status, answer and agreement date. Write `PLAN.md` last, with the scope as
-the overview. It also gets the questions and log entries that belong to no single pull request. If `PLAN.md`
+the overview. Put the questions that belong to no single pull request in its decisions, and
+such log entries in a `## Log` section at its end. If `PLAN.md`
 exists, the plan is already converted. Keep the old files until the owner deletes them. Do not convert a
 finished plan.
 
