@@ -312,9 +312,9 @@ report "a worktree gets its dependencies and stays out of git" \
   "$(missing_lines "$ROOT/examples/workflow.example.json" '"worktree"' '"setup"' '"copy"')$(missing_lines "$ROOT/.claude/.gitignore" 'worktrees/')$(missing_lines "$init_workflow" 'lists `workflow.env` and `worktrees/`' '| `worktree`')"
 
 report "worktrees.md defines what can start, and runs each command in the worktree" \
-  "$(missing_lines "$worktrees" 'except `.claude-plugin/plugin.json`' '**complete**' '**active**' 'gh pr create --head <branch>' 'Give the worktree path to `pr-reviewer`' 'with each `/` changed to `-`')"
+  "$(missing_lines "$worktrees" 'except `.claude-plugin/plugin.json`' '**complete**' '**active**' 'gh pr create --head <branch>' 'Give the worktree path to `pr-reviewer`' 'with each `/` changed to `-`' 'the next free version' 'After each merge of a different pull request')"
 report "task-run waits for background work and lets worktrees.md create the branches" \
-  "$(missing_lines "$task_run" 'no task is 🔄' '`worktrees.md` creates the branch')"
+  "$(missing_lines "$task_run" 'no task is 🔄' '`worktrees.md` creates the branch' 'complete one pull request before you start the next')"
 
 finish="$ROOT/skills/task-run/finish.md"
 finish_steps="$(grep '^## ' "$finish" 2>/dev/null | tr '\n' ' ')"

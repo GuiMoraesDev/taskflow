@@ -29,6 +29,7 @@ git worktree add -b <branch> .claude/worktrees/<slug> <base>
 - If the branch exists, use `git worktree add .claude/worktrees/<slug> <branch>`. If the
   worktree exists, use it. If the main checkout has the branch, work there.
 - If the pull request depends on more than one, merge the other branches into it.
+- After each merge of a different pull request, tell the reviewer to ignore the merged commits.
 - Copy each file of `worktree.copy` with `cp`. Never read these files: they can have secrets.
 - Run the `worktree.setup` command in the worktree. A failure is a failed gate.
 
@@ -53,8 +54,8 @@ in `.claude-plugin/plugin.json` is the one exception.
 
 1. Mark the task `🚧 waits for PR-<n>` and log the deviation. Continue the other work.
 2. When that pull request is complete, merge its branch into this one. Add it to
-   **Depends on** in the plan. If it is later in merge order, move this pull request after it.
-   Tell the reviewer to ignore the merged commits.
+   **Depends on** in the plan. If it is later in merge order, move this pull request after it
+   and give it the next free version.
 3. Set the task to ⬜.
 
 If two pull requests wait for each other, the first in merge order takes the file.
