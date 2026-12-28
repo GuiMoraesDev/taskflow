@@ -10,7 +10,7 @@ Find the plan as the `plan-start` skill's **Where plans live** section says. If
 the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`. Then
 follow the `task-run` skill from step 1.
 
-- **Without an argument:** take the first task of the frontier. Continue through the
+- **Without an argument:** start each pull request that can start. Continue through the
   frontier, as `task-run` says.
 - **With `$1`:** run only the task that `$1` names. Then give the final report. If a
   blocker of the task is open, name the blocker.

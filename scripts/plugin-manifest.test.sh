@@ -283,4 +283,47 @@ report "no file delays the approval of the tests to a later pull request" "$late
 report "one marker shows that the criteria and the tests are agreed" \
   "$(missing_lines "$plan_start/templates/PR.md" '## Acceptance criteria and tests: 📋 in discussion')$(missing_lines "$plan_start/SKILL.md" 'Mark both `✅ agreed <date>` in each')$(missing_lines "$task_run" 'mark both `✅ agreed <date>`' 'with agreed criteria and tests')$(missing_lines "$ROOT/commands/plan-status.md" 'agreed criteria and tests')"
 
+report "PLAN.md shows what each pull request depends on and its wave" \
+  "$(missing_lines "$plan_start/templates/PLAN.md" '| Status | PR | Title | Branch | Depends on | Wave | Size |' 'merge order')"
+report "plan-start separates the files of the pull requests in one wave" \
+  "$(missing_lines "$plan_start/SKILL.md" 'neither depends on the other and they share no file' 'The version in `.claude-plugin/plugin.json` is the one exception')"
+report "plan-start prefers separate files and a short chain" \
+  "$(missing_lines "$plan_start/SKILL.md" 'Prefer the split with separate files and the shortest chain')"
+
+worktrees="$ROOT/skills/task-run/worktrees.md"
+report "parallel is on by default" \
+  "$(for config in .claude/workflow.json examples/workflow.example.json; do grep -qF '"parallel": true' "$ROOT/$config" || printf ' %s' "$config"; done)$(grep -qE '^\| `parallel` .*\| `true`' "$init_workflow" || printf ' init-workflow')"
+
+worktree_block="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit } inside' "$worktrees" 2>/dev/null)"
+worktree_problem="no command block"
+if [ -n "$worktree_block" ]; then
+  sandbox="$(mktemp -d)"
+  git -C "$sandbox" init -q -b main
+  git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m base
+  worktree_problem="$(cd "$sandbox" && printf '%s\n' "$worktree_block" | sed 's|<branch>|feat/export|g; s|<slug>|export|g; s|<base>|main|g' | bash 2>&1 >/dev/null | grep -i fatal)"
+  [ "$(git -C "$sandbox/.claude/worktrees/export" branch --show-current 2>/dev/null)" = feat/export ] || worktree_problem="no worktree on the new branch $worktree_problem"
+  rm -rf "$sandbox"
+fi
+report "worktrees.md creates a worktree on a new branch" "$worktree_problem"
+report "worktrees.md keeps the pull requests moving and apart" \
+  "$(missing_lines "$worktrees" 'in the background' 'Do not wait for the other pull requests' 'Only the main session commits, pushes and writes plan files' 'waits for PR-<n>' 'A merge by the owner is not necessary' 'one e2e run at a time')"
+report "task-run uses the worktrees" "$(missing_lines "$task_run" 'worktrees.md')"
+report "a worktree gets its dependencies and stays out of git" \
+  "$(missing_lines "$ROOT/examples/workflow.example.json" '"worktree"' '"setup"' '"copy"')$(missing_lines "$ROOT/.claude/.gitignore" 'worktrees/')$(missing_lines "$init_workflow" 'lists `workflow.env` and `worktrees/`' '| `worktree`')"
+
+report "worktrees.md defines what can start, and runs each command in the worktree" \
+  "$(missing_lines "$worktrees" 'except `.claude-plugin/plugin.json`' '**complete**' '**active**' 'gh pr create --head <branch>' 'Give the worktree path to `pr-reviewer`' 'with each `/` changed to `-`' 'the next free version' 'After each merge of a different pull request')"
+report "task-run waits for background work and lets worktrees.md create the branches" \
+  "$(missing_lines "$task_run" 'no task is 🔄' '`worktrees.md` creates the branch' 'complete one pull request before you start the next')"
+
+report "the setup files of a first run get into each worktree" \
+  "$(missing_lines "$worktrees" 'If `init-workflow` wrote files in this run' 'Its setup commit is the base')"
+report "a shared file never causes a conflict between two pull requests" \
+  "$(missing_lines "$plan_start/SKILL.md" 'If two pull requests share a file, the later one depends on the earlier one')$(missing_lines "$worktrees" 'If a complete pull request changed the file')"
+report "each pull request has its version in the plan" \
+  "$(missing_lines "$plan_start/templates/PR.md" '**Version:**')$(missing_lines "$task_run" 'set the version of the plan in the first commit')"
+report "a skipped pull request counts as complete" "$(missing_lines "$worktrees" 'A skipped pull request (❌) counts as complete')"
+report "plan-status shows the work of a parallel run" \
+  "$(missing_lines "$ROOT/commands/plan-status.md" 'can start' 'waits for a different pull request')"
+
 [ "$failures" -eq 0 ]

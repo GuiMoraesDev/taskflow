@@ -12,7 +12,8 @@ and the CI workflow. Ask the owner only for a preference, a priority, a trade-of
 2. **Find what the request did not know.** Find the parts that are already done, the parts that are
    impossible, and the parts that depend on something that the request does not mention. This is the most
    valuable result of the survey.
-3. **Cut into commits and pull requests.** Use the rules of `SKILL.md` step 5. Estimate the size of each
+3. **Cut into commits and pull requests.** Use the rules of `SKILL.md` step 5. Compare the files of the pull
+   requests, because only those with separate files can run at the same time. Estimate the size of each
    pull request from the files that you read.
 4. **Write draft criteria.** Include the error paths and the current behaviour that must not move.
 5. **Name the tests of each task.** For each test, give its criterion, the regression that it catches and the

@@ -8,10 +8,14 @@ description: Apply the tasks of a plan, one commit for each task, in five steps 
 Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.
 
 The owner made the decisions in the kickoff of `plan-start`. This skill does the
-work. Apply one task at a time, in one commit. After the log, start the next task
+work. In a pull request, apply one task at a time, in one commit. When
+`pullRequests.parallel` is `true`, work on independent pull requests at the same time:
+follow `worktrees.md` in the folder of this skill. When it is `false`,
+complete one pull request before you start the next. After the log, start the next task
 of the frontier in the same turn. Name it in one line. Do not ask if you can continue.
 
-The **frontier** is each ⬜ task with settled blockers, and with agreed criteria and tests. The
+The **frontier** is each ⬜ task with settled blockers, and with agreed criteria and tests,
+in a pull request that is active or can start. The
 order in the plan shows which task to prefer. If the owner names one task, apply
 only that task.
 
@@ -70,7 +74,8 @@ Recommend a new grilling session for that part of the plan.
    request with one `gh api` GET. Look for owner comments that the log does not
    have. Ignore the "Look here:" comments. If you find feedback, tell the owner to
    run `/review-feedback <pr>`. Then continue.
-3. **Branch.** Use the branch that the pull request file names. Never commit on the
+3. **Branch.** Use the branch that the pull request file names. When `parallel` is `true`,
+   `worktrees.md` creates the branch. Never commit on the
    default branch. The first task creates the branch from its base. If the pull
    request depends on an open one, the base is the branch of that pull request. Do
    not wait for the merge. A later task uses the same branch and pulls first. If
@@ -80,7 +85,7 @@ Recommend a new grilling session for that part of the plan.
 ## Step 2 - build
 
 `.claude/workflow.json` `models` gives the model of each tier. If the session runs
-that model, the session writes the change. If not, spawn a `general-purpose`
+that model and only one pull request is active, the session writes the change. If not, spawn a `general-purpose`
 subagent with `model` set to that value. Never ask the owner to change the model of
 the session. A task on the wrong model is a deviation. The subagent does not see this
 conversation. Give it all of these items:
@@ -117,7 +122,8 @@ If the task has **No new test**, run the current suite one time as the baseline.
 The same writer implements the change until the tests pass. The writer does not edit
 the tests. If a test cannot pass in its approved form, look at the criterion. A
 weaker test is a hard stop. Change only the `Files` of the task. If the task needs a
-different file in the plan scope, change it and log a deviation.
+different file in the plan scope, change it and log a deviation. If a different active
+pull request has that file, follow **A common file** in `worktrees.md`.
 
 ## Step 3 - check
 
@@ -158,8 +164,8 @@ same commit. The message is `<type>: <short imperative description>`.
 - Describe the change, not the conversation. Do not name plan files or task IDs.
 - Add no AI signature unless `aiSignature` is `true`. This rule has priority over
   the default attribution of the harness.
-- In a repo with `.claude-plugin/plugin.json`, the `version-bump` hook increases the
-  patch number. Increase the minor or major number yourself when it is necessary.
+- In a repo with `.claude-plugin/plugin.json`, set the version of the plan in the first commit
+  of each pull request. The `version-bump` hook cannot see the parallel pull requests.
 
 If a decision is hard to reverse, surprising without context and a real trade-off,
 keep it in the repo. Write it in `decisions.adrDir`, in the same commit. If that key
@@ -221,20 +227,10 @@ size) and the `PR-<n>.md` file together. Add one log entry with these items:
 Use ⚠️ for a partial task and ❌ for a skipped task. Tell what you did not do and
 why. Never use ✅ for a partial task.
 
-Then start the next task. When the frontier is empty, give the final report:
+Then start the next task. The frontier is empty only when no task is 🔄 and
+no background work runs. Then give the final report:
 
 1. the pull requests that are ready to merge, in merge order, with their sizes;
 2. the decisions that the agent made, with their reasons;
 3. the deviations that change the result;
 4. the items that the owner must do, and what each item blocks.
-
-## Parallel pull requests
-
-Use this section only when `pullRequests.parallel` is `true`. The pull requests must
-be independent: no **Depends on**, no common stack and no common file.
-
-- Use one worktree for each pull request:
-  `git worktree add ../<repo>-<branch> <branch>`. Give its path to the subagent.
-- Spawn the subagents together in one message, each on the model of its task. Each
-  pull request still applies one task at a time.
-- Use `git -C <path>` to commit and push. List the worktrees in the final report.

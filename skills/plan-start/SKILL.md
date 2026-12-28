@@ -130,7 +130,15 @@ can go over the guide. Then give the reviewer a reading order.
 - **Labels:** `labels.always`, and `labels.byType` for its type.
 - **Stack:** when `stack` names a tool. With `scope: "dependent"`, each chain of **Depends on** is a stack.
   With `scope: "all"`, all the pull requests make one stack, in order.
-- When `parallel` is `true`, name the independent pull requests. They can run at the same time.
+- **Depends on, wave and merge order:** two pull requests are in one wave only if
+  neither depends on the other and they share no file. The wave only
+  shows the plan: `task-run` starts each pull request when those that it depends on are complete. The rows of `PLAN.md` are in merge order.
+  The version in `.claude-plugin/plugin.json` is the one exception: give each pull request its own version, in
+  merge order.
+
+Prefer the split with separate files and the shortest chain, because the pull requests of one wave run at the
+same time. First try to move the changes of a shared file into one pull request.
+If two pull requests share a file, the later one depends on the earlier one.
 
 ### The acceptance criteria
 
@@ -169,7 +177,7 @@ vertical slice stays green. Use three phases, each with its own tasks:
 Send one message with all of the plan, so that the owner agrees to it in one sitting:
 
 1. The preflight result: the baseline counts, and each action that the owner must do.
-2. Each pull request: the title, the branch, the estimated size, its criteria and its tasks.
+2. Each pull request: the title, the branch, the version if there is one, the estimated size, its criteria and its tasks.
 3. The test table of each pull request, with the columns of `templates/PR.md`. For a changed test, tell what it
    asserted before and why that changes. Put the questions of `../task-run/grilling-code.md` next to their rows.
 4. The items that stop the run, from the hard stops of `task-run`.
@@ -183,5 +191,5 @@ ask again. Silence is not agreement. A reply about a different subject is not ag
 
 ## 7. Start
 
-In the same turn, run `task-run` on the first task. Do not ask "should I start?". The tests are
+In the same turn, run `task-run` on each pull request that can start. Do not ask "should I start?". The tests are
 already approved, so do not show them again.

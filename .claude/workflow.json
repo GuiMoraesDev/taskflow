@@ -36,8 +36,9 @@
     },
     "assignOwner": true,
     "stack": null,
-    "parallel": false
+    "parallel": true
   },
+  "worktree": { "setup": "npm ci", "copy": [] },
   "aiSignature": false,
   "commitTypes": ["feat", "fix", "refactor", "chore", "docs"],
   "models": { "deep": "opus", "surface": "sonnet", "mechanical": "sonnet" }

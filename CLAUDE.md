@@ -18,7 +18,8 @@ ready. The pull request reaches the default branch only when the repo owner
 reviews and merges it. The branch prefix, title prefix, labels, assignee and
 stacking follow `pullRequests` in `.claude/workflow.json`.
 
-Make one commit for each task. Apply one task at a time. Each task declares the
+Make one commit for each task. In a pull request, apply one task at a time.
+Independent pull requests run at the same time, each in its own worktree. Each task declares the
 model that must take it. Make the change inline when the session already runs
 that model. If not, use a subagent that runs on that model.
 

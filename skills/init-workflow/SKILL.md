@@ -38,6 +38,7 @@ Do not invent a script, a label or a folder.
 | `decisions` | The decision records and the glossary that the repo **already has**. See below | `{}` |
 | `diagrams` | The tracked diagram files. See below | `{ "maintain": false }` |
 | `pullRequests` | The history of the repo. See step 2 | Step 2 |
+| `worktree` | `setup`: the install command of the lockfile, for example `npm ci`. `copy`: the env files that `git ls-files -oi --exclude-standard '*.env*'` shows, without the dependency folders. List the names. Do not read the files | `{ "setup": "", "copy": [] }` |
 | `aiSignature` | Do not detect it. It controls each `Co-Authored-By` trailer and each "Generated with" line | `false` |
 | `sensitiveData` | Do not detect it | `{ "enabled": true }` |
 | `commitTypes` | `git log --format=%s -n 40` | `feat`, `fix`, `refactor`, `chore`, `docs`, `test` |
@@ -90,14 +91,14 @@ not detect the other conventions.
 | `labels` | Map each commit type to a label that exists, for example `fix` to `bug` | `"always": []`, `"onMissing": "ask"`. The other value, `"create"`, creates a missing label |
 | `assignOwner` | Do not detect it | `true` |
 | `stack` | `graphite`, if `gt` is on `PATH` and `.git/.graphite_repo_config` exists. `git-town`, if `git config --get-regexp '^git-town\.'` prints a line. Use `"scope": "dependent"`. The other value, `"all"`, makes one chain | `null` |
-| `parallel` | Do not detect it | `false`. With `true`, independent pull requests run at the same time |
+| `parallel` | Do not detect it | `true`: independent pull requests run at the same time. `false`: one at a time |
 
 ## 3. Write `.claude/workflow.json`
 
 `examples/workflow.example.json` gives the shape. Each value in it is a
 placeholder. Replace all of them with the values of steps 1 and 2. In a re-run,
 change only the fields that step 0 settled. Make sure that `.claude/.gitignore`
-exists and lists `workflow.env`.
+exists and lists `workflow.env` and `worktrees/`.
 
 Gitignore the plan folders of each project. Skip this for a vault source,
 because the vault is outside the repo. Plans are temporary work documents. If
