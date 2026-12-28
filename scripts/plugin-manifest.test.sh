@@ -244,10 +244,10 @@ task_run_lines="$(wc -l < "$task_run" | tr -d ' ')"
 report "task-run/SKILL.md has 250 lines or fewer" "$([ "$task_run_lines" -le 250 ] || echo "$task_run_lines lines")"
 
 report "task-run has the rules for reversible decisions, weaker tests and added tests" \
-  "$(missing_lines "$task_run" 'agent, reversible' 'The test table at the first task of a pull request' 'An added test is not a stop' 'Set each 🚧 task with settled blockers to ⬜')"
+  "$(missing_lines "$task_run" 'agent, reversible' '| Criteria or tests that are not `✅ agreed`' 'An added test is not a stop' 'Set each 🚧 task with settled blockers to ⬜')"
 report "task-run stops for each critical, out-of-scope and test event" \
   "$(missing_lines "$task_run" 'Only the events in this table stop work' '| A ⚠️ critical decision' '| Work that is out of the scope' '| An approved or existing test that must become weaker')"
-report "task-run holds a whole pull request with no approved test table, and restarts after an answer" \
+report "task-run holds a whole pull request with no agreed criteria or tests, and restarts after an answer" \
   "$(missing_lines "$task_run" 'blocks all the tasks of its pull request' 'return its 🚧 tasks to ⬜')"
 
 next_task="$ROOT/commands/next-task.md"
@@ -270,5 +270,17 @@ report "init-workflow keeps a CLAUDE.md workflow that contradicts the plugin" \
   "$(missing_lines "$init_workflow" 'Change nothing. Name each conflict in the report')"
 report "plan-start creates a missing config and continues" \
   "$(missing_lines "$plan_start/SKILL.md" 'run `init-workflow` first and continue in the same turn' 'except for the files that `init-workflow` wrote')"
+
+agreement_step="$(awk '/^## / { inside = /agreement/ } inside' "$plan_start/SKILL.md")"
+report "the kickoff shows and approves the test table of each pull request" \
+  "$(for wanted in 'The test table of each pull request' 'grilling-code.md' '"Go" approves the criteria and the tests of the full plan'; do printf '%s\n' "$agreement_step" | grep -qF -- "$wanted" || printf ' [%s]' "$wanted"; done)"
+late_approvals=""
+while IFS= read -r shipped_file; do
+  normalised_prose "$shipped_file" | grep -qiE 'show their table|test table of the first|at the first task of a pull request, (you|collect)|one session with you for each pull request|approves all the tests of a pull request' && late_approvals="$late_approvals ${shipped_file#"$ROOT"/}"
+done < <(find "${shipped_files[@]}" -name '*.md')
+report "no file delays the approval of the tests to a later pull request" "$late_approvals"
+
+report "one marker shows that the criteria and the tests are agreed" \
+  "$(missing_lines "$plan_start/templates/PR.md" '## Acceptance criteria and tests: 📋 in discussion')$(missing_lines "$plan_start/SKILL.md" 'Mark both `✅ agreed <date>` in each')$(missing_lines "$task_run" 'mark both `✅ agreed <date>`' 'with agreed criteria and tests')$(missing_lines "$ROOT/commands/plan-status.md" 'agreed criteria and tests')"
 
 [ "$failures" -eq 0 ]

@@ -37,7 +37,7 @@ Each commit contains one task. Apply and review the tasks one at a time. Each
 task gives the model that must do it. Make the change inline if the session
 already runs that model. If not, start a subagent on that model. Write the
 tests first. Make the tests of the task from the acceptance criteria. The repo
-owner approves all the tests of a pull request one time, before its first task.
+owner approves the tests of the full plan one time, in the kickoff.
 Log an added test. Do not make an approved test weaker without the owner. Make
 sure that each test fails for the correct reason. Then write the implementation
 that makes the tests pass. A task that changes no behaviour must say this and

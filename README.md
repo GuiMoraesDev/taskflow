@@ -57,10 +57,9 @@ Then, in the repo where you want to use the plugin, run these commands:
 1. **Kickoff.** Ask for a plan, for example _"plan the export feature"_. Claude checks
    your setup and asks you every question about the design. Then Claude writes `PLAN.md`
    and one `PR-<n>.md` for each pull request in your plan folder (see Where plans live).
-   You agree all the acceptance criteria in one sitting. The work starts when you say "go".
+   You agree all the acceptance criteria and all the tests in one sitting. The work starts when you say "go".
 2. **Run a task.** `/next-task` picks the first task that is not blocked. To pick a
-   task yourself, use `/next-task TASK-3`. At the first task of a pull request, you
-   approve the tests of every task, unless you approved them in the kickoff. Claude
+   task yourself, use `/next-task TASK-3`. Claude
    runs each task in five steps: preflight, build, check, ship and log. Claude stops
    only for the hard stops in `task-run`, for example a security decision or a merge.
 3. **Repeat.** The first task of a pull request opens it as a draft. The last task
@@ -87,7 +86,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 | --- | --- |
 | `init-workflow` | Reads the scripts and the layout of your repo. Writes `.claude/workflow.json` with a default answer for each convention, and the workflow section of `CLAUDE.md`. Asks nothing: you read and edit the file later. If you run it again, it asks only about what changed |
 | `plan-start` | Asks you questions about the design. Then writes `PLAN.md` with the overview, the decisions and the pull requests, and one file for each pull request with its progress, questions, criteria, tasks and log. Checks your setup, settles everything in one kickoff and starts the work |
-| `task-run` | Holds one session with you for each pull request, before the work starts, to approve the tests of every task. Then runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
+| `task-run` | Runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
 | `bug-red-test` | Proves that a regression test fails against the old behaviour before the fix ships |
 | `docs-sync` | Checks your docs checklist. Also checks the glossary and the diagrams if your repo has them |
 | `standards-review` | Checks a diff against the standards in your `CLAUDE.md`. Warns you when someone bent a test to pass it, instead of updating the test with the behaviour |
@@ -284,7 +283,7 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 3. **Criteria come first.** You agree the acceptance criteria of each pull request before its tasks start.
 4. **One task, one commit.** Each task makes something visibly true. It lists its category, model tier, files and tests. Claude does a wide mechanical change as expand, migrate, contract.
 5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks every question at the kickoff. During the work, Claude decides a new question that is cheap to reverse and reports it. Claude stops for a critical question.
-6. **Tests before code.** You approve the tests of each pull request one time. Claude watches them fail, then implements until they pass. Claude logs an added test, and stops before it makes an approved test weaker. The pull request carries one-line "Look here:" comments on the critical logic that Claude wrote. Nothing reaches the default branch without a reviewed pull request.
+6. **Tests before code.** You approve all the tests one time, in the kickoff. Claude watches them fail, then implements until they pass. Claude logs an added test, and stops before it makes an approved test weaker. The pull request carries one-line "Look here:" comments on the critical logic that Claude wrote. Nothing reaches the default branch without a reviewed pull request.
 7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the current tests cover it. The test of a bug fix targets how the bug happens.
 8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done.
 9. **Record surprises.** Claude puts each change from the plan in the log. The plan shows what you expected. The log shows what happened.

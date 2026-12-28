@@ -37,7 +37,7 @@ Status: ⬜ unanswered · 🚧 partly answered · ✅ answered. The heading is t
 - **What it costs:** <what B loses>
 - **Reversible by:** <how to undo it, and the cost>
 
-## Acceptance criteria: 📋 in discussion
+## Acceptance criteria and tests: 📋 in discussion
 
 - **AC-1:** Given <a state>, when <an event>, then <one observable result>.
 - **AC-2:** Given <a state>, when <an error>, then <one observable result>.
