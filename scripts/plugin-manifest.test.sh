@@ -265,10 +265,10 @@ report "init-workflow has a default for each key of the config" \
 report "init-workflow reports each default with its key" \
   "$(missing_lines "$init_workflow" 'List each default with the key that changes it')"
 report "init-workflow keeps the owner's values in a re-run" \
-  "$(missing_lines "$init_workflow" 'Keep each value that the owner did not ask you to change' 'Ask only about the differences')"
+  "$(missing_lines "$init_workflow" 'Keep each value that the owner did not ask you to change' 'Ask only about the differences' 'A default is never a')"
 report "init-workflow keeps a CLAUDE.md workflow that contradicts the plugin" \
   "$(missing_lines "$init_workflow" 'Change nothing. Name each conflict in the report')"
 report "plan-start creates a missing config and continues" \
-  "$(missing_lines "$plan_start/SKILL.md" 'run `init-workflow` first and continue in the same turn')"
+  "$(missing_lines "$plan_start/SKILL.md" 'run `init-workflow` first and continue in the same turn' 'except for the files that `init-workflow` wrote')"
 
 [ "$failures" -eq 0 ]

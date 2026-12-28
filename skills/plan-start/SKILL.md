@@ -70,7 +70,8 @@ Do these checks before the kickoff. Repair each problem that you can repair with
 owner. Put the other problems into the kickoff, each with the action that the owner must do.
 
 - `gh auth status` shows a login, and the remote answers.
-- The working tree is clean. Never stash or discard the changes of the owner.
+- The working tree is clean, except for the files that `init-workflow` wrote in this turn. Those go into the
+  first commit of the plan. Never stash or discard the changes of the owner.
 - Each command in `gates` passes on the base branch. Record the counts as the baseline.
 - Each label of the plan is in `gh label list`. `labels.onMissing` tells what to do with a missing label.
 - The model of each tier is available. A Codex model needs the Codex plugin.

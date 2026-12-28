@@ -15,7 +15,8 @@ A first run asks no question. It writes the default answers, and the owner chang
 
 Do the detection of step 1. Then compare the result with `.claude/workflow.json`
 and `.claude/workflow.env`. Keep each value that the owner did not ask you to change.
-This includes the values that the owner edited by hand.
+This includes the values that the owner edited by hand. A default is never a
+difference: compare only the values that the repo shows.
 
 | What you found | What to do |
 | -------------- | ---------- |
@@ -32,7 +33,7 @@ Do not invent a script, a label or a folder.
 | --- | ---------------- | ------- |
 | `projectsDir` | The folder where the plans are now, for example `.planning` | `docs/projects` |
 | `gates` | The lint, types, unit and e2e **script names that exist**, in `package.json`, `Makefile`, `justfile`, `Cargo.toml` or `pyproject.toml` | Omit a gate with no script |
-| `e2eTriggerPaths` | The paths that the e2e suite covers | `[]` |
+| `e2eTriggerPaths` | The paths that the e2e suite covers | The source folders if there is an e2e gate. If not, `[]` |
 | `docsChecklist` | One row for each doc that must stay correct, with the content that it owns. Read the docs first | `CLAUDE.md` and `README.md`, if they exist |
 | `decisions` | The decision records and the glossary that the repo **already has**. See below | `{}` |
 | `diagrams` | The tracked diagram files. See below | `{ "maintain": false }` |
@@ -43,7 +44,8 @@ Do not invent a script, a label or a folder.
 | `models` | Do not detect it | `{ "deep": "opus", "surface": "sonnet", "mechanical": "haiku" }` |
 
 - **`models`:** if the repo has no unit suite, set `mechanical` to `sonnet`. The gates
-  cannot prove the work of a smaller model there.
+  cannot prove the work of a smaller model there. A tier can also have `fable`, or a Codex
+  model id if the Codex plugin is installed.
 - **`decisions`:** find the files with the command below. Omit a key with no file. Do not
   create a folder. In the report, say that a hard decision then stays only in the
   gitignored plan folder.
@@ -62,7 +64,7 @@ Do not invent a script, a label or a folder.
   ```
 
 - **Plan source:** the repo folder. The owner can select an Obsidian vault later:
-  copy `examples/workflow.env.example` to `.claude/workflow.env`. The rule is in
+  copy `${CLAUDE_PLUGIN_ROOT}/examples/workflow.env.example` to `.claude/workflow.env`. The rule is in
   plan-start's [Where plans live](../plan-start/SKILL.md#where-plans-live).
 
 ## 2. The pull-request conventions
@@ -85,10 +87,10 @@ not detect the other conventions.
 | `excludeFromCount` | The lockfile, and each snapshot or generated folder | The lockfile |
 | `branchPrefix` | A prefix that most merged branches have. Write `{ticket}` for a ticket number | `""` |
 | `titlePrefix` | A prefix that most merged titles have. Write `{ticket}` for a ticket number | `""` |
-| `labels` | Map each commit type to a label that exists, for example `fix` to `bug` | `"always": []`, `"onMissing": "ask"` |
+| `labels` | Map each commit type to a label that exists, for example `fix` to `bug` | `"always": []`, `"onMissing": "ask"`. The other value, `"create"`, creates a missing label |
 | `assignOwner` | Do not detect it | `true` |
-| `stack` | `graphite`, if `gt` is on `PATH` and `.git/.graphite_repo_config` exists. `git-town`, if `git config --get-regexp '^git-town\.'` prints a line. Use `"scope": "dependent"` | `null` |
-| `parallel` | Do not detect it | `false` |
+| `stack` | `graphite`, if `gt` is on `PATH` and `.git/.graphite_repo_config` exists. `git-town`, if `git config --get-regexp '^git-town\.'` prints a line. Use `"scope": "dependent"`. The other value, `"all"`, makes one chain | `null` |
+| `parallel` | Do not detect it | `false`. With `true`, independent pull requests run at the same time |
 
 ## 3. Write `.claude/workflow.json`
 
@@ -150,7 +152,7 @@ does not read the rule.
 
 ## 6. Report
 
-List each default with the key that changes it, and say that the owner can edit
+List each default with the key that changes it and the other permitted values, and say that the owner can edit
 `.claude/workflow.json` at any time. Then give the values that you detected, the
 gates that are not there, the subsystem of the 🧠 row, the conflicts in CLAUDE.md
 and what you gitignored. If a different skill started this run, continue that skill.
