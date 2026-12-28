@@ -70,4 +70,9 @@ check "chain bumps the second target" "$BUMPED" "$(state second)"
 check "chain denies a push of an old target" deny "$(decision session "git -C ../third commit -m x && git -C ../stale push")"
 check "commit and push of one repo are not denied" allow "$(decision both "git commit -m x && git push")"
 
+make_repo untouched
+make_repo unpushed
+run_hook ahead "git -C ../untouched commit -m x && git -C ../unpushed push" > /dev/null
+check "AC-3 a denied chain bumps nothing" "$UNTOUCHED" "$(state untouched)"
+
 [ "$failures" -eq 0 ]
