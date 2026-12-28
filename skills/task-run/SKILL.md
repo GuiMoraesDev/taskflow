@@ -10,10 +10,12 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 The owner made the decisions in the kickoff of `plan-start`. This skill does the
 work. In a pull request, apply one task at a time, in one commit. When
 `pullRequests.parallel` is `true`, work on independent pull requests at the same time:
-follow `worktrees.md` in the folder of this skill. After the log, start the next task
+follow `worktrees.md` in the folder of this skill. When it is `false`,
+complete one pull request before you start the next. After the log, start the next task
 of the frontier in the same turn. Name it in one line. Do not ask if you can continue.
 
-The **frontier** is each ⬜ task with settled blockers, and with agreed criteria and tests. The
+The **frontier** is each ⬜ task with settled blockers, and with agreed criteria and tests,
+in a pull request that is active or can start. The
 order in the plan shows which task to prefer. If the owner names one task, apply
 only that task.
 
