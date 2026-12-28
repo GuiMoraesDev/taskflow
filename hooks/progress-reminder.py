@@ -9,7 +9,10 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
+
+from git_command import pattern, target_folder
 
 # A ledger row whose status cell is in progress - not the legend line that also shows the symbol.
 IN_PROGRESS_ROW = re.compile(r"^\|\s*🔄")
@@ -108,7 +111,17 @@ def resolve_plan_dir(cwd):
     return (root + "/" + inner if inner else root), "Obsidian · " + shown
 
 
-def in_progress_files(cwd):
+def current_branch(folder):
+    result = subprocess.run(
+        ["git", "-C", folder, "branch", "--show-current"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout.strip()
+
+
+def in_progress_files(cwd, branch):
     resolved = resolve_plan_dir(cwd)
     if resolved is None:
         return []
@@ -118,11 +131,16 @@ def in_progress_files(cwd):
     for path in sorted(glob.glob(os.path.join(base, "*", "PR-*.md"))):
         try:
             with open(path) as fh:
-                if any(IN_PROGRESS_ROW.match(line) for line in fh):
-                    found.append("%s/%s/%s" % (label, basename(os.path.dirname(path)), basename(path)))
+                lines = fh.readlines()
         except OSError:
             continue
-    return found
+        if any(IN_PROGRESS_ROW.match(line) for line in lines):
+            name = "%s/%s/%s" % (label, basename(os.path.dirname(path)), basename(path))
+            owns_branch = any(line.startswith(f"**Branch:** `{branch}`") for line in lines)
+            found.append((name, owns_branch))
+
+    on_branch = [name for name, owns_branch in found if owns_branch]
+    return on_branch or [name for name, _ in found]
 
 
 def main():
@@ -132,11 +150,13 @@ def main():
         return 0
 
     command = payload.get("tool_input", {}).get("command", "")
-    if not re.search(r"git\s+commit\b", command):
+    committing = re.search(pattern("commit"), command)
+    if not committing:
         return 0
 
     cwd = payload.get("cwd") or os.getcwd()
-    pending = in_progress_files(cwd)
+    branch = current_branch(target_folder(committing, cwd))
+    pending = in_progress_files(cwd, branch)
     if not pending:
         return 0
 
