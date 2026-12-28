@@ -35,7 +35,6 @@
       "onMissing": "ask"
     },
     "assignOwner": true,
-    "stack": null,
     "parallel": true
   },
   "worktree": { "setup": "npm ci", "copy": [] },

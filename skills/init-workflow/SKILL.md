@@ -90,7 +90,6 @@ not detect the other conventions.
 | `titlePrefix` | A prefix that most merged titles have. Write `{ticket}` for a ticket number | `""` |
 | `labels` | Map each commit type to a label that exists, for example `fix` to `bug` | `"always": []`, `"onMissing": "ask"`. The other value, `"create"`, creates a missing label |
 | `assignOwner` | Do not detect it | `true` |
-| `stack` | `graphite`, if `gt` is on `PATH` and `.git/.graphite_repo_config` exists. `git-town`, if `git config --get-regexp '^git-town\.'` prints a line. Use `"scope": "dependent"`. The other value, `"all"`, makes one chain | `null` |
 | `parallel` | Do not detect it | `true`: independent pull requests run at the same time. `false`: one at a time |
 
 ## 3. Write `.claude/workflow.json`

@@ -316,14 +316,65 @@ report "worktrees.md defines what can start, and runs each command in the worktr
 report "task-run waits for background work and lets worktrees.md create the branches" \
   "$(missing_lines "$task_run" 'no task is 🔄' '`worktrees.md` creates the branch' 'complete one pull request before you start the next')"
 
+finish="$ROOT/skills/task-run/finish.md"
+finish_steps="$(grep '^## ' "$finish" 2>/dev/null | tr '\n' ' ')"
+report "finish.md chains, checks and reviews before it publishes" \
+  "$([ "$finish_steps" = '## 1. Chain ## 2. Gates ## 3. Review ## 4. Publish ## 5. Clean up ' ] || echo "${finish_steps:-no steps}")"
+
+chain_command="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit } inside' "$finish" 2>/dev/null)"
+chain_problem="no command block"
+if [ -n "$chain_command" ]; then
+  sandbox="$(mktemp -d)"
+  sandbox_git() { git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"; }
+  sandbox_git init -q -b main
+  sandbox_git config user.name t
+  sandbox_git config user.email t@t
+  sandbox_git config commit.gpgsign false
+  sandbox_git config core.hooksPath /dev/null
+  sandbox_git commit -q --allow-empty -m base
+  for name in one two three; do
+    sandbox_git worktree add -q -b "feat/$name" "$sandbox/.claude/worktrees/$name" main
+    echo "$name" > "$sandbox/.claude/worktrees/$name/$name.txt"
+    git -C "$sandbox/.claude/worktrees/$name" add "$name.txt"
+    git -C "$sandbox/.claude/worktrees/$name" commit -q -m "$name"
+  done
+  for link in one:two two:three; do
+    (cd "$sandbox" && printf '%s\n' "$chain_command" | sed "s|<slug>|${link#*:}|g; s|<previous branch>|feat/${link%:*}|g" | bash > /dev/null 2>&1)
+  done
+  chain_problem="$(for name in one two three; do [ -f "$sandbox/.claude/worktrees/three/$name.txt" ] || printf ' the last branch does not have %s' "$name"; done)"
+  rm -rf "$sandbox"
+fi
+report "the chain gives a last branch with all the changes" "$chain_problem"
+report "finish.md uses no force flag" "$([ -f "$finish" ] || echo 'no file')$(grep -nE '(--force|git (push|worktree remove)[^`]* -f)' "$finish" 2>/dev/null)"
+report "finish.md handles a blocker, an open stop, a skipped pull request and a plan with one pull request" \
+  "$(missing_lines "$finish" 'on the branch of its pull request' 'one more time' 'If a hard stop is open, do not start' 'A skipped pull request (❌) stays out' 'one pull request')"
+report "finish.md publishes the sequence and names the QA pull request" \
+  "$(missing_lines "$finish" 'gh pr edit <n> --base <previous branch>' 'gh pr ready <n>' 'git worktree remove' 'QA pull request')$(missing_lines "$ROOT/skills/task-run/templates/PR-body.md" '**QA**')"
+report "task-run leaves the pull requests as drafts until finish.md" \
+  "$(grep -nF 'gh pr ready' "$task_run")$(missing_lines "$task_run" 'finish.md')"
+report "pr-reviewer accepts a full plan" "$(missing_lines "$ROOT/agents/pr-reviewer.md" 'a full plan')"
+
+report "no shipped file names a stack tool" \
+  "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stacking|stack settings|["`.*]stack\b' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
+
+report "finish.md keeps the sequence complete when the normal path fails" \
+  "$(missing_lines "$finish" 'fetch and merge its remote branch' 'do the steps 1 to 3 again' 'Complete each merge before the next one' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' 'merge the default branch into the first open one' 'delete its branch' 'If a gate fails')"
+report "a dependent pull request does not start from a skipped branch" \
+  "$(missing_lines "$worktrees" 'that is not skipped' 'merge the other branches that are not skipped')"
+report "the full review blocks on a decision that the code does not follow" \
+  "$(awk '/^## Severity/ { inside = 1; next } /^## / { inside = 0 } inside' "$ROOT/agents/pr-reviewer.md" | grep -qF 'a plan decision that the code does not follow' || echo 'not in Severity')"
+
+report "a task that waits for a merge does not keep its pull request incomplete" \
+  "$(missing_lines "$worktrees" 'A 🙋 row that waits for a merge, and the tasks that depend on it, do not count')"
+
 report "the setup files of a first run get into each worktree" \
   "$(missing_lines "$worktrees" 'If `init-workflow` wrote files in this run' 'Its setup commit is the base')"
 report "a shared file never causes a conflict between two pull requests" \
-  "$(missing_lines "$plan_start/SKILL.md" 'If two pull requests share a file, the later one depends on the earlier one')$(missing_lines "$worktrees" 'If a complete pull request changed the file')"
+  "$(missing_lines "$plan_start/SKILL.md" 'If two pull requests share a file, the later one depends on the earlier one')$(missing_lines "$worktrees" 'If a pull request that is complete and not skipped changed the file' 'If that pull request is skipped, continue without its branch')"
 report "each pull request has its version in the plan" \
   "$(missing_lines "$plan_start/templates/PR.md" '**Version:**')$(missing_lines "$task_run" 'set the version of the plan in the first commit')"
 report "a skipped pull request counts as complete" "$(missing_lines "$worktrees" 'A skipped pull request (❌) counts as complete')"
 report "plan-status shows the work of a parallel run" \
-  "$(missing_lines "$ROOT/commands/plan-status.md" 'can start' 'waits for a different pull request')"
+  "$(missing_lines "$ROOT/commands/plan-status.md" 'can start' 'waits for a different pull request' '`finish.md`')"
 
 [ "$failures" -eq 0 ]

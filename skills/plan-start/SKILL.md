@@ -75,7 +75,6 @@ owner. Put the other problems into the kickoff, each with the action that the ow
 - Each command in `gates` passes on the base branch. Record the counts as the baseline.
 - Each label of the plan is in `gh label list`. `labels.onMissing` tells what to do with a missing label.
 - The model of each tier is available. A Codex model needs the Codex plugin.
-- If `pullRequests.stack` names a tool, the tool is installed and configured.
 
 ## 4. Kickoff: the decisions
 
@@ -128,8 +127,6 @@ can go over the guide. Then give the reviewer a reading order.
   branch of the pull request that it depends on.
 - **Ticket:** only if a prefix has `{ticket}`. If you do not know the ticket, ask in the kickoff.
 - **Labels:** `labels.always`, and `labels.byType` for its type.
-- **Stack:** when `stack` names a tool. With `scope: "dependent"`, each chain of **Depends on** is a stack.
-  With `scope: "all"`, all the pull requests make one stack, in order.
 - **Depends on, wave and merge order:** two pull requests are in one wave only if
   neither depends on the other and they share no file. The wave only
   shows the plan: `task-run` starts each pull request when those that it depends on are complete. The rows of `PLAN.md` are in merge order.

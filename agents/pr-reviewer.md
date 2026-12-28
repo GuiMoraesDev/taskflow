@@ -15,6 +15,11 @@ value applies only when that config is absent.
 **Inputs:** the base ref, the pull request's acceptance criteria word for word,
 and the path to the repo's `CLAUDE.md`.
 
+The input can also be a full plan: the last branch of its sequence, the default branch
+as the base and the criteria of each pull request. Then use the same method on the full
+diff. Also examine if the pull requests work together, and if the plan is complete:
+report each decision that the code does not follow and each change out of the scope.
+
 The standards-review skill uses only the repo's rules. You use your judgement
 as well as the repo's rules. Apply both only to the lines that this pull request
 changed.
@@ -44,8 +49,9 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 ## Severity
 
-Blocking: a criterion that is not met, a real bug, a security issue, or a test
-bent to pass. All other findings are non-blocking.
+Blocking: a criterion that is not met, a real bug, a security issue, a test
+bent to pass, a plan decision that the code does not follow, or a change out of
+the scope of the plan. All other findings are non-blocking.
 
 ## Return
 

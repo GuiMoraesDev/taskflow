@@ -13,10 +13,10 @@ lockfile. A larger pull request gives the reviewer a reading order.
 
 Each pull request carries acceptance criteria. The repo owner agrees to the
 criteria before any task of the pull request starts. A pull request has one
-branch. Its first task opens the pull request as a draft. Its last task marks it
-ready. The pull request reaches the default branch only when the repo owner
-reviews and merges it. The branch prefix, title prefix, labels, assignee and
-stacking follow `pullRequests` in `.claude/workflow.json`.
+branch. Its first task opens the pull request as a draft. It becomes
+ready after the final review of the plan. The pull request reaches the default branch only when the repo owner
+reviews and merges it. The branch prefix, title prefix, labels and assignee
+follow `pullRequests` in `.claude/workflow.json`.
 
 Make one commit for each task. In a pull request, apply one task at a time.
 Independent pull requests run at the same time, each in its own worktree. Each task declares the
@@ -28,8 +28,9 @@ the tests fail for the right reason before you write the implementation. Then
 write the implementation to make the tests pass. The repo owner approves the
 tests of the full plan one time, in the kickoff, with the reason why each test
 matters. Log an added test. Do not make an approved test weaker without the
-owner. An independent opus agent reviews each pull request before you mark it
-ready. If a task changes no behaviour, the task says so and gives the reason.
+owner. An independent opus agent reviews each pull request. After the last one, it
+reviews the full plan. Then the pull requests go into one sequence, and the last one
+has all the changes for QA. If a task changes no behaviour, the task says so and gives the reason.
 
 | Symbol | Model  | Scope                                                                                                                                         |
 | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
