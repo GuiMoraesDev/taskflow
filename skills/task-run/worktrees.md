@@ -7,24 +7,27 @@ own worktree, so that the subagents cannot change the files of each other.
 
 ## Start
 
+A pull request is **complete** when each task is ✅ or ❌ and its review has no blocker. A
+⚠️ task counts only when the owner accepts it. A pull request is **active** from its
+worktree until it is complete, also when a task is 🚧.
+
 A pull request can start when all of these conditions are true:
 
 - its criteria and tests are agreed;
-- each pull request that it depends on is complete: its tasks are ✅ and its review has
-  no blocker. A merge by the owner is not necessary;
-- no active pull request has a file of its tasks.
+- each pull request that it depends on is complete. A merge by the owner is not necessary;
+- no active pull request has a file of its tasks, except `.claude-plugin/plugin.json`.
 
 Start each pull request that can start. Do this again each time that one is complete.
 
-Create its worktree from the root of the repo. `<slug>` is the last part of the branch.
-`<base>` is the base branch in the plan:
+Create its worktree from the root of the repo. `<slug>` is the branch with each `/` changed to `-`.
+`<base>` is the default branch, or the last pull request in merge order that it depends on:
 
 ```bash
 git worktree add -b <branch> .claude/worktrees/<slug> <base>
 ```
 
 - If the branch exists, use `git worktree add .claude/worktrees/<slug> <branch>`. If the
-  worktree exists, use it.
+  worktree exists, use it. If the main checkout has the branch, work there.
 - If the pull request depends on more than one, merge the other branches into it.
 - Copy each file of `worktree.copy` with `cp`. Never read these files: they can have secrets.
 - Run the `worktree.setup` command in the worktree. A failure is a failed gate.
@@ -37,18 +40,21 @@ git worktree add -b <branch> .claude/worktrees/<slug> <base>
   session runs the model of the task.
 - Give the subagent the absolute path of its worktree. It changes files only there.
 - Only the main session commits, pushes and writes plan files. The plan files are in the
-  main checkout. Use `git -C <path>` for each git command.
-- Run the gates of a pull request in its worktree. Run only one e2e run at a time,
-  because two runs can use the same port or database.
+  main checkout.
+- Run each command of a pull request in its worktree: the gates, `docs-sync` and `pr-size.js`.
+  Use `git -C <path>` and `gh pr create --head <branch>`. Give the worktree path to `pr-reviewer`.
+- Run only one e2e run at a time, because two runs can use the same port or database.
 - In one pull request, the tasks stay in order.
 
 ## A common file
 
-If a task needs a file of a different active pull request, do not change the file.
+If a task needs a file of a different active pull request, do not change the file. The version
+in `.claude-plugin/plugin.json` is the one exception.
 
 1. Mark the task `🚧 waits for PR-<n>` and log the deviation. Continue the other work.
 2. When that pull request is complete, merge its branch into this one. Add it to
-   **Depends on** in the plan.
+   **Depends on** in the plan. If it is later in merge order, move this pull request after it.
+   Tell the reviewer to ignore the merged commits.
 3. Set the task to ⬜.
 
 If two pull requests wait for each other, the first in merge order takes the file.

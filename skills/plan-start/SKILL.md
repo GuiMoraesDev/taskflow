@@ -131,7 +131,8 @@ can go over the guide. Then give the reviewer a reading order.
 - **Stack:** when `stack` names a tool. With `scope: "dependent"`, each chain of **Depends on** is a stack.
   With `scope: "all"`, all the pull requests make one stack, in order.
 - **Depends on, wave and merge order:** two pull requests are in one wave only if
-  neither depends on the other and they share no file. A wave starts after the waves that it depends on. The rows of `PLAN.md` are in merge order.
+  neither depends on the other and they share no file. The wave only
+  shows the plan: `task-run` starts each pull request when those that it depends on are complete. The rows of `PLAN.md` are in merge order.
   The version in `.claude-plugin/plugin.json` is the one exception: give each pull request its own version, in
   merge order.
 
@@ -189,5 +190,5 @@ ask again. Silence is not agreement. A reply about a different subject is not ag
 
 ## 7. Start
 
-In the same turn, run `task-run` on the first task. Do not ask "should I start?". The tests are
+In the same turn, run `task-run` on each pull request that can start. Do not ask "should I start?". The tests are
 already approved, so do not show them again.

@@ -72,7 +72,8 @@ Recommend a new grilling session for that part of the plan.
    request with one `gh api` GET. Look for owner comments that the log does not
    have. Ignore the "Look here:" comments. If you find feedback, tell the owner to
    run `/review-feedback <pr>`. Then continue.
-3. **Branch.** Use the branch that the pull request file names. Never commit on the
+3. **Branch.** Use the branch that the pull request file names. When `parallel` is `true`,
+   `worktrees.md` creates the branch. Never commit on the
    default branch. The first task creates the branch from its base. If the pull
    request depends on an open one, the base is the branch of that pull request. Do
    not wait for the merge. A later task uses the same branch and pulls first. If
@@ -224,7 +225,8 @@ size) and the `PR-<n>.md` file together. Add one log entry with these items:
 Use ⚠️ for a partial task and ❌ for a skipped task. Tell what you did not do and
 why. Never use ✅ for a partial task.
 
-Then start the next task. When the frontier is empty, give the final report:
+Then start the next task. The frontier is empty only when no task is 🔄 and
+no background work runs. Then give the final report:
 
 1. the pull requests that are ready to merge, in merge order, with their sizes;
 2. the decisions that the agent made, with their reasons;
