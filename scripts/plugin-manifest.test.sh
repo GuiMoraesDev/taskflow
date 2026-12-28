@@ -345,7 +345,7 @@ if [ -n "$chain_command" ]; then
   rm -rf "$sandbox"
 fi
 report "the chain gives a last branch with all the changes" "$chain_problem"
-report "finish.md uses no force flag" "$([ -f "$finish" ] || echo 'no file')$(grep -nE '^[^#]*(--force|git push -f)' "$finish" 2>/dev/null)"
+report "finish.md uses no force flag" "$([ -f "$finish" ] || echo 'no file')$(grep -nE '(--force|git (push|worktree remove)[^`]* -f)' "$finish" 2>/dev/null)"
 report "finish.md handles a blocker, an open stop, a skipped pull request and a plan with one pull request" \
   "$(missing_lines "$finish" 'on the branch of its pull request' 'one more time' 'If a hard stop is open, do not start' 'A skipped pull request (❌) stays out' 'one pull request')"
 report "finish.md publishes the sequence and names the QA pull request" \
@@ -375,6 +375,6 @@ report "each pull request has its version in the plan" \
   "$(missing_lines "$plan_start/templates/PR.md" '**Version:**')$(missing_lines "$task_run" 'set the version of the plan in the first commit')"
 report "a skipped pull request counts as complete" "$(missing_lines "$worktrees" 'A skipped pull request (❌) counts as complete')"
 report "plan-status shows the work of a parallel run" \
-  "$(missing_lines "$ROOT/commands/plan-status.md" 'can start' 'waits for a different pull request')"
+  "$(missing_lines "$ROOT/commands/plan-status.md" 'can start' 'waits for a different pull request' '`finish.md`')"
 
 [ "$failures" -eq 0 ]

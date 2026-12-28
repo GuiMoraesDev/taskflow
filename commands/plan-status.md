@@ -39,7 +39,8 @@ Report only these items:
 
    When the frontier is empty and the plan is not complete, say this clearly:
    no new task can start. List each 🔄 task, each task that
-   waits for a different pull request, and what the owner owes.
+   waits for a different pull request, and what the owner owes. If each
+   pull request is complete, say that only `finish.md` of `task-run` remains.
 
 This report is a status report. Do not apply a recommendation. If the owner
 answers a question, record the answer under the question in its `PR-<n>.md` and
