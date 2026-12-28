@@ -106,12 +106,13 @@ def main():
     commits = plugin_repos(command, "commit", cwd)
     pushes = plugin_repos(command, "push", cwd)
 
-    bumps = [on_commit(root, base) for root, base in commits.items()]
     denials = [on_push(root, base) for root, base in pushes.items() if root not in commits]
-
     if any(denials):
         respond("deny", " ".join(filter(None, denials)))
-    elif any(bumps):
+        return 0
+
+    bumps = [on_commit(root, base) for root, base in commits.items()]
+    if any(bumps):
         respond(context=" ".join(filter(None, bumps)))
     return 0
 
