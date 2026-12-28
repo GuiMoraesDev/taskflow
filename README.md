@@ -42,7 +42,7 @@ Add the marketplace and install the plugin from inside Claude Code:
 Then, in the repo where you want to use the plugin, run these commands:
 
 ```sh
-/init-workflow      # writes .claude/workflow.json and the workflow section of CLAUDE.md
+/init-workflow      # writes .claude/workflow.json with the defaults, and the workflow section of CLAUDE.md
 /plan-status        # checks that the config works
 ```
 
@@ -85,7 +85,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 
 | Skill | What it does |
 | --- | --- |
-| `init-workflow` | Reads the scripts and the layout of your repo. Asks about what it cannot learn (models, diagrams, pull-request conventions). Then writes `.claude/workflow.json` and the workflow section of `CLAUDE.md`. If you run it again, it asks only about what changed |
+| `init-workflow` | Reads the scripts and the layout of your repo. Writes `.claude/workflow.json` with a default answer for each convention, and the workflow section of `CLAUDE.md`. Asks nothing: you read and edit the file later. If you run it again, it asks only about what changed |
 | `plan-start` | Asks you questions about the design. Then writes `PLAN.md` with the overview, the decisions and the pull requests, and one file for each pull request with its progress, questions, criteria, tasks and log. Checks your setup, settles everything in one kickoff and starts the work |
 | `task-run` | Holds one session with you for each pull request, before the work starts, to approve the tests of every task. Then runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
 | `bug-red-test` | Proves that a regression test fails against the old behaviour before the fix ships |
@@ -246,8 +246,8 @@ Claude writes plans to one of two places:
 | `TASKFLOW_OBSIDIAN_VAULT_PATH` | The absolute path of the vault, instead of the name. It wins over the name |
 | `TASKFLOW_OBSIDIAN_PATH` | The folder inside the vault, for example `taskflow/my-repo` |
 
-See [`examples/workflow.env.example`](examples/workflow.env.example). `/init-workflow`
-sets it for you. With Obsidian on, Claude reads and writes plans in the vault only. If
+See [`examples/workflow.env.example`](examples/workflow.env.example). Copy it to
+`.claude/workflow.env` and set your vault. With Obsidian on, Claude reads and writes plans in the vault only. If
 the vault keys in `.claude/workflow.env` are not correct, Claude stops with a message.
 It does not use the repo instead.
 

@@ -11,8 +11,8 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 ## 1. Read the config
 
-`.claude/workflow.json` gives `projectsDir` and the model of each tier. If this file is missing, run
-`init-workflow` first. Do not guess a mapping: the repo owner decides it.
+`.claude/workflow.json` gives `projectsDir` and the model of each tier. If this file is missing,
+run `init-workflow` first and continue in the same turn. It writes the defaults and asks nothing.
 
 The plan folder is `<plan dir>/<project-name>/`. Write the project name in kebab case from the words of the
 user. If the folder exists, read it and continue that plan. Do not overwrite it.

@@ -255,4 +255,20 @@ report "next-task continues without an ID" \
   "$(normalised_prose "$next_task" | grep -oiE 'stop after the task|do not start the next row')$(missing_lines "$next_task" '**Without an argument:**' 'Continue through the')"
 report "next-task with an ID runs one task" "$(missing_lines "$next_task" 'run only the task that `$1` names')"
 
+init_workflow="$ROOT/skills/init-workflow/SKILL.md"
+first_run_steps="$(awk '/^## / { first_run = !/re-run/ } first_run' "$init_workflow")"
+report "init-workflow asks no question in a first run" \
+  "$(printf '%s\n' "$first_run_steps" | grep -nE 'AskUserQuestion|\*\*Ask')$(missing_lines "$init_workflow" 'A first run asks no question')"
+config_keys="$(node -p 'Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))).join(" ")' "$ROOT/examples/workflow.example.json")"
+report "init-workflow has a default for each key of the config" \
+  "$(for key in $config_keys; do grep -qE "^\| \`$key\`" "$init_workflow" || printf ' %s' "$key"; done)"
+report "init-workflow reports each default with its key" \
+  "$(missing_lines "$init_workflow" 'List each default with the key that changes it')"
+report "init-workflow keeps the owner's values in a re-run" \
+  "$(missing_lines "$init_workflow" 'Keep each value that the owner did not ask you to change' 'Ask only about the differences')"
+report "init-workflow keeps a CLAUDE.md workflow that contradicts the plugin" \
+  "$(missing_lines "$init_workflow" 'Change nothing. Name each conflict in the report')"
+report "plan-start creates a missing config and continues" \
+  "$(missing_lines "$plan_start/SKILL.md" 'run `init-workflow` first and continue in the same turn')"
+
 [ "$failures" -eq 0 ]
