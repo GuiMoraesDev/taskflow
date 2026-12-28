@@ -14,7 +14,8 @@ gives Claude a disciplined way to ship work:
 - 🗺️ **Plan first.** Claude plans the work as the pull requests that you will review. Each pull request has one topic and a size that is easy to review.
 - ✅ **Agree what "done" means.** You approve the acceptance criteria of each pull request before Claude writes any code.
 - 🔴🟢 **Red before green.** You see the tests fail for the right reason. After that, Claude writes the implementation.
-- 📦 **One task, one commit.** Claude does one task from start to end, then starts the next task. Claude stops only when it needs you.
+- 📦 **One task, one commit.** Claude does the tasks of a pull request in order.
+- ⚡ **Parallel by default.** Claude works on independent pull requests at the same time, each in its own git worktree. Claude stops only when it needs you.
 - 🚦 **Gates before every commit.** Lint, type check, unit tests and, when the change needs them, e2e tests.
 - 📚 **Docs stay true.** Claude checks the docs, and the diagrams if your repo has them, before a change counts as done.
 
@@ -58,8 +59,8 @@ Then, in the repo where you want to use the plugin, run these commands:
    your setup and asks you every question about the design. Then Claude writes `PLAN.md`
    and one `PR-<n>.md` for each pull request in your plan folder (see Where plans live).
    You agree all the acceptance criteria and all the tests in one sitting. The work starts when you say "go".
-2. **Run a task.** `/next-task` picks the first task that is not blocked. To pick a
-   task yourself, use `/next-task TASK-3`. Claude
+2. **Run the tasks.** `/next-task` starts each pull request that nothing blocks, each in
+   `.claude/worktrees/`. To run only one task, use `/next-task TASK-3`. Claude
    runs each task in five steps: preflight, build, check, ship and log. Claude stops
    only for the hard stops in `task-run`, for example a security decision or a merge.
 3. **Repeat.** The first task of a pull request opens it as a draft. The last task
@@ -268,7 +269,8 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 | `docsChecklist` | Each doc and what it covers. Claude checks them before a behaviour change is done |
 | `decisions` | Where your decision records and glossary live |
 | `diagrams` | Whether you keep diagrams, where, in what format and who edits them |
-| `pullRequests` | Size guides for an easy review: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee, the stacking and whether independent pull requests run in parallel |
+| `pullRequests` | Size guides for an easy review: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee, the stacking and whether independent pull requests run in parallel (`true` by default) |
+| `worktree` | How to prepare the worktree of a pull request: `setup` is the install command, and `copy` lists the ignored files that it needs, for example `.env` |
 | `aiSignature` | Whether commits and pull requests may carry an AI signature |
 | `sensitiveData` | The sensitive data guard: whether it is on, whether it redacts contact details, your own patterns and the paths that `Read` may return unredacted (see Sensitive data guard above) |
 | `commitTypes` | The allowed conventional-commit types |

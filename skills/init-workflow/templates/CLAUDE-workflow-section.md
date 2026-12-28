@@ -33,7 +33,8 @@ branch only when the repo owner reviews and merges it. The `pullRequests` key
 in `.claude/workflow.json` sets the branch prefix, the title prefix, the labels,
 the assignee and the stack settings of each pull request.
 
-Each commit contains one task. Apply and review the tasks one at a time. Each
+Each commit contains one task. In a pull request, apply the tasks one at a time.
+Independent pull requests run at the same time, each in its own worktree. Each
 task gives the model that must do it. Make the change inline if the session
 already runs that model. If not, start a subagent on that model. Write the
 tests first. Make the tests of the task from the acceptance criteria. The repo

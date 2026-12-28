@@ -290,4 +290,25 @@ report "plan-start separates the files of the pull requests in one wave" \
 report "plan-start prefers separate files and a short chain" \
   "$(missing_lines "$plan_start/SKILL.md" 'Prefer the split with separate files and the shortest chain')"
 
+worktrees="$ROOT/skills/task-run/worktrees.md"
+report "parallel is on by default" \
+  "$(for config in .claude/workflow.json examples/workflow.example.json; do grep -qF '"parallel": true' "$ROOT/$config" || printf ' %s' "$config"; done)$(grep -qE '^\| `parallel` .*\| `true`' "$init_workflow" || printf ' init-workflow')"
+
+worktree_block="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit } inside' "$worktrees" 2>/dev/null)"
+worktree_problem="no command block"
+if [ -n "$worktree_block" ]; then
+  sandbox="$(mktemp -d)"
+  git -C "$sandbox" init -q -b main
+  git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m base
+  worktree_problem="$(cd "$sandbox" && printf '%s\n' "$worktree_block" | sed 's|<branch>|feat/export|g; s|<slug>|export|g; s|<base>|main|g' | bash 2>&1 >/dev/null | grep -i fatal)"
+  [ "$(git -C "$sandbox/.claude/worktrees/export" branch --show-current 2>/dev/null)" = feat/export ] || worktree_problem="no worktree on the new branch $worktree_problem"
+  rm -rf "$sandbox"
+fi
+report "worktrees.md creates a worktree on a new branch" "$worktree_problem"
+report "worktrees.md keeps the pull requests moving and apart" \
+  "$(missing_lines "$worktrees" 'in the background' 'Do not wait for the other pull requests' 'Only the main session commits, pushes and writes plan files' 'waits for PR-<n>' 'A merge by the owner is not necessary' 'one e2e run at a time')"
+report "task-run uses the worktrees" "$(missing_lines "$task_run" 'worktrees.md')"
+report "a worktree gets its dependencies and stays out of git" \
+  "$(missing_lines "$ROOT/examples/workflow.example.json" '"worktree"' '"setup"' '"copy"')$(missing_lines "$ROOT/.claude/.gitignore" 'worktrees/')$(missing_lines "$init_workflow" 'lists `workflow.env` and `worktrees/`' '| `worktree`')"
+
 [ "$failures" -eq 0 ]

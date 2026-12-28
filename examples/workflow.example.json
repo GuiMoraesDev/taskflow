@@ -54,8 +54,9 @@
     },
     "assignOwner": true,
     "stack": { "tool": "graphite", "scope": "dependent" },
-    "parallel": false
+    "parallel": true
   },
+  "worktree": { "setup": "npm ci", "copy": [".env"] },
   "aiSignature": false,
   "sensitiveData": {
     "enabled": true,
