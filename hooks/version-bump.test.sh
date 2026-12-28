@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Feeds hooks/version-bump.py commit and push commands against throwaway plugin
+# repos, each with a bare origin at version 1.0.0.
+
+HOOK="$(cd "$(dirname "$0")" && pwd)/version-bump.py"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+MANIFEST=.claude-plugin/plugin.json
+
+failures=0
+
+save() {
+  echo "{\"version\":\"$2\"}" > "$1/$MANIFEST"
+  git -C "$1" add -A
+  git -C "$1" commit -q -m "$2"
+}
+
+make_repo() {
+  local repo="$WORK/$1"
+  git init -q --bare -b main "$repo.git"
+  git init -q -b main "$repo"
+  git -C "$repo" config user.name t
+  git -C "$repo" config user.email t@t
+  git -C "$repo" config core.hooksPath /dev/null
+  git -C "$repo" config commit.gpgsign false
+  git -C "$repo" remote add origin "$repo.git"
+  mkdir "$repo/.claude-plugin"
+  save "$repo" 1.0.0
+  git -C "$repo" push -q origin main
+}
+
+run_hook() {
+  python3 -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"cwd":sys.argv[2]}))' "$2" "$WORK/$1" | python3 "$HOOK" 2>&1
+}
+
+state() {
+  echo "$(cat "$WORK/$1/$MANIFEST") staged:$(git -C "$WORK/$1" diff --cached --name-only)"
+}
+
+decision() {
+  case "$(run_hook "$@")" in *'"permissionDecision": "deny"'*) echo deny ;; *) echo allow ;; esac
+}
+
+check() {
+  if [ "$3" = "$2" ]; then echo "PASS $1"; else echo "FAIL $1: wanted $2, got $3"; failures=$((failures + 1)); fi
+}
+
+BUMPED="{\"version\":\"1.0.1\"} staged:$MANIFEST"
+UNTOUCHED='{"version":"1.0.0"} staged:'
+
+make_repo session
+make_repo target
+make_repo ahead
+save "$WORK/ahead" 1.0.1
+
+run_hook session "git -C ../target commit -m x" > /dev/null
+check "AC-3 -C commit bumps and stages at the target" "$BUMPED" "$(state target)"
+check "AC-3 -C commit leaves the session repo alone" "$UNTOUCHED" "$(state session)"
+check "AC-3 -C push with an old version is denied" deny "$(decision ahead "git -C ../target push")"
+
+run_hook session "git commit -m x" > /dev/null
+check "AC-5 commit bumps and stages at the session repo" "$BUMPED" "$(state session)"
+check "AC-5 push with an old version is denied" deny "$(decision session "git push")"
+
+[ "$failures" -eq 0 ]

@@ -17,13 +17,15 @@ import re
 import subprocess
 import sys
 
+from git_command import pattern, target_folder
+
 MANIFEST = ".claude-plugin/plugin.json"
 VERSION = re.compile(r'("version"\s*:\s*")(\d+)\.(\d+)\.(\d+)(")')
 
 
 def git(cwd, *args):
     result = subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True, check=False
+        ["git", "-C", cwd, *args], capture_output=True, text=True, check=False
     )
     return result.stdout.strip() if result.returncode == 0 else None
 
@@ -90,12 +92,13 @@ def main():
         return 0
 
     command = payload.get("tool_input", {}).get("command", "")
-    committing = re.search(r"\bgit\s+commit\b", command)
-    pushing = re.search(r"\bgit\s+push\b", command)
+    committing = re.search(pattern("commit"), command)
+    pushing = re.search(pattern("push"), command)
     if not (committing or pushing):
         return 0
 
     cwd = payload.get("cwd") or os.getcwd()
+    cwd = target_folder(committing or pushing, cwd)
     root = git(cwd, "rev-parse", "--show-toplevel")
     if not root or not os.path.isfile(os.path.join(root, MANIFEST)):
         return 0
