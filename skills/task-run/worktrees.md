@@ -20,7 +20,8 @@ A pull request can start when all of these conditions are true:
 Start each pull request that can start. Do this again each time that one is complete.
 
 Create its worktree from the root of the repo. `<slug>` is the branch with each `/` changed to `-`.
-`<base>` is the default branch, or the last pull request in merge order that it depends on:
+`<base>` is the default branch, or the last pull request in merge order
+that it depends on and that is not skipped:
 
 ```bash
 git worktree add -b <branch> .claude/worktrees/<slug> <base>

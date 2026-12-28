@@ -49,8 +49,9 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 ## Severity
 
-Blocking: a criterion that is not met, a real bug, a security issue, or a test
-bent to pass. All other findings are non-blocking.
+Blocking: a criterion that is not met, a real bug, a security issue, a test
+bent to pass, a plan decision that the code does not follow, or a change out of
+the scope of the plan. All other findings are non-blocking.
 
 ## Return
 

@@ -6,27 +6,33 @@ Do this procedure when each pull request of the plan is complete. Its result is 
 sequence of pull requests. The last one has all the changes, so the owner uses it for QA.
 
 - If a hard stop is open, do not start. Give the stops to the owner.
-- A skipped pull request (❌) stays out of the sequence.
+- A 🙋 row that waits for a merge is not an open stop. Do its dependent work after the merge.
+- A skipped pull request (❌) stays out of the sequence. It is a hard stop if a
+  later branch already contains the skipped commits: the owner keeps them, or that branch is
+  built again.
+- Leave out each merged pull request. The first open one has the default branch as its base.
 - If the plan has one pull request, its own review is sufficient. Do only the steps 4 and 5.
 
 The sequence has the merge order of `PLAN.md`. Until step 4, all the work is local.
 
 ## 1. Chain
 
-For each pull request after the first, in merge order, merge the branch before it. If a
-pull request has no worktree, create it with `worktrees.md`:
+For each pull request, fetch and merge its remote branch first, if it has new commits. Then, for
+each one after the first, in merge order, merge the branch before it. If a pull request has no
+worktree, create it with `worktrees.md`. If the main checkout has the branch, use its path:
 
 ```bash
 git -C .claude/worktrees/<slug> merge --no-edit <previous branch>
 ```
 
-If there is a conflict, keep the behaviour of the two pull requests and log it. If one
-criterion must then change, it is a hard stop. `.claude-plugin/plugin.json` keeps the version
-of the later pull request.
+Complete each merge before the next one. If there is a conflict, keep the behaviour of
+the two pull requests and log it. If one criterion must then change, it is a hard stop.
+`.claude-plugin/plugin.json` keeps the version of the later pull request.
 
 ## 2. Gates
 
 Run all the `gates` in the worktree of the last pull request. Include e2e, for each change.
+If a gate fails, correct the cause on the branch of its pull request. Then do the steps 1 and 2 again.
 
 ## 3. Review
 
@@ -52,7 +58,7 @@ The first pull request keeps the default branch as its base. Update each body wi
 **Sequence** line. Put the **QA** list in the last body. Post the "Look here:" comments of
 `task-run` step 4. Set each pull request to 👀 in the plan, with its size against its new base.
 
-If a push is refused, fetch and merge the remote branch. Do not use a force flag.
+If a push is refused, do the steps 1 to 3 again. Do not use a force flag.
 
 ## 5. Clean up
 
@@ -60,8 +66,10 @@ If a push is refused, fetch and merge the remote branch. Do not use a force flag
 git worktree remove .claude/worktrees/<slug>
 ```
 
-If git refuses, keep the worktree and tell the owner why. Keep the branches.
+Do this for each worktree in `.claude/worktrees/` of this plan. If git refuses,
+keep the worktree and tell the owner why. Keep the branches.
 
 Then give the final report of `task-run`. Start it with the QA pull request: its number, its
 link and `git switch <last branch>`. Tell the owner to merge in sequence with merge commits,
-because a squash merge causes conflicts in the next pull request.
+because a squash merge causes conflicts in the next pull request. After each merge, the owner must
+delete its branch: GitHub then moves the next pull request to the default branch.

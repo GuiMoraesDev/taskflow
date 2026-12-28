@@ -357,4 +357,11 @@ report "pr-reviewer accepts a full plan" "$(missing_lines "$ROOT/agents/pr-revie
 report "no shipped file names a stack tool" \
   "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stacking|stack settings|["`.*]stack\b' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
 
+report "finish.md keeps the sequence complete when the normal path fails" \
+  "$(missing_lines "$finish" 'fetch and merge its remote branch' 'do the steps 1 to 3 again' 'Complete each merge before the next one' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' 'delete its branch' 'If a gate fails')"
+report "a dependent pull request does not start from a skipped branch" \
+  "$(missing_lines "$worktrees" 'that is not skipped')"
+report "the full review blocks on a decision that the code does not follow" \
+  "$(awk '/^## Severity/ { inside = 1; next } /^## / { inside = 0 } inside' "$ROOT/agents/pr-reviewer.md" | grep -qF 'a plan decision that the code does not follow' || echo 'not in Severity')"
+
 [ "$failures" -eq 0 ]
