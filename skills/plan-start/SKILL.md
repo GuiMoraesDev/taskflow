@@ -11,8 +11,8 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
 
 ## 1. Read the config
 
-`.claude/workflow.json` gives `projectsDir` and the model of each tier. If this file is missing, run
-`init-workflow` first. Do not guess a mapping: the repo owner decides it.
+`.claude/workflow.json` gives `projectsDir` and the model of each tier. If this file is missing,
+run `init-workflow` first and continue in the same turn. It writes the defaults and asks nothing.
 
 The plan folder is `<plan dir>/<project-name>/`. Write the project name in kebab case from the words of the
 user. If the folder exists, read it and continue that plan. Do not overwrite it.
@@ -70,7 +70,8 @@ Do these checks before the kickoff. Repair each problem that you can repair with
 owner. Put the other problems into the kickoff, each with the action that the owner must do.
 
 - `gh auth status` shows a login, and the remote answers.
-- The working tree is clean. Never stash or discard the changes of the owner.
+- The working tree is clean, except for the files that `init-workflow` wrote in this turn. Those go into the
+  first commit of the plan. Never stash or discard the changes of the owner.
 - Each command in `gates` passes on the base branch. Record the counts as the baseline.
 - Each label of the plan is in `gh label list`. `labels.onMissing` tells what to do with a missing label.
 - The model of each tier is available. A Codex model needs the Codex plugin.
