@@ -9,6 +9,7 @@ own worktree, so that the subagents cannot change the files of each other.
 
 A pull request is **complete** when each task is ✅ or ❌ and its review has no blocker. A
 ⚠️ task counts only when the owner accepts it.
+A skipped pull request (❌) counts as complete.
 A 🙋 row that waits for a merge, and the tasks that depend on it, do not count.
 A pull request is **active** from its worktree until it is complete, also when a task is 🚧.
 
@@ -19,6 +20,11 @@ A pull request can start when all of these conditions are true:
 - no active pull request has a file of its tasks, except `.claude-plugin/plugin.json`.
 
 Start each pull request that can start. Do this again each time that one is complete.
+
+If `init-workflow` wrote files in this run, do this first in the main checkout: create the
+branch of the first pull request in merge order and commit these files on it. That pull
+request then works in the main checkout.
+Its setup commit is the base of each pull request that starts from the default branch.
 
 Create its worktree from the root of the repo. `<slug>` is the branch with each `/` changed to `-`.
 `<base>` is the default branch, or the last pull request in merge order
@@ -50,6 +56,8 @@ git worktree add -b <branch> .claude/worktrees/<slug> <base>
 - In one pull request, the tasks stay in order.
 
 ## A common file
+
+If a complete pull request changed the file that a task needs, first merge its branch.
 
 If a task needs a file of a different active pull request, do not change the file. The version
 in `.claude-plugin/plugin.json` is the one exception.

@@ -31,15 +31,15 @@ Report only these items:
    the questions. Flag the ⚠️ questions separately. The owner must examine the
    consequences of these questions.
 3. The last three session-log entries, one line for each entry.
-4. The **frontier**: each ⬜ task whose blockers are settled and whose pull
-   request has agreed criteria and tests. Give the model that each task declares. If the
+4. The **frontier**: each ⬜ task whose blockers are settled, in a pull request that
+   is active or can start, with agreed criteria and tests. Give the model that each task declares. If the
    criteria of a pull request are still 📋, list that pull request as owed by
    the owner. The order of the ledger shows which task to prefer, so list that
    task first. Do not start any of the tasks.
 
    When the frontier is empty and the plan is not complete, say this clearly:
-   each task that is not done waits for the owner. Then list what the owner
-   owes.
+   no new task can start. List each 🔄 task, each task that
+   waits for a different pull request, and what the owner owes.
 
 This report is a status report. Do not apply a recommendation. If the owner
 answers a question, record the answer under the question in its `PR-<n>.md` and

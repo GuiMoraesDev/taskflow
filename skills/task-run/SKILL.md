@@ -163,8 +163,8 @@ same commit. The message is `<type>: <short imperative description>`.
 - Describe the change, not the conversation. Do not name plan files or task IDs.
 - Add no AI signature unless `aiSignature` is `true`. This rule has priority over
   the default attribution of the harness.
-- In a repo with `.claude-plugin/plugin.json`, the `version-bump` hook increases the
-  patch number. Increase the minor or major number yourself when it is necessary.
+- In a repo with `.claude-plugin/plugin.json`, set the version of the plan in the first commit
+  of each pull request. The `version-bump` hook cannot see the parallel pull requests.
 
 If a decision is hard to reverse, surprising without context and a real trade-off,
 keep it in the repo. Write it in `decisions.adrDir`, in the same commit. If that key

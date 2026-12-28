@@ -367,4 +367,14 @@ report "the full review blocks on a decision that the code does not follow" \
 report "a task that waits for a merge does not keep its pull request incomplete" \
   "$(missing_lines "$worktrees" 'A 🙋 row that waits for a merge, and the tasks that depend on it, do not count')"
 
+report "the setup files of a first run get into each worktree" \
+  "$(missing_lines "$worktrees" 'If `init-workflow` wrote files in this run' 'Its setup commit is the base')"
+report "a shared file never causes a conflict between two pull requests" \
+  "$(missing_lines "$plan_start/SKILL.md" 'If two pull requests share a file, the later one depends on the earlier one')$(missing_lines "$worktrees" 'If a complete pull request changed the file')"
+report "each pull request has its version in the plan" \
+  "$(missing_lines "$plan_start/templates/PR.md" '**Version:**')$(missing_lines "$task_run" 'set the version of the plan in the first commit')"
+report "a skipped pull request counts as complete" "$(missing_lines "$worktrees" 'A skipped pull request (❌) counts as complete')"
+report "plan-status shows the work of a parallel run" \
+  "$(missing_lines "$ROOT/commands/plan-status.md" 'can start' 'waits for a different pull request')"
+
 [ "$failures" -eq 0 ]

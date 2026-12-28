@@ -134,7 +134,8 @@ can go over the guide. Then give the reviewer a reading order.
   merge order.
 
 Prefer the split with separate files and the shortest chain, because the pull requests of one wave run at the
-same time. If two pull requests share a file, first try to move that change into one of them.
+same time. First try to move the changes of a shared file into one pull request.
+If two pull requests share a file, the later one depends on the earlier one.
 
 ### The acceptance criteria
 
@@ -173,7 +174,7 @@ vertical slice stays green. Use three phases, each with its own tasks:
 Send one message with all of the plan, so that the owner agrees to it in one sitting:
 
 1. The preflight result: the baseline counts, and each action that the owner must do.
-2. Each pull request: the title, the branch, the estimated size, its criteria and its tasks.
+2. Each pull request: the title, the branch, the version if there is one, the estimated size, its criteria and its tasks.
 3. The test table of each pull request, with the columns of `templates/PR.md`. For a changed test, tell what it
    asserted before and why that changes. Put the questions of `../task-run/grilling-code.md` next to their rows.
 4. The items that stop the run, from the hard stops of `task-run`.
