@@ -10,7 +10,8 @@ sequence of pull requests. The last one has all the changes, so the owner uses i
 - A skipped pull request (❌) stays out of the sequence. It is a hard stop if a
   later branch already contains the skipped commits: the owner keeps them, or that branch is
   built again.
-- Leave out each merged pull request. The first open one has the default branch as its base.
+- Leave out each merged pull request. Before the chain, fetch and
+  merge the default branch into the first open one. That one has the default branch as its base.
 - If the plan has one pull request, its own review is sufficient. Do only the steps 4 and 5.
 
 The sequence has the merge order of `PLAN.md`. Until step 4, all the work is local.

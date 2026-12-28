@@ -8,8 +8,9 @@ own worktree, so that the subagents cannot change the files of each other.
 ## Start
 
 A pull request is **complete** when each task is ✅ or ❌ and its review has no blocker. A
-⚠️ task counts only when the owner accepts it. A pull request is **active** from its
-worktree until it is complete, also when a task is 🚧.
+⚠️ task counts only when the owner accepts it.
+A 🙋 row that waits for a merge, and the tasks that depend on it, do not count.
+A pull request is **active** from its worktree until it is complete, also when a task is 🚧.
 
 A pull request can start when all of these conditions are true:
 
@@ -29,7 +30,7 @@ git worktree add -b <branch> .claude/worktrees/<slug> <base>
 
 - If the branch exists, use `git worktree add .claude/worktrees/<slug> <branch>`. If the
   worktree exists, use it. If the main checkout has the branch, work there.
-- If the pull request depends on more than one, merge the other branches into it.
+- If the pull request depends on more than one, merge the other branches that are not skipped.
 - After each merge of a different pull request, tell the reviewer to ignore the merged commits.
 - Copy each file of `worktree.copy` with `cp`. Never read these files: they can have secrets.
 - Run the `worktree.setup` command in the worktree. A failure is a failed gate.
