@@ -271,7 +271,7 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 | `docsChecklist` | Each doc and what it covers. Claude checks them before a behaviour change is done |
 | `decisions` | Where your decision records and glossary live |
 | `diagrams` | Whether you keep diagrams, where, in what format and who edits them |
-| `pullRequests` | Size guides for an easy review: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee, the stacking and whether independent pull requests run in parallel (`true` by default) |
+| `pullRequests` | Size guides for an easy review: `maxLines` for code (400) and `maxTotalLines` for code plus `codeExcludes` (600). `codeExcludes` are the test and doc paths that count only in the total (`**/*.test.*`, `**/*.spec.*`). `excludeFromCount` are the paths that count in neither (lockfiles, generated files). It also holds the branch and title prefixes, the labels, the assignee and whether independent pull requests run in parallel (`true` by default) |
 | `worktree` | How to prepare the worktree of a pull request: `setup` is the install command, and `copy` lists the ignored files that it needs, for example `.env` |
 | `aiSignature` | Whether commits and pull requests may carry an AI signature |
 | `sensitiveData` | The sensitive data guard: whether it is on, whether it redacts contact details, your own patterns and the paths that `Read` may return unredacted (see Sensitive data guard above) |

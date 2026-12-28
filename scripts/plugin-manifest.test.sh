@@ -354,4 +354,7 @@ report "task-run leaves the pull requests as drafts until finish.md" \
   "$(grep -nF 'gh pr ready' "$task_run")$(missing_lines "$task_run" 'finish.md')"
 report "pr-reviewer accepts a full plan" "$(missing_lines "$ROOT/agents/pr-reviewer.md" 'a full plan')"
 
+report "no shipped file names a stack tool" \
+  "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stacking|stack settings|["`.*]stack\b' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
+
 [ "$failures" -eq 0 ]

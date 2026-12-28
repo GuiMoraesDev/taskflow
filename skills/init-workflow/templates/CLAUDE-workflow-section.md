@@ -31,8 +31,8 @@ pull request has one branch. The first task of the pull request opens it as a
 draft. It becomes ready after the final review of the plan. Then the pull requests
 go into one sequence, and the last one has all the changes for QA. The pull request goes into the default
 branch only when the repo owner reviews and merges it. The `pullRequests` key
-in `.claude/workflow.json` sets the branch prefix, the title prefix, the labels,
-the assignee and the stack settings of each pull request.
+in `.claude/workflow.json` sets the branch prefix, the title prefix, the labels
+and the assignee of each pull request.
 
 Each commit contains one task. In a pull request, apply the tasks one at a time.
 Independent pull requests run at the same time, each in its own worktree. Each

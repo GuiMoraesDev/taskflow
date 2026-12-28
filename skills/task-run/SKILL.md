@@ -76,8 +76,7 @@ Recommend a new grilling session for that part of the plan.
    `worktrees.md` creates the branch. Never commit on the
    default branch. The first task creates the branch from its base. If the pull
    request depends on an open one, the base is the branch of that pull request. Do
-   not wait for the merge. A later task uses the same branch and pulls first. If
-   `pullRequests.stack` names a tool, create the branch with that tool. Then set the
+   not wait for the merge. A later task uses the same branch and pulls first. Then set the
    task to 🔄.
 
 ## Step 2 - build
@@ -187,8 +186,6 @@ Push the branch. Then use the position of the task:
   is missing, `onMissing: "create"` creates it. With `"ask"`, continue without the
   label. Name it and the nearest existing labels in the final report.
 - **Assignee:** `--assignee @me` when `assignOwner` is `true`.
-- **Stack:** the tool submits the pull request (`gt submit --stack --draft`,
-  `git town propose`). Then set the labels and the assignee with `gh pr edit`.
 
 ### Review
 

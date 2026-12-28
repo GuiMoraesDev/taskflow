@@ -53,7 +53,6 @@
       "onMissing": "ask"
     },
     "assignOwner": true,
-    "stack": { "tool": "graphite", "scope": "dependent" },
     "parallel": true
   },
   "worktree": { "setup": "npm ci", "copy": [".env"] },

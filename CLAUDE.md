@@ -15,8 +15,8 @@ Each pull request carries acceptance criteria. The repo owner agrees to the
 criteria before any task of the pull request starts. A pull request has one
 branch. Its first task opens the pull request as a draft. It becomes
 ready after the final review of the plan. The pull request reaches the default branch only when the repo owner
-reviews and merges it. The branch prefix, title prefix, labels, assignee and
-stacking follow `pullRequests` in `.claude/workflow.json`.
+reviews and merges it. The branch prefix, title prefix, labels and assignee
+follow `pullRequests` in `.claude/workflow.json`.
 
 Make one commit for each task. In a pull request, apply one task at a time.
 Independent pull requests run at the same time, each in its own worktree. Each task declares the

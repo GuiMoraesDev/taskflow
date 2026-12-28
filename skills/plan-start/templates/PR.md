@@ -1,6 +1,6 @@
 # PR-1: feat: <title exactly as GitHub will show it>
 
-**Branch:** `feat/<slug>` → `main` · **Depends on:** — · **Stack:** — · **Ticket:** — · **Labels:** — · **Size:** ~310 / 400 code · ~450 / 600 total (a guide)
+**Branch:** `feat/<slug>` → `main` · **Depends on:** — · **Ticket:** — · **Labels:** — · **Size:** ~310 / 400 code · ~450 / 600 total (a guide)
 
 ## Progress
 
