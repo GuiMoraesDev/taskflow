@@ -17,7 +17,7 @@ import re
 import subprocess
 import sys
 
-from git_command import pattern, target_folder
+from git_command import git_pattern, target_folder
 
 MANIFEST = ".claude-plugin/plugin.json"
 VERSION = re.compile(r'("version"\s*:\s*")(\d+)\.(\d+)\.(\d+)(")')
@@ -61,14 +61,14 @@ def on_commit(cwd, base):
         text = fh.read()
     current = parse(text)
     if not current or current > base:
-        return
+        return None
 
     bumped = f"{base[0]}.{base[1]}.{base[2] + 1}"
     with open(path, "w") as fh:
         fh.write(VERSION.sub(rf"\g<1>{bumped}\g<5>", text, count=1))
     git(cwd, "add", "--", MANIFEST)
-    respond(
-        context=f"taskflow version: bumped {MANIFEST} to {bumped} and staged it, "
+    return (
+        f"taskflow version: bumped {MANIFEST} to {bumped} and staged it, "
         "so it lands in this commit. Raise the minor or major number by hand "
         "instead when the change warrants it."
     )
@@ -77,12 +77,22 @@ def on_commit(cwd, base):
 def on_push(cwd, base):
     head = parse(git(cwd, "show", f"HEAD:{MANIFEST}"))
     if head and head > base:
-        return
-    respond(
-        "deny",
+        return None
+    return (
         f"{MANIFEST} at HEAD is not above the remote's "
-        f"{'.'.join(map(str, base))}. Bump the version, commit it, then push.",
+        f"{'.'.join(map(str, base))}. Bump the version, commit it, then push."
     )
+
+
+def plugin_repos(command, subcommand, cwd):
+    repos = {}
+    for match in re.finditer(git_pattern(subcommand), command):
+        root = git(target_folder(match, cwd), "rev-parse", "--show-toplevel")
+        if root and os.path.isfile(os.path.join(root, MANIFEST)):
+            base = base_version(root)
+            if base:
+                repos[root] = base
+    return repos
 
 
 def main():
@@ -92,25 +102,17 @@ def main():
         return 0
 
     command = payload.get("tool_input", {}).get("command", "")
-    committing = re.search(pattern("commit"), command)
-    pushing = re.search(pattern("push"), command)
-    if not (committing or pushing):
-        return 0
-
     cwd = payload.get("cwd") or os.getcwd()
-    cwd = target_folder(committing or pushing, cwd)
-    root = git(cwd, "rev-parse", "--show-toplevel")
-    if not root or not os.path.isfile(os.path.join(root, MANIFEST)):
-        return 0
+    commits = plugin_repos(command, "commit", cwd)
+    pushes = plugin_repos(command, "push", cwd)
 
-    base = base_version(root)
-    if not base:
-        return 0
+    bumps = [on_commit(root, base) for root, base in commits.items()]
+    denials = [on_push(root, base) for root, base in pushes.items() if root not in commits]
 
-    if committing:
-        on_commit(root, base)
-    else:
-        on_push(root, base)
+    if any(denials):
+        respond("deny", " ".join(filter(None, denials)))
+    elif any(bumps):
+        respond(context=" ".join(filter(None, bumps)))
     return 0
 
 

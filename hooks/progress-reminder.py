@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-from git_command import pattern, target_folder
+from git_command import git_pattern, target_folder
 
 # A ledger row whose status cell is in progress - not the legend line that also shows the symbol.
 IN_PROGRESS_ROW = re.compile(r"^\|\s*🔄")
@@ -150,7 +150,7 @@ def main():
         return 0
 
     command = payload.get("tool_input", {}).get("command", "")
-    committing = re.search(pattern("commit"), command)
+    committing = re.search(git_pattern("commit"), command)
     if not committing:
         return 0
 

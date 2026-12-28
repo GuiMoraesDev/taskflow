@@ -25,6 +25,11 @@ expect ask  "quoted -C commit --no-verify asks" "git -C '../my wt' commit --no-v
 expect ask  "-C branch -D asks" "git -C ../wt branch -D x"
 expect ask  "escaped -C commit --no-verify asks" "git -C ../my\\ wt commit --no-verify -m x"
 expect ask  "-c commit --no-verify asks" "git -c user.name=t commit --no-verify -m x"
+expect ask  "-C with an escaped quote asks" 'git -C "a\" b" commit --no-verify'
+expect ask  "flag after -C asks" "git -C x --no-pager commit --no-verify"
+expect ask  "flag before commit asks" "git -P commit --no-verify"
+expect ask  "backslash-newline separator asks" $'git \\\n  commit --no-verify'
+expect none "commit as a log argument runs" "git log -n 5 commit --no-verify"
 expect deny "force without a reason is denied" "git push -f"
 expect ask  "force with a reason asks" "git push -f" "remote holds a broken rebase only I pushed"
 expect none "force-with-lease runs" "git push --force-with-lease"

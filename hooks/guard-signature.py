@@ -15,7 +15,7 @@ import re
 import shlex
 import sys
 
-from git_command import pattern, target_folder
+from git_command import git_pattern, target_folder
 
 SIGNATURE = re.compile(
     r"co-authored-by:[^\n]*(claude|anthropic|openai|codex|copilot|gpt)|"
@@ -24,8 +24,8 @@ SIGNATURE = re.compile(
     re.IGNORECASE,
 )
 
-COMMIT = re.compile(pattern("commit"))
-COMMANDS = re.compile(COMMIT.pattern + r"|\bgh\s+pr\s+(create|edit)\b|\bgh\s+api\b")
+COMMIT = re.compile(git_pattern("commit"))
+GH = re.compile(r"\bgh\s+pr\s+(create|edit)\b|\bgh\s+api\b")
 
 REFUSAL = (
     "This message carries an AI signature ({found!r}), and "
@@ -71,6 +71,13 @@ def message_files(command, cwd):
     return "\n".join(texts)
 
 
+def message_folders(command, cwd):
+    folders = [target_folder(match, cwd) for match in COMMIT.finditer(command)]
+    if GH.search(command):
+        folders.append(cwd)
+    return list(dict.fromkeys(folders))
+
+
 def main():
     try:
         payload = json.load(sys.stdin)
@@ -78,15 +85,13 @@ def main():
         return 0
 
     command = payload.get("tool_input", {}).get("command", "")
-    if not COMMANDS.search(command):
-        return 0
-
     cwd = payload.get("cwd") or os.getcwd()
-    cwd = target_folder(COMMIT.search(command), cwd)
-    if signature_enabled(cwd):
+    folders = message_folders(command, cwd)
+    if all(signature_enabled(folder) for folder in folders):
         return 0
 
-    match = SIGNATURE.search(command + "\n" + message_files(command, cwd))
+    messages = [command] + [message_files(command, folder) for folder in folders]
+    match = SIGNATURE.search("\n".join(messages))
     if not match:
         return 0
 

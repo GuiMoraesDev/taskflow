@@ -14,7 +14,7 @@ import json
 import re
 import sys
 
-from git_command import pattern
+from git_command import git_pattern
 
 # Where a command word may start: the line's start, or after a pipe, ; & ( ` or
 # a newline, optionally behind prefix words such as sudo or env.
@@ -32,12 +32,12 @@ CMD = (
 # Priority order, most important first; the force gate sits above all of these.
 RULES = [
     (
-        pattern("commit") + r"[^|;&]*(--no-verify|(?<!\S)-n(?!\S))",
+        git_pattern("commit") + r"[^|;&]*(--no-verify|(?<!\S)-n(?!\S))",
         "git commit --no-verify skips the pre-commit hook. The usual fix is to "
         "make the hook pass rather than bypass it.",
     ),
     (
-        pattern("branch") + r"\s+(?:\S+\s+)*(-D\b|--delete\s+--force\b|--force\s+--delete\b)",
+        git_pattern("branch") + r"\s+(?:\S+\s+)*(-D\b|--delete\s+--force\b|--force\s+--delete\b)",
         "This force-deletes a branch even when its commits are not merged, which "
         "is the repo owner's call. git branch -d deletes only a merged branch.",
     ),

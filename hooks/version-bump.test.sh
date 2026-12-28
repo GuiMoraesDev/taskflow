@@ -62,4 +62,12 @@ run_hook session "git commit -m x" > /dev/null
 check "AC-5 commit bumps and stages at the session repo" "$BUMPED" "$(state session)"
 check "AC-5 push with an old version is denied" deny "$(decision session "git push")"
 
+for repo in first second third stale both; do make_repo "$repo"; done
+
+run_hook session "git -C ../first commit -m x && git -C ../second commit -m x" > /dev/null
+check "chain bumps the first target" "$BUMPED" "$(state first)"
+check "chain bumps the second target" "$BUMPED" "$(state second)"
+check "chain denies a push of an old target" deny "$(decision session "git -C ../third commit -m x && git -C ../stale push")"
+check "commit and push of one repo are not denied" allow "$(decision both "git commit -m x && git push")"
+
 [ "$failures" -eq 0 ]

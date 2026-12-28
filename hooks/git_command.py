@@ -4,16 +4,23 @@ import os
 import re
 import shlex
 
-VALUE = r"""(?:"[^"]*"|'[^']*'|\\.|[^\s"'\\])+"""
+VALUE = r"""(?:"(?:\\[\s\S]|[^"\\])*"|'[^']*'|\\.|[^\s"'\\])+"""
+SEPARATOR = r"(?:\s|\\\n)+"
+OPTION = rf"(?:-[Cc]{SEPARATOR}{VALUE}|(?!-[Cc](?:\s|\\))-{VALUE})"
 
 
-def pattern(subcommand):
-    return rf"\bgit\s+(?P<options>(?:-[Cc]\s+{VALUE}\s+)*)(?:{subcommand})\b"
+def git_pattern(subcommand):
+    return rf"\bgit{SEPARATOR}(?P<options>(?:{OPTION}{SEPARATOR})*)(?:{subcommand})\b"
 
 
 def target_folder(match, cwd):
     options = (match and match.groupdict().get("options")) or ""
-    for flag, value in re.findall(rf"-([Cc])\s+({VALUE})", options):
-        if flag == "C":
-            cwd = os.path.join(cwd, os.path.expanduser(shlex.split(value)[0]))
+    for flag, value in re.findall(rf"-([Cc]){SEPARATOR}({VALUE})", options):
+        if flag != "C":
+            continue
+        try:
+            path = shlex.split(value)[0]
+        except ValueError:
+            continue
+        cwd = os.path.join(cwd, os.path.expanduser(os.path.expandvars(path)))
     return cwd
