@@ -15,6 +15,8 @@ import re
 import shlex
 import sys
 
+from git_command import pattern, target_folder
+
 SIGNATURE = re.compile(
     r"co-authored-by:[^\n]*(claude|anthropic|openai|codex|copilot|gpt)|"
     r"noreply@anthropic\.com|"
@@ -22,7 +24,8 @@ SIGNATURE = re.compile(
     re.IGNORECASE,
 )
 
-COMMANDS = re.compile(r"\bgit\s+commit\b|\bgh\s+pr\s+(create|edit)\b|\bgh\s+api\b")
+COMMIT = re.compile(pattern("commit"))
+COMMANDS = re.compile(COMMIT.pattern + r"|\bgh\s+pr\s+(create|edit)\b|\bgh\s+api\b")
 
 REFUSAL = (
     "This message carries an AI signature ({found!r}), and "
@@ -79,6 +82,7 @@ def main():
         return 0
 
     cwd = payload.get("cwd") or os.getcwd()
+    cwd = target_folder(COMMIT.search(command), cwd)
     if signature_enabled(cwd):
         return 0
 

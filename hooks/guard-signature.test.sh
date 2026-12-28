@@ -43,4 +43,15 @@ check "regression gh pr create with a Generated line" deny \
 check "regression clean git commit" allow \
   'git commit -m "feat: x"'
 
+mkdir -p strict open/.claude
+echo '{"aiSignature":true}' > open/.claude/workflow.json
+cp body.md strict/message.md
+cp body.md open/message.md
+SIGNED='-m "feat: x. Co-Authored-By: Claude <noreply@anthropic.com>"'
+
+check "AC-2 -C commit -m signature in a strict repo" deny "git -C strict commit $SIGNED"
+check "AC-2 -C commit -F signature in a strict repo" deny 'git -C strict commit -F message.md'
+check "AC-2 -C commit -m signature in an opted-in repo" allow "git -C open commit $SIGNED"
+check "AC-2 -C commit -F signature in an opted-in repo" allow 'git -C open commit -F message.md'
+
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }
