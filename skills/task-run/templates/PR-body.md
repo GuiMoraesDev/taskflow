@@ -8,6 +8,11 @@ an AI signature. Remove each section that has no content. -->
 - [ ] <criterion> → `<test file>`: <test name>
 - [ ] <criterion> → No new test: <reason>
 
+**Sequence** - <n> of <total>, after #<previous>. Merge in this order, with a merge commit.
+
+**QA** - <only in the last pull request of a plan: its branch has all the changes>
+- [ ] <each criterion of the plan, as an action and its result>
+
 **Reading order** - <the reading order of the files or commits, only when the PR is over the size guide>
 
 **Decided by the agent** - <decision>: <reason>. Reverse it: <how>

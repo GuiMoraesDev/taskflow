@@ -52,7 +52,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 ## How a piece of work flows 🔁
 
 ```
-  kickoff  ──▶  run a task  ──▶  repeat  ──▶  check in
+  kickoff  ──▶  run the tasks  ──▶  repeat  ──▶  finish  ──▶  check in
 ```
 
 1. **Kickoff.** Ask for a plan, for example _"plan the export feature"_. Claude checks
@@ -63,10 +63,12 @@ Then, in the repo where you want to use the plugin, run these commands:
    `.claude/worktrees/`. To run only one task, use `/next-task TASK-3`. Claude
    runs each task in five steps: preflight, build, check, ship and log. Claude stops
    only for the hard stops in `task-run`, for example a security decision or a merge.
-3. **Repeat.** The first task of a pull request opens it as a draft. The last task
-   marks it ready for review. A senior review comes before that, and Claude fixes the
-   blockers of that review first.
-4. **Check in.** `/plan-status` shows where you are, the open questions and what they
+3. **Repeat.** The first task of a pull request opens it as a draft. A senior review
+   comes after the last task, and Claude fixes the blockers of that review.
+4. **Finish.** Claude merges the branches into one sequence, runs all the gates on the last
+   one and reviews the full plan against each criterion. Then the pull requests become ready.
+   The last one has all the changes, with a QA list for you.
+5. **Check in.** `/plan-status` shows where you are, the open questions and what they
    block. `/deviation` records each event that did not go as planned.
 
 ## What's inside 🎁
@@ -96,7 +98,7 @@ Then, in the repo where you want to use the plugin, run these commands:
 
 | Agent | Tier | What it does |
 | --- | --- | --- |
-| `pr-reviewer` | deep | Reviews a pull request against its criteria. Flags ranked issues before Claude marks the pull request ready |
+| `pr-reviewer` | deep | Reviews a pull request against its criteria. Flags ranked issues. At the end, reviews the full plan before Claude marks the pull requests ready |
 
 ### Hooks
 

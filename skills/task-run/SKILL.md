@@ -177,8 +177,8 @@ Push the branch. Then use the position of the task:
 | ---- | ------ |
 | First | Open a draft: `gh pr create --draft`, with the base, the labels and the assignee |
 | Middle | No more actions |
-| Last | Do the review. Update the body. Then run `gh pr ready` |
-| Only one | Do the review. Then open the pull request as ready |
+| Last | Do the review. Update the body. The pull request stays a draft until `finish.md` |
+| Only one | Open the draft. Then do the actions of the last task |
 
 - **Title:** the title in the plan, after `pullRequests.titlePrefix`.
 - **Body:** `templates/PR-body.md`. Tick the line of each criterion when its task is
@@ -200,7 +200,7 @@ Correct each blocker on the model of its task, in its own commit. For a real bug
 write a test that fails first (`bug-red-test`). Do step 3 again. Then run the
 reviewer one more time. Log the findings that do not block.
 
-After the pull request is ready, post a maximum of three inline comments. Take the
+When `finish.md` makes the pull request ready, post a maximum of three inline comments. Take the
 top findings that do not block, then the critical-logic sites. Write one sentence
 that starts with "Look here:", with no AI signature:
 
@@ -214,7 +214,7 @@ fails, report it and continue.
 ## Step 5 - log
 
 Set the task to ✅. Set each 🚧 task with settled blockers to ⬜. Set the pull request to
-📝 after its first task and to 👀 when it is ready. Change `PLAN.md` (with the measured
+📝 after its first task. `finish.md` sets it to 👀. Change `PLAN.md` (with the measured
 size) and the `PR-<n>.md` file together. Add one log entry with these items:
 
 - the commit hash, the pull request number and the size;
@@ -226,9 +226,10 @@ Use ⚠️ for a partial task and ❌ for a skipped task. Tell what you did not 
 why. Never use ✅ for a partial task.
 
 Then start the next task. The frontier is empty only when no task is 🔄 and
-no background work runs. Then give the final report:
+no background work runs. If each pull request is complete, follow `finish.md` in the folder
+of this skill. Then give the final report:
 
-1. the pull requests that are ready to merge, in merge order, with their sizes;
+1. the QA pull request, then all the pull requests in merge order, with their sizes;
 2. the decisions that the agent made, with their reasons;
 3. the deviations that change the result;
 4. the items that the owner must do, and what each item blocks.
