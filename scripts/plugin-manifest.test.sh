@@ -283,4 +283,11 @@ report "no file delays the approval of the tests to a later pull request" "$late
 report "one marker shows that the criteria and the tests are agreed" \
   "$(missing_lines "$plan_start/templates/PR.md" '## Acceptance criteria and tests: 📋 in discussion')$(missing_lines "$plan_start/SKILL.md" 'Mark both `✅ agreed <date>` in each')$(missing_lines "$task_run" 'mark both `✅ agreed <date>`' 'with agreed criteria and tests')$(missing_lines "$ROOT/commands/plan-status.md" 'agreed criteria and tests')"
 
+report "PLAN.md shows what each pull request depends on and its wave" \
+  "$(missing_lines "$plan_start/templates/PLAN.md" '| Status | PR | Title | Branch | Depends on | Wave | Size |' 'merge order')"
+report "plan-start separates the files of the pull requests in one wave" \
+  "$(missing_lines "$plan_start/SKILL.md" 'neither depends on the other and they share no file' 'The version in `.claude-plugin/plugin.json` is the one exception')"
+report "plan-start prefers separate files and a short chain" \
+  "$(missing_lines "$plan_start/SKILL.md" 'Prefer the split with separate files and the shortest chain')"
+
 [ "$failures" -eq 0 ]

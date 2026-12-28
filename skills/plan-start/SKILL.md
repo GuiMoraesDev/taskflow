@@ -130,7 +130,13 @@ can go over the guide. Then give the reviewer a reading order.
 - **Labels:** `labels.always`, and `labels.byType` for its type.
 - **Stack:** when `stack` names a tool. With `scope: "dependent"`, each chain of **Depends on** is a stack.
   With `scope: "all"`, all the pull requests make one stack, in order.
-- When `parallel` is `true`, name the independent pull requests. They can run at the same time.
+- **Depends on, wave and merge order:** two pull requests are in one wave only if
+  neither depends on the other and they share no file. A wave starts after the waves that it depends on. The rows of `PLAN.md` are in merge order.
+  The version in `.claude-plugin/plugin.json` is the one exception: give each pull request its own version, in
+  merge order.
+
+Prefer the split with separate files and the shortest chain, because the pull requests of one wave run at the
+same time. If two pull requests share a file, first try to move that change into one of them.
 
 ### The acceptance criteria
 
