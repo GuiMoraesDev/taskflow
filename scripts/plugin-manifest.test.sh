@@ -370,7 +370,7 @@ report "a task that waits for a merge does not keep its pull request incomplete"
 report "the setup files of a first run get into each worktree" \
   "$(missing_lines "$worktrees" 'If `init-workflow` wrote files in this run' 'Its setup commit is the base')"
 report "a shared file never causes a conflict between two pull requests" \
-  "$(missing_lines "$plan_start/SKILL.md" 'If two pull requests share a file, the later one depends on the earlier one')$(missing_lines "$worktrees" 'If a complete pull request changed the file')"
+  "$(missing_lines "$plan_start/SKILL.md" 'If two pull requests share a file, the later one depends on the earlier one')$(missing_lines "$worktrees" 'If a pull request that is complete and not skipped changed the file' 'If that pull request is skipped, continue without its branch')"
 report "each pull request has its version in the plan" \
   "$(missing_lines "$plan_start/templates/PR.md" '**Version:**')$(missing_lines "$task_run" 'set the version of the plan in the first commit')"
 report "a skipped pull request counts as complete" "$(missing_lines "$worktrees" 'A skipped pull request (❌) counts as complete')"

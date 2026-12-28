@@ -57,7 +57,8 @@ git worktree add -b <branch> .claude/worktrees/<slug> <base>
 
 ## A common file
 
-If a complete pull request changed the file that a task needs, first merge its branch.
+If a pull request that is complete and not skipped changed the file that a task needs,
+merge its branch first, as step 2 tells.
 
 If a task needs a file of a different active pull request, do not change the file. The version
 in `.claude-plugin/plugin.json` is the one exception.
@@ -66,6 +67,7 @@ in `.claude-plugin/plugin.json` is the one exception.
 2. When that pull request is complete, merge its branch into this one. Add it to
    **Depends on** in the plan. If it is later in merge order, move this pull request after it
    and give it the next free version.
+   If that pull request is skipped, continue without its branch.
 3. Set the task to ⬜.
 
 If two pull requests wait for each other, the first in merge order takes the file.
