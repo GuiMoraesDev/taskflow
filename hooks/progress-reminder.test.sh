@@ -28,4 +28,13 @@ printf '%s\n\n| 🔄 in progress | TASK-3 |\n' "$LEGEND" > "$PLAN/PR-2.md"
 check "names the pull request file with a row in progress" "docs/projects/login/PR-2.md still has" "git commit -m x"
 check "silent for a command that is not a commit" "" "git status"
 
+for n in two:2 three:3; do
+  printf '**Branch:** `fix/%s` → `main`\n\n| 🔄 in progress | TASK-1 |\n' "${n%:*}" > "$PLAN/PR-${n#*:}.md"
+done
+git init -q -b fix/three "$WORK/wt"
+git -C "$WORK/wt" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m x
+check "names only the file of the commit branch" "and docs/projects/login/PR-3.md still has" "git -C $WORK/wt commit -m x"
+git -C "$WORK/wt" checkout -q -b fix/none
+check "names each file when none names the branch" "docs/projects/login/PR-2.md, docs/projects/login/PR-3.md still has" "git -C $WORK/wt commit -m x"
+
 [ "$failures" -eq 0 ]
