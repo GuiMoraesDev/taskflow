@@ -32,7 +32,7 @@ Report only these items:
    consequences of these questions.
 3. The last three session-log entries, one line for each entry.
 4. The **frontier**: each ⬜ task whose blockers are settled and whose pull
-   request has agreed criteria. Give the model that each task declares. If the
+   request has agreed criteria and tests. Give the model that each task declares. If the
    criteria of a pull request are still 📋, list that pull request as owed by
    the owner. The order of the ledger shows which task to prefer, so list that
    task first. Do not start any of the tasks.

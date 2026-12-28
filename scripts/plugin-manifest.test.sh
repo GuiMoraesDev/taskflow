@@ -280,4 +280,7 @@ while IFS= read -r shipped_file; do
 done < <(find "${shipped_files[@]}" -name '*.md')
 report "no file delays the approval of the tests to a later pull request" "$late_approvals"
 
+report "one marker shows that the criteria and the tests are agreed" \
+  "$(missing_lines "$plan_start/templates/PR.md" '## Acceptance criteria and tests: 📋 in discussion')$(missing_lines "$plan_start/SKILL.md" 'Mark both `✅ agreed <date>` in each')$(missing_lines "$task_run" 'mark both `✅ agreed <date>`' 'with agreed criteria and tests')$(missing_lines "$ROOT/commands/plan-status.md" 'agreed criteria and tests')"
+
 [ "$failures" -eq 0 ]

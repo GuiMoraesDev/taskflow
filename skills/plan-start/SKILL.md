@@ -178,8 +178,8 @@ Tell the owner the cost of each criterion that makes the work wider. Then ask fo
 `AskUserQuestion`: approve and start, or change something first. Take each edit, write it into the files and
 ask again. Silence is not agreement. A reply about a different subject is not agreement.
 
-"Go" approves the criteria and the tests of the full plan. Mark the criteria of each pull request
-`✅ agreed <date>` and log the approval of its tests.
+"Go" approves the criteria and the tests of the full plan. Mark both `✅ agreed <date>` in each
+`PR-<n>.md`.
 
 ## 7. Start
 

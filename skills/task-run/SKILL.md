@@ -11,7 +11,7 @@ The owner made the decisions in the kickoff of `plan-start`. This skill does the
 work. Apply one task at a time, in one commit. After the log, start the next task
 of the frontier in the same turn. Name it in one line. Do not ask if you can continue.
 
-The **frontier** is each ⬜ task with settled blockers and agreed criteria. The
+The **frontier** is each ⬜ task with settled blockers, and with agreed criteria and tests. The
 order in the plan shows which task to prefer. If the owner names one task, apply
 only that task.
 
@@ -26,7 +26,7 @@ Only the events in this table stop work:
 | ---- | ---------------------- |
 | A ⚠️ critical decision, as **The mark of a question** in `plan-start` tells | The consequence first, then the options and your recommendation |
 | Work that is out of the scope of `PLAN.md` | The area, the reason and the cost |
-| Criteria or tests that are not `✅ agreed`, for example in a converted plan | The open criteria and the test table |
+| Criteria or tests that are not `✅ agreed`, for example in a converted plan | The open criteria, and the test table with the questions of `grilling-code.md` |
 | An approved or existing test that must become weaker, or that you must remove | The lost coverage and the behaviour risk |
 | A gate that continues to fail after real attempts to correct it | The error and the attempts |
 | A reviewer blocker that stays after the second review | The finding and the attempts |
@@ -65,6 +65,7 @@ Recommend a new grilling session for that part of the plan.
 ## Step 1 - preflight
 
 1. **Agreement.** Make sure that the criteria and the tests of the pull request are agreed.
+   When the owner agrees at a hard stop, mark both `✅ agreed <date>`.
 2. **Feedback.** Before the first task of a pull request, read each 👀 pull
    request with one `gh api` GET. Look for owner comments that the log does not
    have. Ignore the "Look here:" comments. If you find feedback, tell the owner to
