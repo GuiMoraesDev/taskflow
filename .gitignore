@@ -7,3 +7,4 @@ docs/
 
 # Dev tooling - husky and the version check.
 node_modules/
+__pycache__/
