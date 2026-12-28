@@ -26,14 +26,13 @@ Only the events in this table stop work:
 | ---- | ---------------------- |
 | A ⚠️ critical decision, as **The mark of a question** in `plan-start` tells | The consequence first, then the options and your recommendation |
 | Work that is out of the scope of `PLAN.md` | The area, the reason and the cost |
-| Acceptance criteria that are not `✅ agreed` | The open criteria |
-| The test table at the first task of a pull request, if the kickoff did not approve it | The table from step 1 |
+| Criteria or tests that are not `✅ agreed`, for example in a converted plan | The open criteria and the test table |
 | An approved or existing test that must become weaker, or that you must remove | The lost coverage and the behaviour risk |
 | A gate that continues to fail after real attempts to correct it | The error and the attempts |
 | A reviewer blocker that stays after the second review | The finding and the attempts |
 | A 🙋 row, a login, a merge or a necessary tool that is not available | The action that the owner must do |
 
-A stop for the criteria or the test table blocks all the tasks of its pull request.
+A stop for the criteria or the tests blocks all the tasks of its pull request.
 Each other stop blocks only its task and the tasks that depend on it. Mark them 🚧.
 Continue with the other tasks of the frontier. When the frontier is empty, give all
 the stops to the owner in one message. When the owner settles a stop,
@@ -65,22 +64,12 @@ Recommend a new grilling session for that part of the plan.
 
 ## Step 1 - preflight
 
-1. **Criteria.** Make sure that the criteria of the pull request are agreed.
+1. **Agreement.** Make sure that the criteria and the tests of the pull request are agreed.
 2. **Feedback.** Before the first task of a pull request, read each 👀 pull
    request with one `gh api` GET. Look for owner comments that the log does not
    have. Ignore the "Look here:" comments. If you find feedback, tell the owner to
    run `/review-feedback <pr>`. Then continue.
-3. **Tests.** At the first task of a pull request, collect the test table of all
-   its tasks. Continue if the kickoff approved the table. If not, it is a hard stop:
-
-   | Test | Covers | Why it is important |
-   | ---- | ------ | ------------------- |
-   | `it("refuses the sixth failed login within a minute with 429")` | AC-1 | Pins the threshold |
-
-   For a changed test, tell what it asserted before and why that changes. Name each
-   criterion that has no test. Use `grilling-code.md` for the questions about
-   critical logic. Log the approval and its source.
-4. **Branch.** Use the branch that the pull request file names. Never commit on the
+3. **Branch.** Use the branch that the pull request file names. Never commit on the
    default branch. The first task creates the branch from its base. If the pull
    request depends on an open one, the base is the branch of that pull request. Do
    not wait for the merge. A later task uses the same branch and pulls first. If

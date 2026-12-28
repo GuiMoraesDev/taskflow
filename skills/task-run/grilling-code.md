@@ -21,13 +21,13 @@ format changes and syntax.
 
 | Where | What |
 | ----- | ---- |
-| `task-run` step 1, the test table | The test rows that pin these kinds get the questions below |
+| `plan-start` step 6, the test tables | The test rows that pin these kinds get the questions below |
 | `task-run` step 2 | The writer reports each site of these kinds that it writes, with the path and the line |
 | `task-run` step 4 | The inline comments show the flagged sites, after the findings of the reviewer |
 
 ## Questioning the tests
 
-With the test table, ask **concise, high-impact questions** about intent, edge cases
+With the test tables of the kickoff, ask **concise, high-impact questions** about intent, edge cases
 and domain invariants. Do not ask about trivial syntax. Connect each question
 to a test row:
 

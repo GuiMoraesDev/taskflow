@@ -170,17 +170,18 @@ Send one message with all of the plan, so that the owner agrees to it in one sit
 
 1. The preflight result: the baseline counts, and each action that the owner must do.
 2. Each pull request: the title, the branch, the estimated size, its criteria and its tasks.
-3. The test table of the first pull request. The later pull requests show their table when they start.
+3. The test table of each pull request, with the columns of `templates/PR.md`. For a changed test, tell what it
+   asserted before and why that changes. Put the questions of `../task-run/grilling-code.md` next to their rows.
 4. The items that stop the run, from the hard stops of `task-run`.
 
 Tell the owner the cost of each criterion that makes the work wider. Then ask for "go" through
 `AskUserQuestion`: approve and start, or change something first. Take each edit, write it into the files and
 ask again. Silence is not agreement. A reply about a different subject is not agreement.
 
-After "go", mark the criteria of each pull request `✅ agreed <date>`. Log the approval of the first test
-table.
+"Go" approves the criteria and the tests of the full plan. Mark the criteria of each pull request
+`✅ agreed <date>` and log the approval of its tests.
 
 ## 7. Start
 
-In the same turn, run `task-run` on the first task. Do not ask "should I start?". The test table of the first
-pull request is already approved, so do not show it again.
+In the same turn, run `task-run` on the first task. Do not ask "should I start?". The tests are
+already approved, so do not show them again.

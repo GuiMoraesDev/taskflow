@@ -24,8 +24,8 @@ that model. If not, use a subagent that runs on that model.
 
 Write the tests first. Derive the tests of each task from the criteria. Watch
 the tests fail for the right reason before you write the implementation. Then
-write the implementation to make the tests pass. The repo owner approves all
-the tests of a pull request one time, up front, with the reason why each test
+write the implementation to make the tests pass. The repo owner approves the
+tests of the full plan one time, in the kickoff, with the reason why each test
 matters. Log an added test. Do not make an approved test weaker without the
 owner. An independent opus agent reviews each pull request before you mark it
 ready. If a task changes no behaviour, the task says so and gives the reason.
