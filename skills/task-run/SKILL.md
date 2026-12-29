@@ -187,9 +187,8 @@ Push the branch. Then use the position of the task:
 | Only one | Open the draft. Then do the actions of the last task |
 
 - **Stack:** when the base is the branch of an open pull request, add the new one to its stack immediately
-  after `gh pr create`. In the worktree of the base, run `git pull --rebase origin <base>`, then `gh stack add <branch>`, or `gh stack init <base> <branch>`
-  if the base has no stack. Then run `gh stack submit --auto` there. If the base is not the top of its stack or
-  `gh stack` fails, log it and continue: `finish.md` makes the full stack.
+  after `gh pr create`. Run `gh stack link <pull request numbers, from the first of the stack to the new one>`.
+  Use numbers, not branch names: numbers push nothing. If the base is not the top of its stack or the command fails, log it and continue: `finish.md` makes the full stack.
 - **Title:** the title in the plan, after `pullRequests.titlePrefix`.
 - **Body:** `templates/PR-body.md`. Tick the line of each criterion when its task is
   complete.

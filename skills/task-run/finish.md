@@ -22,10 +22,10 @@ work is local. Run each `gh stack` command in the worktree of the last pull requ
 If a pull request has no worktree, create it with `worktrees.md`. If the main checkout has the last
 branch, use its path. Only the first time, before a rebase, run
 `git pull --rebase origin <branch>` in each worktree. Then run
-`git ls-remote --heads origin <all branches>` and keep the hashes for step 4.
+`git ls-remote --heads origin <all branches>` and write the hashes in the log of each
+`PR-<n>.md` for step 4. If the log already has them, a rebase started: do not pull again.
 
-If a stack does not have exactly these branches in this order, first run `gh stack unstack` in one of its
-worktrees: it removes the group, not the pull requests. If one stack is already correct, omit `init`.
+If a stack does not have exactly these branches in this order, first run `gh stack unstack <stack number>`: it removes the group, not the pull requests. If one stack is already correct, omit `init`.
 
 ```bash
 cd .claude/worktrees/<last slug>
@@ -58,8 +58,8 @@ fails first. Do the steps 1 and 2 again. Then run the reviewer one more time. A 
 
 **First, protect the commits of other people.** `gh stack submit` and `gh stack push` can silently delete commits
 that are only on GitHub. Before each of them, run the `git ls-remote` command of step 1 again. If a hash
-changed, fetch and cherry-pick `<old hash>..origin/<branch>` on its branch.
-Keep the new hash and do the steps 1 to 3 again.
+changed, fetch. If the branch does not contain the new hash, cherry-pick `<old hash>..origin/<branch>` on it and do the
+steps 1 to 3 again. Log the new hashes then, and after each push.
 
 ```bash
 gh stack submit --auto --open
@@ -73,7 +73,7 @@ comments of `task-run` step 4. Set each pull request to 👀 in the plan, with i
 - If the repo has no stacks (exit code 9) or the branches are in a fork, run `gh stack push`. Then, for each pull
   request in merge order, run `gh pr edit <n> --base <previous branch>` and `gh pr ready <n>`.
 - To correct a published stack, do the `git pull` and `git ls-remote` of step 1 first. Commit on the branch that owns
-  the change and run `gh stack rebase --upstack` in its worktree. Then run the gates on the last branch and `gh stack push`.
+  the change and run `gh stack rebase`. Then run the gates on the last branch and `gh stack push`.
 
 ## 5. Clean up
 
