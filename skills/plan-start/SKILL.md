@@ -155,7 +155,7 @@ Number `TASK-n` and `Q-n` across the full plan. An ID then names one item only.
 - **Files:** the real paths, with the tests. A task with no file list is not planned yet.
 - **Tests:** a test, red first, only for logic that can break: a branch, a loop, a parser, money, security, a
   data write or a bug fix. Each test gives its criteria and why it is important. Criteria can share a test.
-- **No new test:** each other criterion has this mark and the reason. The owner approves it with the tests.
+- **No new test:** each other criterion, and each task with no criterion, has this mark and the reason. The owner approves it with the tests.
   Examples: a fixed text, an instruction, a refactor that the current suite proves, a version bump, a 🙋 step.
 
 **Cut vertically.** A task carries one behaviour through each layer that it affects. Ask what is true after

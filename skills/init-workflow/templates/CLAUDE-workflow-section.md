@@ -34,8 +34,8 @@ time, each in its own worktree. Each task gives the model that must do it. Make 
 change inline if the session already runs that model and only one pull request is
 active. If not, start a subagent on that model. Write a
 test only for logic that can break: a branch, a loop, a parser, money, security, a
-data write or a bug fix. Criteria can share a test. For each other criterion, the plan
-gives the reason for no test, and the repo owner approves it. Write the
+data write or a bug fix. Criteria can share a test. For each other criterion, and each
+task with no criterion, the plan gives the reason for no test, and the repo owner approves it. Write the
 tests first. Make the tests of the task from the acceptance criteria. The repo
 owner approves the tests of the full plan one time, in the kickoff.
 Log an added test. Do not make an approved test weaker without the owner. Make

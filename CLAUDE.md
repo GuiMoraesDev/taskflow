@@ -27,7 +27,8 @@ runs on that model.
 
 Write a test only for logic that can break: a branch, a loop, a parser, money,
 security, a data write or a bug fix. Criteria can share a test. For each other
-criterion, the plan gives the reason for no test, and the owner approves it.
+criterion, and each task with no criterion, the plan gives the reason for no test, and
+the owner approves it.
 
 Write the tests first. Derive the tests of each task from the criteria. Watch
 the tests fail for the right reason before you write the implementation. Then
