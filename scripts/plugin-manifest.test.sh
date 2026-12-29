@@ -283,9 +283,9 @@ report "no file delays the approval of the tests to a later pull request" "$late
 report "one marker shows that the criteria and the tests are agreed" \
   "$(missing_lines "$plan_start/templates/PR.md" '## Acceptance criteria and tests: 📋 in discussion')$(missing_lines "$plan_start/SKILL.md" 'Mark both `✅ agreed <date>` in each')$(missing_lines "$task_run" 'mark both `✅ agreed <date>`' 'with agreed criteria and tests')$(missing_lines "$ROOT/commands/plan-status.md" 'agreed criteria and tests')"
 
-report "PLAN.md shows what each pull request depends on and its wave" \
-  "$(missing_lines "$plan_start/templates/PLAN.md" '| Status | PR | Title | Branch | Depends on | Wave | Size |' 'merge order')"
-report "plan-start separates the files of the pull requests in one wave" \
+report "PLAN.md shows what each pull request depends on" \
+  "$(missing_lines "$plan_start/templates/PLAN.md" '| Status | PR | Title | Branch | Depends on | Size |' 'merge order')"
+report "plan-start separates the files of independent pull requests" \
   "$(missing_lines "$plan_start/SKILL.md" 'neither depends on the other and they share no file' 'The version in `.claude-plugin/plugin.json` is the one exception')"
 report "plan-start prefers separate files and a short chain" \
   "$(missing_lines "$plan_start/SKILL.md" 'Prefer the split with separate files and the shortest chain')"
@@ -298,10 +298,16 @@ worktree_block="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit
 worktree_problem="no command block"
 if [ -n "$worktree_block" ]; then
   sandbox="$(mktemp -d)"
-  git -C "$sandbox" init -q -b main
-  git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m base
-  worktree_problem="$(cd "$sandbox" && printf '%s\n' "$worktree_block" | sed 's|<branch>|feat/export|g; s|<slug>|export|g; s|<base>|main|g' | bash 2>&1 >/dev/null | grep -i fatal)"
-  [ "$(git -C "$sandbox/.claude/worktrees/export" branch --show-current 2>/dev/null)" = feat/export ] || worktree_problem="no worktree on the new branch $worktree_problem"
+  commit_empty() { git -C "$1" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m "$2"; }
+  git init -q -b main "$sandbox/origin"
+  commit_empty "$sandbox/origin" old
+  git clone -q "$sandbox/origin" "$sandbox/repo"
+  commit_empty "$sandbox/origin" new
+  worktree_problem="$(cd "$sandbox/repo" && printf '%s\n' "$worktree_block" | sed 's|<branch>|feat/export|g; s|<slug>|export|g; s|<base>|origin/main|g' | bash 2>&1 >/dev/null | grep -i fatal)"
+  export_tree="$sandbox/repo/.claude/worktrees/export"
+  [ "$(git -C "$export_tree" branch --show-current 2>/dev/null)" = feat/export ] || worktree_problem="no worktree on the new branch $worktree_problem"
+  [ "$(git -C "$export_tree" log -1 --format=%s 2>/dev/null)" = new ] || worktree_problem="$worktree_problem starts from an old commit"
+  [ -z "$(git -C "$export_tree" for-each-ref --format='%(upstream)' refs/heads/feat/export 2>/dev/null)" ] || worktree_problem="$worktree_problem tracks the base"
   rm -rf "$sandbox"
 fi
 report "worktrees.md creates a worktree on a new branch" "$worktree_problem"
@@ -310,6 +316,18 @@ report "worktrees.md keeps the pull requests moving and apart" \
 report "task-run uses the worktrees" "$(missing_lines "$task_run" 'worktrees.md')"
 report "a worktree gets its dependencies and stays out of git" \
   "$(missing_lines "$ROOT/examples/workflow.example.json" '"worktree"' '"setup"' '"copy"')$(missing_lines "$ROOT/.claude/.gitignore" 'worktrees/')$(missing_lines "$init_workflow" 'lists `workflow.env` and `worktrees/`' '| `worktree`')"
+
+sandbox="$(mktemp -d)"
+git -C "$sandbox" init -q -b main
+git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m base
+git -C "$sandbox" -c core.hooksPath=/dev/null worktree add -q -b linked "$sandbox/linked"
+printf '#!/bin/sh\ntouch ran\n' > "$sandbox/.git/hooks/pre-push"
+chmod +x "$sandbox/.git/hooks/pre-push"
+hook_problem="$(for checkout in main:. worktree:linked; do
+  (cd "$sandbox/${checkout#*:}" && sh "$ROOT/.husky/pre-push"; [ -f ran ]) || printf ' not run in the %s' "${checkout%:*}"
+done)"
+rm -rf "$sandbox"
+report "the local pre-push hook runs in a worktree and in the main checkout" "$hook_problem"
 
 report "worktrees.md defines what can start, and runs each command in the worktree" \
   "$(missing_lines "$worktrees" 'except `.claude-plugin/plugin.json`' '**complete**' '**active**' 'gh pr create --head <branch>' 'Give the worktree path to `pr-reviewer`' 'with each `/` changed to `-`' 'the next free version' 'After each merge of a different pull request')"

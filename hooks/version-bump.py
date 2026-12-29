@@ -17,7 +17,7 @@ import re
 import subprocess
 import sys
 
-from git_command import git_pattern, target_folder
+from git_command import blank_heredocs, git_pattern, target_folder
 
 MANIFEST = ".claude-plugin/plugin.json"
 VERSION = re.compile(r'("version"\s*:\s*")(\d+)\.(\d+)\.(\d+)(")')
@@ -87,7 +87,8 @@ def on_push(cwd, base):
 def plugin_repos(command, subcommand, cwd):
     repos = {}
     for match in re.finditer(git_pattern(subcommand), command):
-        root = git(target_folder(match, cwd), "rev-parse", "--show-toplevel")
+        folder = target_folder(match, cwd)
+        root = folder and git(folder, "rev-parse", "--show-toplevel")
         if root and os.path.isfile(os.path.join(root, MANIFEST)):
             base = base_version(root)
             if base:
@@ -101,7 +102,7 @@ def main():
     except json.JSONDecodeError:
         return 0
 
-    command = payload.get("tool_input", {}).get("command", "")
+    command = blank_heredocs(payload.get("tool_input", {}).get("command", ""))
     cwd = payload.get("cwd") or os.getcwd()
     commits = plugin_repos(command, "commit", cwd)
     pushes = plugin_repos(command, "push", cwd)
