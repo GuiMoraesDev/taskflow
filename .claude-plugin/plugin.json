@@ -1,7 +1,7 @@
 {
   "name": "taskflow",
   "description": "Plan-and-task workflow. Scaffolds the plan and one file for each pull request. Agrees acceptance criteria first. Makes tests fail before they pass. Makes one commit for each task. Asks all questions in one kickoff. Starts a bug fix with a failing test. Keeps docs and diagrams in sync. Reviews each pull request against its criteria and the rules of the repo.",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "author": {
     "name": "Guilherme Moraes"
   },

@@ -89,4 +89,5 @@ Then give the final report of `task-run`. Start it with the QA pull request: its
 link and `git switch <last branch>`. Give the owner the command that merges the full stack:
 `gh stack merge <last pull request> --merge`. Never run it. GitHub makes one merge commit for each
 pull request, in one push.
-If there is no stack on GitHub, the owner merges in order with merge commits and deletes each branch after its merge.
+If there is no stack on GitHub, the owner merges in order with merge commits. After each merge, the owner first runs
+`gh pr edit <next> --base <default branch>`, then deletes the merged branch. In the other order, GitHub can close the next pull request.

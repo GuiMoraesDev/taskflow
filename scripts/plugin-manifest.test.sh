@@ -394,7 +394,7 @@ report "gh stack is the only stack tool that a shipped file names" \
   "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stack settings|pullRequests\.stack|"stack"' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
 
 report "finish.md keeps the sequence complete when the normal path fails" \
-  "$(missing_lines "$finish" 'git pull --rebase origin <branch>' 'git ls-remote --heads origin <all branches>' 'Before each of them' 'do the steps 1 to 3 again' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' '--continue' 'If a gate fails')"
+  "$(missing_lines "$finish" 'gh pr edit <next> --base <default branch>' 'git pull --rebase origin <branch>' 'git ls-remote --heads origin <all branches>' 'Before each of them' 'do the steps 1 to 3 again' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' '--continue' 'If a gate fails')"
 report "a dependent pull request does not start from a skipped branch" \
   "$(missing_lines "$worktrees" 'that is not skipped' 'merge the other branches that are not skipped')"
 report "the full review blocks on a decision that the code does not follow" \
