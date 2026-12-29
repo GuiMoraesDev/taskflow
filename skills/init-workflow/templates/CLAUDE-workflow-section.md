@@ -23,7 +23,7 @@ gives the reviewer a reading order. Each pull request has acceptance criteria. T
 owner agrees to these criteria before any task of the pull request starts. A
 pull request has one branch. The first task of the pull request opens it as a
 draft. It becomes ready after the final review of the plan. Then the pull requests
-go into one sequence, and the last one has all the changes for QA. The pull request goes into the default
+become one stack with `gh stack`, and the last one has all the changes for QA. The pull request goes into the default
 branch only when the repo owner reviews and merges it. The `pullRequests` key
 in `.claude/workflow.json` sets the branch prefix, the title prefix, the labels
 and the assignee of each pull request.

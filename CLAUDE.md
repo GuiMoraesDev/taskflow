@@ -36,8 +36,8 @@ write the implementation to make the tests pass. The repo owner approves the
 tests of the full plan one time, in the kickoff, with the reason why each test
 matters. Log an added test. Do not make an approved test weaker without the
 owner. An independent opus agent reviews each pull request. After the last one, it
-reviews the full plan. Then the pull requests go into one sequence, and the last one
-has all the changes for QA.
+reviews the full plan. Then the pull requests become one stack with `gh stack`, and the
+last one has all the changes for QA.
 
 | Symbol | Model  | Scope                                                                                                                                         |
 | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -29,6 +29,7 @@ To use it, you need these tools in your environment:
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/setup)
 - [Python 3](https://www.python.org/downloads/) on your `PATH`, because the hooks are Python scripts
 - [Git](https://git-scm.com/downloads) and the [GitHub CLI](https://cli.github.com/), with a login to the remote of your repo, because Taskflow opens and updates your pull requests
+- [`gh stack`](https://github.com/github/gh-stack) 0.2.0 or later, for a plan with two or more pull requests: `gh extension install github/gh-stack`
 - Lint, type check and test commands that your repo can already run
 
 ## Installing the plugin 🧰
@@ -65,9 +66,10 @@ Then, in the repo where you want to use the plugin, run these commands:
    only for the hard stops in `task-run`, for example a security decision or a merge.
 3. **Repeat.** The first task of a pull request opens it as a draft. A senior review
    comes after the last task, and Claude fixes the blockers of that review.
-4. **Finish.** Claude merges the branches into one sequence, runs all the gates on the last
+4. **Finish.** Claude puts the pull requests into one GitHub stack, runs all the gates on the last
    one and reviews the full plan against each criterion. Then the pull requests become ready.
    The last one has all the changes, with a QA list for you.
+   You merge the full stack with one `gh stack merge` command.
 5. **Check in.** `/plan-status` shows where you are, the open questions and what they
    block. `/deviation` records each event that did not go as planned.
 

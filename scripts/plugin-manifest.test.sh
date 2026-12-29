@@ -339,46 +339,66 @@ finish_steps="$(grep '^## ' "$finish" 2>/dev/null | tr '\n' ' ')"
 report "finish.md chains, checks and reviews before it publishes" \
   "$([ "$finish_steps" = '## 1. Chain ## 2. Gates ## 3. Review ## 4. Publish ## 5. Clean up ' ] || echo "${finish_steps:-no steps}")"
 
-chain_command="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit } inside' "$finish" 2>/dev/null)"
-chain_problem="no command block"
-if [ -n "$chain_command" ]; then
+chain_commands="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit } inside' "$finish" 2>/dev/null)"
+chain_problem() {
+  local files="$1" sandbox
+  [ -n "$chain_commands" ] || { echo "no command block"; return; }
   sandbox="$(mktemp -d)"
-  sandbox_git() { git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"; }
-  sandbox_git init -q -b main
-  sandbox_git config user.name t
-  sandbox_git config user.email t@t
-  sandbox_git config commit.gpgsign false
-  sandbox_git config core.hooksPath /dev/null
-  sandbox_git commit -q --allow-empty -m base
-  for name in one two three; do
-    sandbox_git worktree add -q -b "feat/$name" "$sandbox/.claude/worktrees/$name" main
-    echo "$name" > "$sandbox/.claude/worktrees/$name/$name.txt"
-    git -C "$sandbox/.claude/worktrees/$name" add "$name.txt"
-    git -C "$sandbox/.claude/worktrees/$name" commit -q -m "$name"
-  done
-  for link in one:two two:three; do
-    (cd "$sandbox" && printf '%s\n' "$chain_command" | sed "s|<slug>|${link#*:}|g; s|<previous branch>|feat/${link%:*}|g" | bash > /dev/null 2>&1)
-  done
-  chain_problem="$(for name in one two three; do [ -f "$sandbox/.claude/worktrees/three/$name.txt" ] || printf ' the last branch does not have %s' "$name"; done)"
+  (
+    export GIT_CONFIG_GLOBAL="$sandbox/gitconfig" GIT_EDITOR=true
+    git config --global user.name t
+    git config --global user.email t@t
+    git config --global "url.$sandbox/origin.git.insteadOf" https://github.com/taskflow/sandbox.git
+    git init -q --bare "$sandbox/origin.git"
+    git init -q -b main "$sandbox/repo"
+    cd "$sandbox/repo" || exit
+    git remote add origin https://github.com/taskflow/sandbox.git
+    echo 0 > version
+    git add version
+    git commit -q -m base
+    git push -q -u origin main
+    for name in one two three; do
+      git worktree add -q --no-track -b "feat/$name" ".claude/worktrees/feat-$name" origin/main
+      cd ".claude/worktrees/feat-$name" || exit
+      for file in $files; do echo "$name" > "${file/own/$name}"; done
+      git add .
+      git commit -q -m "$name"
+      cd "$sandbox/repo" || exit
+    done
+    printf '%s\n' "$chain_commands" | sed 's|<last slug>|feat-three|g; s|<all branches, in merge order>|feat/one feat/two feat/three|g' | bash
+    for name in two three; do
+      [ -n "$(git -C ".claude/worktrees/feat-$name" ls-files -u)" ] || continue
+      git -C ".claude/worktrees/feat-$name" checkout --theirs version
+      git -C ".claude/worktrees/feat-$name" add version
+      (cd .claude/worktrees/feat-three && gh stack rebase --continue)
+    done
+  ) > /dev/null 2>&1 < /dev/null
+  [ "$(git -C "$sandbox/repo" log --format=%s feat/three | paste -sd' ' -)" = "three two one base" ] || printf ' the last branch is not a linear chain of all the changes'
+  case "$files" in *version*) [ "$(git -C "$sandbox/repo" show feat/three:version)" = three ] || printf ' the last version is lost' ;; esac
   rm -rf "$sandbox"
+}
+if gh stack --version > /dev/null 2>&1; then
+  report "the chain gives a last branch with all the changes" "$(chain_problem own)"
+  report "the chain keeps the last version after a conflict in each branch" "$(chain_problem 'own version')"
+else
+  echo "skip the chain checks: gh stack is not installed"
 fi
-report "the chain gives a last branch with all the changes" "$chain_problem"
 report "finish.md uses no force flag" "$([ -f "$finish" ] || echo 'no file')$(grep -nE '(--force|git (push|worktree remove)[^`]* -f)' "$finish" 2>/dev/null)"
 report "finish.md handles a blocker, an open stop, a skipped pull request and a plan with one pull request" \
   "$(missing_lines "$finish" 'on the branch of its pull request' 'one more time' 'If a hard stop is open, do not start' 'A skipped pull request (❌) stays out' 'one pull request')"
 report "finish.md publishes the sequence and names the QA pull request" \
-  "$(missing_lines "$finish" 'gh pr edit <n> --base <previous branch>' 'gh pr ready <n>' 'git worktree remove' 'QA pull request')$(missing_lines "$ROOT/skills/task-run/templates/PR-body.md" '**QA**')"
+  "$(missing_lines "$finish" 'gh stack submit --auto --open' 'gh pr edit <n> --base <previous branch>' 'gh stack merge <last pull request> --merge' 'git worktree remove' 'QA pull request')$(missing_lines "$ROOT/skills/task-run/templates/PR-body.md" '**QA**')"
 report "task-run leaves the pull requests as drafts until finish.md" \
   "$(grep -nF 'gh pr ready' "$task_run")$(missing_lines "$task_run" 'finish.md')"
 report "pr-reviewer accepts a full plan" "$(missing_lines "$ROOT/agents/pr-reviewer.md" 'a full plan')"
 
 report "standards-review does not exist and no shipped file names it" \
   "$([ ! -e "$ROOT/skills/standards-review" ] || printf ' the skill exists')$(grep -rniE 'standards[- ]review' "${shipped_files[@]}" "$ROOT/.claude-plugin" --exclude='*.test.sh' --exclude-dir=standards-review)"
-report "no shipped file names a stack tool" \
-  "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stacking|stack settings|["`.*]stack\b' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
+report "gh stack is the only stack tool that a shipped file names" \
+  "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stack settings|pullRequests\.stack|"stack"' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
 
 report "finish.md keeps the sequence complete when the normal path fails" \
-  "$(missing_lines "$finish" 'fetch and merge its remote branch' 'do the steps 1 to 3 again' 'Complete each merge before the next one' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' 'merge the default branch into the first open one' 'delete its branch' 'If a gate fails')"
+  "$(missing_lines "$finish" 'fetch and merge its remote branch' 'do the steps 1 to 3 again' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' '--continue' 'If a gate fails')"
 report "a dependent pull request does not start from a skipped branch" \
   "$(missing_lines "$worktrees" 'that is not skipped' 'merge the other branches that are not skipped')"
 report "the full review blocks on a decision that the code does not follow" \
