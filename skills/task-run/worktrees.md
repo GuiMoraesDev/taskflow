@@ -38,7 +38,7 @@ git worktree add --no-track -b <branch> .claude/worktrees/<slug> <base>
 - If the branch exists, use `git worktree add .claude/worktrees/<slug> <branch>`. If the
   worktree exists, use it. If the main checkout has the branch, work there.
 - If the pull request depends on more than one, merge the other branches that are not skipped.
-  Leave out each merged pull request: the default branch has its commits.
+  If one of them is already merged and `<base>` is the branch of a pull request, merge `origin/<default branch>` in its place.
 - After each merge of a different pull request, tell the reviewer to ignore the merged commits.
 - Copy each file of `worktree.copy` with `cp`. Never read these files: they can have secrets.
 - Run the `worktree.setup` command in the worktree. A failure is a failed gate.
