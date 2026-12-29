@@ -131,7 +131,7 @@ pull request has that file, follow **A common file** in `worktrees.md`.
 ## Step 3 - check
 
 1. **Tests.** Compare the tests with the approved table. When the diff changes a
-   test, run the **Test changes** check of `standards-review`. An alert is a hard stop.
+   test, run the **Test changes** check of `agents/pr-reviewer.md`. A test bent to pass is a hard stop.
 2. **Decisions.** Apply the decision rule to each business rule of the writer.
 3. **Gates.** Run the `gates` of `.claude/workflow.json` in this order: lint, types,
    unit. Run e2e when a changed or new file matches `e2eTriggerPaths`. Use the
@@ -195,8 +195,9 @@ Push the branch. Then use the position of the task:
 
 ### Review
 
-Spawn `pr-reviewer` with `model` set to `models.deep`. Give it the base, the exact
-criteria and the path of the repo `CLAUDE.md`. For a Codex model, use
+Spawn `pr-reviewer` with `model` set to `models.deep`. Give it the worktree path, the
+base, the exact criteria, each approved reason for no test, each approved test change and the
+path of the repo `CLAUDE.md`. For a Codex model, use
 `codex:codex-rescue`.
 
 Correct each blocker on the model of its task, in its own commit. For a real bug,

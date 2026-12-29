@@ -40,7 +40,7 @@ If a gate fails, correct the cause on the branch of its pull request. Then do th
 Spawn `pr-reviewer` with `model` set to `models.deep`, for a full plan. Give it:
 
 - the worktree path of the last pull request, with the default branch as the base;
-- each criterion of the plan, with its pull request;
+- each criterion of the plan, with its pull request, its approved reason for no test and its approved test changes;
 - the decisions and the scope of `PLAN.md`, and the path of the repo `CLAUDE.md`.
 
 Correct each blocker on the branch of its pull request, with a test that fails first. Do
