@@ -25,7 +25,8 @@ branch, use its path. Only the first time, before a rebase, run
 `git ls-remote --heads origin <all branches>` and write the hashes in the log of each
 `PR-<n>.md` for step 4. If the log already has them, a rebase started: do not pull again.
 
-If a stack does not have exactly these branches in this order, first run `gh stack unstack <stack number>`: it removes the group, not the pull requests. If one stack is already correct, omit `init`.
+If a stack does not have exactly these branches in this order, first run
+`gh stack unstack <stack number>`: it removes the group, not the pull requests. If one stack is already correct, omit `init`.
 
 ```bash
 cd .claude/worktrees/<last slug>
@@ -58,8 +59,8 @@ fails first. Do the steps 1 and 2 again. Then run the reviewer one more time. A 
 
 **First, protect the commits of other people.** `gh stack submit` and `gh stack push` can silently delete commits
 that are only on GitHub. Before each of them, run the `git ls-remote` command of step 1 again. If a hash
-changed, fetch. If the branch does not contain the new hash, cherry-pick `<old hash>..origin/<branch>` on it and do the
-steps 1 to 3 again. Log the new hashes then, and after each push.
+changed, fetch. If the branch does not contain the new hash, cherry-pick `<old hash>..origin/<branch>`
+on it and do the steps 1 to 3 again. Log the new hashes then, and after each push.
 
 ```bash
 gh stack submit --auto --open
