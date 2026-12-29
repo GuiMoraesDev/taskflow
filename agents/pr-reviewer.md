@@ -40,7 +40,8 @@ Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/referenc
    reason, the criterion is not met. Each `file:line` points at the head version.
 4. Review each changed hunk for smells, anti-patterns, poor implementation and
    improvement opportunities. Each candidate must stay valid against the
-   objection of a competent reader.
+   objection of a competent reader. A `shortcut:` comment is a non-blocking finding: its
+   limit goes into **Known limits** of the pull request body.
 5. When tests changed, run the **Test changes** check on each changed test.
 6. Compare the change with each rule of `CLAUDE.md`, also a rule that the diff does not
    touch. If the change breaks a rule or makes it false, give the two locations.

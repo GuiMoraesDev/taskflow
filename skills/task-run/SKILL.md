@@ -224,6 +224,7 @@ size) and the `PR-<n>.md` file together. Add one log entry with these items:
 - the commit hash, the pull request number and the size;
 - the actual change, the tests that went from red to green and the suite counts;
 - each decision, with its source;
+- each known limit of the change, and when to remove it. Do not write it as a code comment;
 - each **deviation**. A smaller task and a larger task are both deviations.
 
 Use ⚠️ for a partial task and ❌ for a skipped task. Tell what you did not do and

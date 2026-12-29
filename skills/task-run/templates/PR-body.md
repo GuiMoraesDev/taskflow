@@ -17,6 +17,8 @@ an AI signature. Remove each section that has no content. -->
 
 **Decided by the agent** - <decision>: <reason>. Reverse it: <how>
 
+**Known limits** - <a limit of the change>: <when to remove it>
+
 **Where to look** - `<path>:<line>` <what to check there>
 
 <details><summary>Agreed behaviour</summary>
