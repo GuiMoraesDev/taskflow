@@ -19,6 +19,9 @@ in a pull request that is active or can start. The
 order in the plan shows which task to prefer. If the owner names one task, apply
 only that task.
 
+A 🔄 task with no agent that runs is an interrupted task. Continue it before you start a new task.
+Read the diff and the commits of its worktree, and run its tests. Then continue from the step that they show.
+
 The **Where plans live** section of `plan-start` finds `PLAN.md` and the `PR-<n>.md`
 files. If the plan has no `PLAN.md`, first do **Convert an old plan** of `plan-start`.
 
