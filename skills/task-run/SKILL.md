@@ -99,6 +99,7 @@ conversation. Give it all of these items:
 - the instruction to run no git command that writes;
 - the instruction to write only the tests first, and to stop after them;
 - the instruction to report the changed files, the deviations and the open items;
+- the instruction to report each known limit, and not to write it as a code comment;
 - the instruction to report each business rule that it selected, and each
   critical-logic site (see `grilling-code.md`) with its path and line.
 
@@ -112,7 +113,8 @@ Write only the tests. Then run the new and changed tests. Each test must fail on
 behaviour that its criterion names. An import error, a bad fixture or a syntax error
 proves nothing. Correct the test and run it again. If a test passes before the
 implementation, it also proves nothing. Correct it, or log that the behaviour
-already exists. Log each test with its failure.
+already exists. Log each test with its failure. In a shared test, see each check fail, or log
+that its behaviour already exists.
 
 An added test is not a stop. Log it with the criterion that it covers. For a 🔴 bug,
 also follow `bug-red-test`.
@@ -130,7 +132,7 @@ pull request has that file, follow **A common file** in `worktrees.md`.
 ## Step 3 - check
 
 1. **Tests.** Compare the tests with the approved table. When the diff changes a
-   test, run the **Test changes** check of `standards-review`. An alert is a hard stop.
+   test, run the **Test changes** check of `${CLAUDE_PLUGIN_ROOT}/agents/pr-reviewer.md`. A test bent to pass is a hard stop.
 2. **Decisions.** Apply the decision rule to each business rule of the writer.
 3. **Gates.** Run the `gates` of `.claude/workflow.json` in this order: lint, types,
    unit. Run e2e when a changed or new file matches `e2eTriggerPaths`. Use the
@@ -194,8 +196,9 @@ Push the branch. Then use the position of the task:
 
 ### Review
 
-Spawn `pr-reviewer` with `model` set to `models.deep`. Give it the base, the exact
-criteria and the path of the repo `CLAUDE.md`. For a Codex model, use
+Spawn `pr-reviewer` with `model` set to `models.deep`. Give it the worktree path, the
+base, the exact criteria, each approved reason for no test, each approved test change and the
+path of the repo `CLAUDE.md`. For a Codex model, use
 `codex:codex-rescue`.
 
 Correct each blocker on the model of its task, in its own commit. For a real bug,
@@ -222,6 +225,7 @@ size) and the `PR-<n>.md` file together. Add one log entry with these items:
 - the commit hash, the pull request number and the size;
 - the actual change, the tests that went from red to green and the suite counts;
 - each decision, with its source;
+- each known limit of the change, and when to remove it. Do not write it as a code comment;
 - each **deviation**. A smaller task and a larger task are both deviations.
 
 Use ⚠️ for a partial task and ❌ for a skipped task. Tell what you did not do and

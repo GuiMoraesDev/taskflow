@@ -66,7 +66,7 @@ Category: 🔴 bug · 🟡 refactor · 🟢 chore · 🔍 investigation
 
 **Approach:** <what to change>
 
-**No new test:** <the reason, for example: the current suite proves the behaviour before and after>
+**No new test:** <the criteria and the reason, for example: AC-3 is a fixed text with no logic>
 
 ## Log
 

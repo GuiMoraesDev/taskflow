@@ -17,7 +17,8 @@ and the CI workflow. Ask the owner only for a preference, a priority, a trade-of
    pull request from the files that you read.
 4. **Write draft criteria.** Include the error paths and the current behaviour that must not move.
 5. **Name the tests of each task.** For each test, give its criterion, the regression that it catches and the
-   reason that it fails against the current code. Or write **No new test** and the reason.
+   reason that it fails against the current code. Only logic that can break gets a test, as `SKILL.md` step 5
+   tells. For each other criterion, write **No new test** and the reason.
 6. **Give each task a model tier.**
    - 🧠 deep: it crosses module boundaries, or it touches the subsystem that `CLAUDE.md` names as risky.
    - ⚙️ single-surface: one layer, one view, one service, one spec.

@@ -92,13 +92,12 @@ Then, in the repo where you want to use the plugin, run these commands:
 | `task-run` | Runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
 | `bug-red-test` | Proves that a regression test fails against the old behaviour before the fix ships |
 | `docs-sync` | Checks your docs checklist. Also checks the glossary and the diagrams if your repo has them |
-| `standards-review` | Checks a diff against the standards in your `CLAUDE.md`. Warns you when someone bent a test to pass it, instead of updating the test with the behaviour |
 
 ### Agents
 
 | Agent | Tier | What it does |
 | --- | --- | --- |
-| `pr-reviewer` | deep | Reviews a pull request against its criteria. Flags ranked issues. At the end, reviews the full plan before Claude marks the pull requests ready |
+| `pr-reviewer` | deep | Reviews a pull request against its criteria and your `CLAUDE.md`. Flags ranked issues, tests that someone bent to pass and mistakes that no test catches. At the end, reviews the full plan before Claude marks the pull requests ready |
 
 ### Hooks
 
@@ -288,7 +287,7 @@ One file that you own holds everything specific to your repo: `.claude/workflow.
 4. **One task, one commit.** Each task makes something visibly true. It lists its category, model tier, files and tests. Claude does a wide mechanical change as expand, migrate, contract.
 5. **Only real decisions become questions.** Claude reads the repo for anything that it can answer itself. Each question comes with a recommendation, examples, the cost and how to undo it. Claude asks every question at the kickoff. During the work, Claude decides a new question that is cheap to reverse and reports it. Claude stops for a critical question.
 6. **Tests before code.** You approve all the tests one time, in the kickoff. Claude watches them fail, then implements until they pass. Claude logs an added test, and stops before it makes an approved test weaker. The pull request carries one-line "Look here:" comments on the critical logic that Claude wrote. Nothing reaches the default branch without a reviewed pull request.
-7. **No test? Say why.** A task without a new test explains why: it changes no behaviour and the current tests cover it. The test of a bug fix targets how the bug happens.
+7. **Tests only for logic that can break.** A branch, a loop, a parser, money, security, a data write and each bug fix get a test. Criteria can share one. Each other criterion says why it has no test, and you approve the reason. The test of a bug fix targets how the bug happens.
 8. **Docs before done.** Claude checks the docs checklist, and the diagrams if your repo keeps them, before it calls a behaviour change done.
 9. **Record surprises.** Claude puts each change from the plan in the log. The plan shows what you expected. The log shows what happened.
 10. **One clear language.** Claude writes all output in ASD-STE100 Simplified Technical English. The rules are in `references/ste.md`.

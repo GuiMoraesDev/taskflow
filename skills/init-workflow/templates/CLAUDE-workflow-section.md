@@ -12,15 +12,9 @@ request in `<project-name>/` under the plan directory. The plan directory
 comes from `.claude/workflow.json` and `.claude/workflow.env` (see plan-start).
 Run `/plan-start <project-name>` to create them.
 
-<!-- Keep the next paragraph only if this repo also uses another planning or
-     implementation workflow. Otherwise, delete it: a repo with one workflow
-     never has to ask the question that it answers. -->
-
-Apply each task through `task-run`. `task-run` includes the gates, the review,
-one commit and the session log. If a second workflow can also apply work, write
-here which workflow binds. Two workflows that record the same work give two
-answers about which work is done. The repo owner chooses which workflow owns
-the work. Neither tool makes this decision.
+Only `task-run` does the work of a plan: the gates, the review, one commit and the
+session log. No other pull request workflow replaces it, because two records of the
+same work give two answers about which work is done.
 
 The plan contains pull requests. Each pull request has one topic. The size
 guide is `<MAX_LINES>` changed lines, for an easy review. It is not a limit.
@@ -38,13 +32,15 @@ Each commit contains one task. In a pull request, apply the tasks one at a time.
 When `pullRequests.parallel` is `true`, independent pull requests run at the same
 time, each in its own worktree. Each task gives the model that must do it. Make the
 change inline if the session already runs that model and only one pull request is
-active. If not, start a subagent on that model. Write the
+active. If not, start a subagent on that model. Write a
+test only for logic that can break: a branch, a loop, a parser, money, security, a
+data write or a bug fix. Criteria can share a test. For each other criterion, and each
+task with no criterion, the plan gives the reason for no test, and the repo owner approves it. Write the
 tests first. Make the tests of the task from the acceptance criteria. The repo
 owner approves the tests of the full plan one time, in the kickoff.
 Log an added test. Do not make an approved test weaker without the owner. Make
 sure that each test fails for the correct reason. Then write the implementation
-that makes the tests pass. A task that changes no behaviour must say this and
-give the reason.
+that makes the tests pass.
 
 | Symbol | Model              | Scope                                                                                                         |
 | ------ | ------------------ | ------------------------------------------------------------------------------------------------------------- |
