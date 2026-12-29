@@ -92,13 +92,12 @@ Then, in the repo where you want to use the plugin, run these commands:
 | `task-run` | Runs each task from the tests that fail to the commit and the pull request. Continues until it needs you |
 | `bug-red-test` | Proves that a regression test fails against the old behaviour before the fix ships |
 | `docs-sync` | Checks your docs checklist. Also checks the glossary and the diagrams if your repo has them |
-| `standards-review` | Checks a diff against the standards in your `CLAUDE.md`. Warns you when someone bent a test to pass it, instead of updating the test with the behaviour |
 
 ### Agents
 
 | Agent | Tier | What it does |
 | --- | --- | --- |
-| `pr-reviewer` | deep | Reviews a pull request against its criteria. Flags ranked issues. At the end, reviews the full plan before Claude marks the pull requests ready |
+| `pr-reviewer` | deep | Reviews a pull request against its criteria and your `CLAUDE.md`. Flags ranked issues, tests that someone bent to pass and mistakes that no test catches. At the end, reviews the full plan before Claude marks the pull requests ready |
 
 ### Hooks
 

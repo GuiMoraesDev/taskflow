@@ -68,7 +68,7 @@ normalised_prose() {
 }
 
 ste_rule='Write all the output of this file in STE: follow `${CLAUDE_PLUGIN_ROOT}/references/ste.md`.'
-output_files="skills/plan-start/SKILL.md skills/task-run/SKILL.md skills/init-workflow/SKILL.md skills/standards-review/SKILL.md skills/docs-sync/SKILL.md skills/bug-red-test/SKILL.md commands/deviation.md commands/review-feedback.md commands/plan-status.md commands/next-task.md agents/pr-reviewer.md"
+output_files="skills/plan-start/SKILL.md skills/task-run/SKILL.md skills/init-workflow/SKILL.md skills/docs-sync/SKILL.md skills/bug-red-test/SKILL.md commands/deviation.md commands/review-feedback.md commands/plan-status.md commands/next-task.md agents/pr-reviewer.md"
 files_without_rule=""
 for output_file in $output_files; do
   awk '/^## / { exit } { print }' "$ROOT/$output_file" | grep -qxF "$ste_rule" || files_without_rule="$files_without_rule $output_file"
@@ -372,6 +372,8 @@ report "task-run leaves the pull requests as drafts until finish.md" \
   "$(grep -nF 'gh pr ready' "$task_run")$(missing_lines "$task_run" 'finish.md')"
 report "pr-reviewer accepts a full plan" "$(missing_lines "$ROOT/agents/pr-reviewer.md" 'a full plan')"
 
+report "standards-review does not exist and no shipped file names it" \
+  "$([ ! -e "$ROOT/skills/standards-review" ] || printf ' the skill exists')$(grep -rniE 'standards[- ]review' "${shipped_files[@]}" "$ROOT/.claude-plugin" --exclude='*.test.sh' --exclude-dir=standards-review)"
 report "no shipped file names a stack tool" \
   "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stacking|stack settings|["`.*]stack\b' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
 
