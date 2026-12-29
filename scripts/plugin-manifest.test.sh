@@ -311,6 +311,18 @@ report "task-run uses the worktrees" "$(missing_lines "$task_run" 'worktrees.md'
 report "a worktree gets its dependencies and stays out of git" \
   "$(missing_lines "$ROOT/examples/workflow.example.json" '"worktree"' '"setup"' '"copy"')$(missing_lines "$ROOT/.claude/.gitignore" 'worktrees/')$(missing_lines "$init_workflow" 'lists `workflow.env` and `worktrees/`' '| `worktree`')"
 
+sandbox="$(mktemp -d)"
+git -C "$sandbox" init -q -b main
+git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m base
+git -C "$sandbox" -c core.hooksPath=/dev/null worktree add -q -b linked "$sandbox/linked"
+printf '#!/bin/sh\ntouch ran\n' > "$sandbox/.git/hooks/pre-push"
+chmod +x "$sandbox/.git/hooks/pre-push"
+hook_problem="$(for checkout in main:. worktree:linked; do
+  (cd "$sandbox/${checkout#*:}" && sh "$ROOT/.husky/pre-push"; [ -f ran ]) || printf ' not run in the %s' "${checkout%:*}"
+done)"
+rm -rf "$sandbox"
+report "the local pre-push hook runs in a worktree and in the main checkout" "$hook_problem"
+
 report "worktrees.md defines what can start, and runs each command in the worktree" \
   "$(missing_lines "$worktrees" 'except `.claude-plugin/plugin.json`' '**complete**' '**active**' 'gh pr create --head <branch>' 'Give the worktree path to `pr-reviewer`' 'with each `/` changed to `-`' 'the next free version' 'After each merge of a different pull request')"
 report "task-run waits for background work and lets worktrees.md create the branches" \
