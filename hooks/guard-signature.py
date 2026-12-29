@@ -72,7 +72,7 @@ def message_files(command, cwd):
 
 
 def message_folders(command, cwd):
-    folders = [target_folder(match, cwd) for match in COMMIT.finditer(command)]
+    folders = [target_folder(match, cwd) or cwd for match in COMMIT.finditer(command)]
     if GH.search(command):
         folders.append(cwd)
     return list(dict.fromkeys(folders))

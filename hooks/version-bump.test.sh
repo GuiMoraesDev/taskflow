@@ -75,4 +75,28 @@ make_repo unpushed
 run_hook ahead "git -C ../untouched commit -m x && git -C ../unpushed push" > /dev/null
 check "AC-3 a denied chain bumps nothing" "$UNTOUCHED" "$(state untouched)"
 
+make_repo cdsession
+make_repo cdtarget
+run_hook cdsession "cd ../cdtarget && git commit -m x" > /dev/null
+check "cd commit bumps the target and leaves the session repo alone" "$BUMPED / $UNTOUCHED" "$(state cdtarget) / $(state cdsession)"
+
+unclear() {
+  make_repo "$1"
+  make_repo "$1-other"
+  run_hook "$1" "$3" > /dev/null
+  check "an unclear cd bumps nothing: $2" "$UNTOUCHED / $UNTOUCHED" "$(state "$1") / $(state "$1-other")"
+}
+
+unclear var variable "cd \"\$DIR\" && git commit -m x"
+unclear sub 'command substitution' "cd \$(echo ../sub-other) && git commit -m x"
+unclear closed 'closed subshell' "(cd ../closed-other && ls); git commit -m x"
+
+make_repo heredoc
+run_hook heredoc $'cat > notes.md <<\'EOF\'\ngit commit -m x\nEOF' > /dev/null
+check "commit words in a heredoc bump nothing" "$UNTOUCHED" "$(state heredoc)"
+
+make_repo after
+run_hook after $'cat > notes.md <<\'EOF\'\ndon\'t\nEOF\ngit commit -m x' > /dev/null
+check "a commit after a heredoc still bumps" "$BUMPED" "$(state after)"
+
 [ "$failures" -eq 0 ]

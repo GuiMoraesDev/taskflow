@@ -155,7 +155,7 @@ def main():
         return 0
 
     cwd = payload.get("cwd") or os.getcwd()
-    branch = current_branch(target_folder(committing, cwd))
+    branch = current_branch(target_folder(committing, cwd) or cwd)
     pending = in_progress_files(cwd, branch)
     if not pending:
         return 0
