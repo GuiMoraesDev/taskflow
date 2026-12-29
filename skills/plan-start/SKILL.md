@@ -74,6 +74,8 @@ owner. Put the other problems into the kickoff, each with the action that the ow
   first commit of the plan. Never stash or discard the changes of the owner.
 - Each command in `gates` passes on the base branch. Record the counts as the baseline.
 - Each label of the plan is in `gh label list`. `labels.onMissing` tells what to do with a missing label.
+- For two or more pull requests, `gh stack --version` shows 0.2.0 or later: older versions fail with worktrees. If
+  not, the action is `gh extension install github/gh-stack` or `gh extension upgrade stack`.
 - The model of each tier is available. A Codex model needs the Codex plugin.
 
 ## 4. Kickoff: the decisions

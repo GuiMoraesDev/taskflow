@@ -186,6 +186,9 @@ Push the branch. Then use the position of the task:
 | Last | Do the review. Update the body. The pull request stays a draft until `finish.md` |
 | Only one | Open the draft. Then do the actions of the last task |
 
+- **Stack:** when the base is the branch of an open pull request, add the new one to its stack immediately
+  after `gh pr create`. Run `gh stack link <pull request numbers, from the first of the stack to the new one>`.
+  Use numbers, not branch names: numbers push nothing. If the base is not the top of its stack or the command fails, log it and continue: `finish.md` makes the full stack.
 - **Title:** the title in the plan, after `pullRequests.titlePrefix`.
 - **Body:** `templates/PR-body.md`. Tick the line of each criterion when its task is
   complete.

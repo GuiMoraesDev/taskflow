@@ -8,7 +8,7 @@ an AI signature. Remove each section that has no content. -->
 - [ ] <criterion> → `<test file>`: <test name>
 - [ ] <criterion> → No new test: <reason>
 
-**Sequence** - <n> of <total>, after #<previous>. Merge in this order, with a merge commit. Delete each branch after its merge.
+**Stack** - <n> of <total>, after #<previous>. Merge the full stack: `gh stack merge <last pull request> --merge`
 
 **QA** - <only in the last pull request of a plan: its branch has all the changes>
 - [ ] <each criterion of the plan, as an action and its result>

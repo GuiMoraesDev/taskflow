@@ -10,25 +10,34 @@ sequence of pull requests. The last one has all the changes, so the owner uses i
 - A skipped pull request (❌) stays out of the sequence. It is a hard stop if a
   later branch already contains the skipped commits: the owner keeps them, or that branch is
   built again.
-- Leave out each merged pull request. Before the chain, fetch and
-  merge the default branch into the first open one. That one has the default branch as its base.
-- If the plan has one pull request, its own review is sufficient. Do only the steps 4 and 5.
+- Leave out each merged pull request.
+- If the plan has one pull request, it needs no stack and its own review is sufficient. Do only the
+  steps 4 and 5, with `gh pr ready <n>` in place of `gh stack submit`.
 
-The sequence has the merge order of `PLAN.md`. Until step 4, all the work is local.
+The sequence is one stack of `gh stack`, in the merge order of `PLAN.md`. Until step 4, all the
+work is local. Run each `gh stack` command in the worktree of the last pull request, unless a step names a different one.
 
 ## 1. Chain
 
-For each pull request, fetch and merge its remote branch first, if it has new commits. Then, for
-each one after the first, in merge order, merge the branch before it. If a pull request has no
-worktree, create it with `worktrees.md`. If the main checkout has the branch, use its path:
+If a pull request has no worktree, create it with `worktrees.md`. If the main checkout has the last
+branch, use its path. Only the first time, before a rebase, run
+`git pull --rebase origin <branch>` in each worktree. Then run
+`git ls-remote --heads origin <all branches>` and write the hashes in the log of each
+`PR-<n>.md` for step 4. If the log already has them, a rebase started: do not pull again.
+
+If a stack does not have exactly these branches in this order, first run
+`gh stack unstack <stack number>`: it removes the group, not the pull requests. If one stack is already correct, omit `init`.
 
 ```bash
-git -C .claude/worktrees/<slug> merge --no-edit <previous branch>
+cd .claude/worktrees/<last slug>
+gh stack init <all branches, in merge order>
+gh stack rebase
 ```
 
-Complete each merge before the next one. If there is a conflict, keep the behaviour of
-the two pull requests and log it. If one criterion must then change, it is a hard stop.
-`.claude-plugin/plugin.json` keeps the version of the later pull request.
+Exit code 3 is a conflict. Correct the files in the worktree that the message names, and
+keep the behaviour of the two pull requests. Then `git add` them, run `gh stack rebase --continue`
+and log it. If one criterion must then change, run `gh stack rebase --abort`: it is a hard stop.
+In `.claude-plugin/plugin.json`, only the version line comes from the later pull request. Keep the other changes of the two.
 
 ## 2. Gates
 
@@ -48,18 +57,24 @@ fails first. Do the steps 1 and 2 again. Then run the reviewer one more time. A 
 
 ## 4. Publish
 
-First push each branch in merge order. Then do this for each pull request, in the same order:
+**First, protect the commits of other people.** `gh stack submit` and `gh stack push` can silently delete commits
+that are only on GitHub. Before each of them, run the `git ls-remote` command of step 1 again. If a hash
+changed, fetch. If the branch does not contain the new hash, cherry-pick `<old hash>..origin/<branch>`
+on it and do the steps 1 to 3 again. Log the new hashes then, and after each push.
 
 ```bash
-gh pr edit <n> --base <previous branch>
-gh pr ready <n>
+gh stack submit --auto --open
 ```
 
-The first pull request keeps the default branch as its base. Update each body with the
-**Sequence** line. Put the **QA** list in the last body. Post the "Look here:" comments of
-`task-run` step 4. Set each pull request to 👀 in the plan, with its size against its new base.
+This pushes the branches, sets each base, makes the stack on GitHub and marks each pull request
+ready. The rebase changed the commits, so it pushes with a lease. Never use a force flag.
+Update each body with the **Stack** line. Put the **QA** list in the last body. Post the "Look here:"
+comments of `task-run` step 4. Set each pull request to 👀 in the plan, with its size against its new base.
 
-If a push is refused, do the steps 1 to 3 again. Do not use a force flag.
+- If the repo has no stacks (exit code 9) or the branches are in a fork, run `gh stack push`. Then, for each pull
+  request in merge order, run `gh pr edit <n> --base <previous branch>` and `gh pr ready <n>`.
+- To correct a published stack, do the `git pull` and `git ls-remote` of step 1 first. Commit on the branch that owns
+  the change and run `gh stack rebase`. Then run the gates on the last branch and `gh stack push`.
 
 ## 5. Clean up
 
@@ -71,6 +86,7 @@ Do this for each worktree in `.claude/worktrees/` of this plan. If git refuses,
 keep the worktree and tell the owner why. Keep the branches.
 
 Then give the final report of `task-run`. Start it with the QA pull request: its number, its
-link and `git switch <last branch>`. Tell the owner to merge in sequence with merge commits,
-because a squash merge causes conflicts in the next pull request. After each merge, the owner must
-delete its branch: GitHub then moves the next pull request to the default branch.
+link and `git switch <last branch>`. Give the owner the command that merges the full stack:
+`gh stack merge <last pull request> --merge`. Never run it. GitHub makes one merge commit for each
+pull request, in one push.
+If there is no stack on GitHub, the owner merges in order with merge commits and deletes each branch after its merge.
