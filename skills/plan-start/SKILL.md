@@ -127,13 +127,12 @@ can go over the guide. Then give the reviewer a reading order.
   branch of the pull request that it depends on.
 - **Ticket:** only if a prefix has `{ticket}`. If you do not know the ticket, ask in the kickoff.
 - **Labels:** `labels.always`, and `labels.byType` for its type.
-- **Depends on, wave and merge order:** two pull requests are in one wave only if
-  neither depends on the other and they share no file. The wave only
-  shows the plan: `task-run` starts each pull request when those that it depends on are complete. The rows of `PLAN.md` are in merge order.
+- **Depends on and merge order:** two pull requests are independent only if neither depends on the other and they share no file.
+  `task-run` starts each pull request when those that it depends on are complete. The rows of `PLAN.md` are in merge order.
   The version in `.claude-plugin/plugin.json` is the one exception: give each pull request its own version, in
   merge order.
 
-Prefer the split with separate files and the shortest chain, because the pull requests of one wave run at the
+Prefer the split with separate files and the shortest chain, because independent pull requests run at the
 same time. First try to move the changes of a shared file into one pull request.
 If two pull requests share a file, the later one depends on the earlier one.
 

@@ -19,9 +19,10 @@ reviews and merges it. The branch prefix, title prefix, labels and assignee
 follow `pullRequests` in `.claude/workflow.json`.
 
 Make one commit for each task. In a pull request, apply one task at a time.
-Independent pull requests run at the same time, each in its own worktree. Each task declares the
-model that must take it. Make the change inline when the session already runs
-that model. If not, use a subagent that runs on that model.
+When `pullRequests.parallel` is `true`, independent pull requests run at the same time, each in
+its own worktree. Each task declares the model that must take it. Make the change inline when the
+session already runs that model and only one pull request is active. If not, use a subagent that
+runs on that model.
 
 Write the tests first. Derive the tests of each task from the criteria. Watch
 the tests fail for the right reason before you write the implementation. Then
