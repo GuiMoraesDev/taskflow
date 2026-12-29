@@ -24,6 +24,10 @@ its own worktree. Each task declares the model that must take it. Make the chang
 session already runs that model and only one pull request is active. If not, use a subagent that
 runs on that model.
 
+Write a test only for logic that can break: a branch, a loop, a parser, money,
+security, a data write or a bug fix. Criteria can share a test. For each other
+criterion, the plan gives the reason for no test, and the owner approves it.
+
 Write the tests first. Derive the tests of each task from the criteria. Watch
 the tests fail for the right reason before you write the implementation. Then
 write the implementation to make the tests pass. The repo owner approves the
@@ -31,7 +35,7 @@ tests of the full plan one time, in the kickoff, with the reason why each test
 matters. Log an added test. Do not make an approved test weaker without the
 owner. An independent opus agent reviews each pull request. After the last one, it
 reviews the full plan. Then the pull requests go into one sequence, and the last one
-has all the changes for QA. If a task changes no behaviour, the task says so and gives the reason.
+has all the changes for QA.
 
 | Symbol | Model  | Scope                                                                                                                                         |
 | ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |

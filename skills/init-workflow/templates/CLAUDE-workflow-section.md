@@ -38,13 +38,15 @@ Each commit contains one task. In a pull request, apply the tasks one at a time.
 When `pullRequests.parallel` is `true`, independent pull requests run at the same
 time, each in its own worktree. Each task gives the model that must do it. Make the
 change inline if the session already runs that model and only one pull request is
-active. If not, start a subagent on that model. Write the
+active. If not, start a subagent on that model. Write a
+test only for logic that can break: a branch, a loop, a parser, money, security, a
+data write or a bug fix. Criteria can share a test. For each other criterion, the plan
+gives the reason for no test, and the repo owner approves it. Write the
 tests first. Make the tests of the task from the acceptance criteria. The repo
 owner approves the tests of the full plan one time, in the kickoff.
 Log an added test. Do not make an approved test weaker without the owner. Make
 sure that each test fails for the correct reason. Then write the implementation
-that makes the tests pass. A task that changes no behaviour must say this and
-give the reason.
+that makes the tests pass.
 
 | Symbol | Model              | Scope                                                                                                         |
 | ------ | ------------------ | ------------------------------------------------------------------------------------------------------------- |

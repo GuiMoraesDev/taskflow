@@ -112,7 +112,8 @@ Write only the tests. Then run the new and changed tests. Each test must fail on
 behaviour that its criterion names. An import error, a bad fixture or a syntax error
 proves nothing. Correct the test and run it again. If a test passes before the
 implementation, it also proves nothing. Correct it, or log that the behaviour
-already exists. Log each test with its failure.
+already exists. Log each test with its failure. In a shared test, see each check fail, or log
+that its behaviour already exists.
 
 An added test is not a stop. Log it with the criterion that it covers. For a 🔴 bug,
 also follow `bug-red-test`.

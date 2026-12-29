@@ -153,10 +153,10 @@ Number `TASK-n` and `Q-n` across the full plan. An ID then names one item only.
 - **Category:** 🔴 bug · 🟡 refactor · 🟢 chore · 🔍 investigation (gives a finding, not a commit).
 - **Model:** 🧠 deep · ⚙️ single-surface · 🔧 mechanical · 🙋 human-only, with the model from `models`.
 - **Files:** the real paths, with the tests. A task with no file list is not planned yet.
-- **Tests:** the tests, red first. Each test gives its criterion and why it is important. Each criterion has
-  at least one test. A test with no criterion shows an absent criterion, or it has no value.
-- **No new test** is valid only if the task changes no behaviour. Give the reason. Examples: a refactor that
-  the current suite proves, a version bump, a docs edit, a 🙋 step.
+- **Tests:** a test, red first, only for logic that can break: a branch, a loop, a parser, money, security, a
+  data write or a bug fix. Each test gives its criteria and why it is important. Criteria can share a test.
+- **No new test:** each other criterion has this mark and the reason. The owner approves it with the tests.
+  Examples: a fixed text, an instruction, a refactor that the current suite proves, a version bump, a 🙋 step.
 
 **Cut vertically.** A task carries one behaviour through each layer that it affects. Ask what is true after
 the commit that was not true before it. "Add the column" is a layer, not a task.
@@ -174,7 +174,7 @@ Send one message with all of the plan, so that the owner agrees to it in one sit
 
 1. The preflight result: the baseline counts, and each action that the owner must do.
 2. Each pull request: the title, the branch, the version if there is one, the estimated size, its criteria and its tasks.
-3. The test table of each pull request, with the columns of `templates/PR.md`. For a changed test, tell what it
+3. The test table of each pull request, with the columns of `templates/PR.md`, and each **No new test** with its reason. For a changed test, tell what it
    asserted before and why that changes. Put the questions of `../task-run/grilling-code.md` next to their rows.
 4. The items that stop the run, from the hard stops of `task-run`.
 
