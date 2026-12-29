@@ -99,4 +99,32 @@ make_repo after
 run_hook after $'cat > notes.md <<\'EOF\'\ndon\'t\nEOF\ngit commit -m x' > /dev/null
 check "a commit after a heredoc still bumps" "$BUMPED" "$(state after)"
 
+pair() {
+  make_repo "$1"
+  make_repo "$1-b"
+  run_hook "$1" "$2" > /dev/null
+}
+
+pair comment $'# Don\'t skip\ncd \'../comment-b\' && git commit -m x'
+check "a comment with an apostrophe does not hide a cd" "$UNTOUCHED / $BUMPED" "$(state comment) / $(state comment-b)"
+pair quoted 'git commit -m "fix: follow (cd ../quoted-b && git commit)"'
+check "a cd in a quoted message does not count" "$BUMPED / $UNTOUCHED" "$(state quoted) / $(state quoted-b)"
+pair echoed 'echo "run: x; cd ../echoed-b && git commit"'
+check "a cd in echoed text does not count" "$UNTOUCHED" "$(state echoed-b)"
+
+make_repo mark
+check "an unclosed heredoc mark hides nothing" deny "$(decision mark $'grep -n \'<<EOF\' f\ngit push')"
+
+pair condition 'if cd ../condition-b; then git commit -m x; fi'
+check "a cd in a condition counts" "$UNTOUCHED / $BUMPED" "$(state condition) / $(state condition-b)"
+
+unclear pushd pushd 'pushd ../pushd-other && git commit -m x'
+
+make_repo dashed
+run_hook dashed $'cat <<\'END-IT\'\ngit commit -m x\nEND-IT' > /dev/null
+check "a heredoc with a quoted dashed mark bumps nothing" "$UNTOUCHED" "$(state dashed)"
+make_repo escaped
+run_hook escaped $'cat <<\\EOF\ngit commit -m x\nEOF' > /dev/null
+check "a heredoc with an escaped mark bumps nothing" "$UNTOUCHED" "$(state escaped)"
+
 [ "$failures" -eq 0 ]

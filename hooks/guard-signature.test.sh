@@ -59,5 +59,10 @@ check "chain with a session commit" deny "$CHAIN git commit $SIGNED"
 check "chain with gh pr create" deny "$CHAIN gh pr create --title x --body 'Generated with Claude Code'"
 check "cd into a strict repo denies a signature" deny "cd ../strict && git commit $SIGNED" "$WORK/open"
 check "an unclear cd keeps the session folder setting" allow "cd \"\$DIR\" && git commit $SIGNED" "$WORK/open"
+mkdir -p open/sub
+check "cd into a subfolder keeps the setting of its repo" allow "cd sub && git commit $SIGNED" "$WORK/open"
+check "cd into a folder that does not exist yet keeps the session setting" allow "cd missing && git commit $SIGNED" "$WORK/open"
+check "a quoted -C commit in a strict repo is denied" deny "bash -c \"git -C ../strict commit -m 'Generated with Claude Code'\"" "$WORK/open"
+check "an unclear cd keeps a relative -C" deny "cd \"\$DIR\" && git -C ../strict commit $SIGNED" "$WORK/open"
 
 [ "$failures" -eq 0 ] || { echo "$failures failed"; exit 1; }

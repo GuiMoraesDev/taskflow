@@ -15,7 +15,7 @@ import re
 import shlex
 import sys
 
-from git_command import git_pattern, target_folder
+from git_command import git_pattern, option_folder, target_folder
 
 SIGNATURE = re.compile(
     r"co-authored-by:[^\n]*(claude|anthropic|openai|codex|copilot|gpt)|"
@@ -36,9 +36,18 @@ REFUSAL = (
 )
 
 
+def config_path(folder):
+    while True:
+        path = os.path.join(folder, ".claude", "workflow.json")
+        parent = os.path.dirname(folder)
+        if os.path.isfile(path) or os.path.exists(os.path.join(folder, ".git")) or parent == folder:
+            return path
+        folder = parent
+
+
 def signature_enabled(cwd):
     try:
-        with open(os.path.join(cwd, ".claude", "workflow.json")) as fh:
+        with open(config_path(os.path.abspath(cwd))) as fh:
             return json.load(fh).get("aiSignature") is True
     except (OSError, json.JSONDecodeError, AttributeError):
         return False
@@ -72,7 +81,8 @@ def message_files(command, cwd):
 
 
 def message_folders(command, cwd):
-    folders = [target_folder(match, cwd) or cwd for match in COMMIT.finditer(command)]
+    targets = [(match, target_folder(match, cwd)) for match in COMMIT.finditer(command)]
+    folders = [folder if folder and os.path.isdir(folder) else option_folder(match, cwd) for match, folder in targets]
     if GH.search(command):
         folders.append(cwd)
     return list(dict.fromkeys(folders))
