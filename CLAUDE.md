@@ -4,7 +4,8 @@
 
 Before you change code, create `PLAN.md` and one `PR-<n>.md` for each pull
 request in `docs/projects/<project-name>/`. Run `/plan-start <project-name>` to
-scaffold them.
+scaffold them. Only `task-run` does the work of a plan. No other pull request
+workflow replaces it.
 
 Split the plan into pull requests. Each pull request has one topic. The
 size is a guide for an easy review, not a limit: 400 changed lines of code and

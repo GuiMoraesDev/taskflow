@@ -12,15 +12,9 @@ request in `<project-name>/` under the plan directory. The plan directory
 comes from `.claude/workflow.json` and `.claude/workflow.env` (see plan-start).
 Run `/plan-start <project-name>` to create them.
 
-<!-- Keep the next paragraph only if this repo also uses another planning or
-     implementation workflow. Otherwise, delete it: a repo with one workflow
-     never has to ask the question that it answers. -->
-
-Apply each task through `task-run`. `task-run` includes the gates, the review,
-one commit and the session log. If a second workflow can also apply work, write
-here which workflow binds. Two workflows that record the same work give two
-answers about which work is done. The repo owner chooses which workflow owns
-the work. Neither tool makes this decision.
+Only `task-run` does the work of a plan: the gates, the review, one commit and the
+session log. No other pull request workflow replaces it, because two records of the
+same work give two answers about which work is done.
 
 The plan contains pull requests. Each pull request has one topic. The size
 guide is `<MAX_LINES>` changed lines, for an easy review. It is not a limit.
