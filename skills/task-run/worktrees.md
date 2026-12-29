@@ -27,16 +27,18 @@ request then works in the main checkout.
 Its setup commit is the base of each pull request that starts from the default branch.
 
 Create its worktree from the root of the repo. `<slug>` is the branch with each `/` changed to `-`.
-`<base>` is the default branch, or the last pull request in merge order
-that it depends on and that is not skipped:
+`<base>` is `origin/<default branch>`, or the branch of the last pull request in merge order
+that it depends on, that is not merged and that is not skipped:
 
 ```bash
-git worktree add -b <branch> .claude/worktrees/<slug> <base>
+git fetch origin
+git worktree add --no-track -b <branch> .claude/worktrees/<slug> <base>
 ```
 
 - If the branch exists, use `git worktree add .claude/worktrees/<slug> <branch>`. If the
   worktree exists, use it. If the main checkout has the branch, work there.
 - If the pull request depends on more than one, merge the other branches that are not skipped.
+  Leave out each merged pull request: the default branch has its commits.
 - After each merge of a different pull request, tell the reviewer to ignore the merged commits.
 - Copy each file of `worktree.copy` with `cp`. Never read these files: they can have secrets.
 - Run the `worktree.setup` command in the worktree. A failure is a failed gate.

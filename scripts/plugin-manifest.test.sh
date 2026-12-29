@@ -298,10 +298,16 @@ worktree_block="$(awk '/^```bash/ { inside = 1; next } /^```/ { if (inside) exit
 worktree_problem="no command block"
 if [ -n "$worktree_block" ]; then
   sandbox="$(mktemp -d)"
-  git -C "$sandbox" init -q -b main
-  git -C "$sandbox" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m base
-  worktree_problem="$(cd "$sandbox" && printf '%s\n' "$worktree_block" | sed 's|<branch>|feat/export|g; s|<slug>|export|g; s|<base>|main|g' | bash 2>&1 >/dev/null | grep -i fatal)"
-  [ "$(git -C "$sandbox/.claude/worktrees/export" branch --show-current 2>/dev/null)" = feat/export ] || worktree_problem="no worktree on the new branch $worktree_problem"
+  commit_empty() { git -C "$1" -c user.name=t -c user.email=t@t -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q --allow-empty -m "$2"; }
+  git init -q -b main "$sandbox/origin"
+  commit_empty "$sandbox/origin" old
+  git clone -q "$sandbox/origin" "$sandbox/repo"
+  commit_empty "$sandbox/origin" new
+  worktree_problem="$(cd "$sandbox/repo" && printf '%s\n' "$worktree_block" | sed 's|<branch>|feat/export|g; s|<slug>|export|g; s|<base>|origin/main|g' | bash 2>&1 >/dev/null | grep -i fatal)"
+  export_tree="$sandbox/repo/.claude/worktrees/export"
+  [ "$(git -C "$export_tree" branch --show-current 2>/dev/null)" = feat/export ] || worktree_problem="no worktree on the new branch $worktree_problem"
+  [ "$(git -C "$export_tree" log -1 --format=%s 2>/dev/null)" = new ] || worktree_problem="$worktree_problem starts from an old commit"
+  [ -z "$(git -C "$export_tree" for-each-ref --format='%(upstream)' refs/heads/feat/export 2>/dev/null)" ] || worktree_problem="$worktree_problem tracks the base"
   rm -rf "$sandbox"
 fi
 report "worktrees.md creates a worktree on a new branch" "$worktree_problem"
