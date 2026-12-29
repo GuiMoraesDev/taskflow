@@ -377,12 +377,8 @@ chain_problem() {
   case "$files" in *version*) [ "$(git -C "$sandbox/repo" show feat/three:version)" = three ] || printf ' the last version is lost' ;; esac
   rm -rf "$sandbox"
 }
-if gh stack --version > /dev/null 2>&1; then
-  report "the chain gives a last branch with all the changes" "$(chain_problem own)"
-  report "the chain keeps the last version after a conflict in each branch" "$(chain_problem 'own version')"
-else
-  echo "skip the chain checks: gh stack is not installed"
-fi
+report "the chain gives a last branch with all the changes" "$(chain_problem own)"
+report "the chain keeps the last version after a conflict in each branch" "$(chain_problem 'own version')"
 report "finish.md uses no force flag" "$([ -f "$finish" ] || echo 'no file')$(grep -nE '(--force|git (push|worktree remove)[^`]* -f)' "$finish" 2>/dev/null)"
 report "finish.md handles a blocker, an open stop, a skipped pull request and a plan with one pull request" \
   "$(missing_lines "$finish" 'on the branch of its pull request' 'one more time' 'If a hard stop is open, do not start' 'A skipped pull request (❌) stays out' 'one pull request')"
@@ -398,7 +394,7 @@ report "gh stack is the only stack tool that a shipped file names" \
   "$(grep -rniE 'graphite|git[- ]town|gt (submit|create)|stack settings|pullRequests\.stack|"stack"' "${shipped_files[@]}" "$ROOT/.claude/workflow.json" --exclude='*.test.sh')"
 
 report "finish.md keeps the sequence complete when the normal path fails" \
-  "$(missing_lines "$finish" 'fetch and merge its remote branch' 'do the steps 1 to 3 again' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' '--continue' 'If a gate fails')"
+  "$(missing_lines "$finish" 'git pull --rebase origin <branch>' 'git ls-remote --heads origin <all branches>' 'Before each of them' 'do the steps 1 to 3 again' 'already contains the skipped commits' 'waits for a merge is not an open stop' 'Leave out each merged pull request' '--continue' 'If a gate fails')"
 report "a dependent pull request does not start from a skipped branch" \
   "$(missing_lines "$worktrees" 'that is not skipped' 'merge the other branches that are not skipped')"
 report "the full review blocks on a decision that the code does not follow" \

@@ -15,15 +15,17 @@ sequence of pull requests. The last one has all the changes, so the owner uses i
   steps 4 and 5, with `gh pr ready <n>` in place of `gh stack submit`.
 
 The sequence is one stack of `gh stack`, in the merge order of `PLAN.md`. Until step 4, all the
-work is local. Run each `gh stack` command in the worktree of the last pull request.
+work is local. Run each `gh stack` command in the worktree of the last pull request, unless a step names a different one.
 
 ## 1. Chain
 
-Before the first rebase, fetch and merge its remote branch into each branch that has new commits on
-GitHub. If a pull request has no worktree, create it with `worktrees.md`. If the main checkout has
-the last branch, use its path. If one stack already has all the branches in this order, omit
-`init`. If only some branches are in a stack, first run `gh stack unstack` in a worktree of each stack: it
-removes the group, not the pull requests.
+If a pull request has no worktree, create it with `worktrees.md`. If the main checkout has the last
+branch, use its path. Only the first time, before a rebase, run
+`git pull --rebase origin <branch>` in each worktree. Then run
+`git ls-remote --heads origin <all branches>` and keep the hashes for step 4.
+
+If a stack does not have exactly these branches in this order, first run `gh stack unstack` in one of its
+worktrees: it removes the group, not the pull requests. If one stack is already correct, omit `init`.
 
 ```bash
 cd .claude/worktrees/<last slug>
@@ -34,7 +36,7 @@ gh stack rebase
 Exit code 3 is a conflict. Correct the files in the worktree that the message names, and
 keep the behaviour of the two pull requests. Then `git add` them, run `gh stack rebase --continue`
 and log it. If one criterion must then change, run `gh stack rebase --abort`: it is a hard stop.
-`.claude-plugin/plugin.json` keeps the version of the later pull request: `git checkout --theirs`.
+In `.claude-plugin/plugin.json`, only the version line comes from the later pull request. Keep the other changes of the two.
 
 ## 2. Gates
 
@@ -54,6 +56,11 @@ fails first. Do the steps 1 and 2 again. Then run the reviewer one more time. A 
 
 ## 4. Publish
 
+**First, protect the commits of other people.** `gh stack submit` and `gh stack push` can silently delete commits
+that are only on GitHub. Before each of them, run the `git ls-remote` command of step 1 again. If a hash
+changed, fetch and cherry-pick `<old hash>..origin/<branch>` on its branch.
+Keep the new hash and do the steps 1 to 3 again.
+
 ```bash
 gh stack submit --auto --open
 ```
@@ -63,11 +70,10 @@ ready. The rebase changed the commits, so it pushes with a lease. Never use a fo
 Update each body with the **Stack** line. Put the **QA** list in the last body. Post the "Look here:"
 comments of `task-run` step 4. Set each pull request to 👀 in the plan, with its size against its new base.
 
-- If the push is refused, a branch has new commits on GitHub. Fetch, cherry-pick them and do the steps 1 to 3 again.
 - If the repo has no stacks (exit code 9) or the branches are in a fork, run `gh stack push`. Then, for each pull
   request in merge order, run `gh pr edit <n> --base <previous branch>` and `gh pr ready <n>`.
-- To correct a published stack, commit on the branch that owns the change. Then run
-  `gh stack rebase --upstack` there, the gates on the last branch, and `gh stack push`.
+- To correct a published stack, do the `git pull` and `git ls-remote` of step 1 first. Commit on the branch that owns
+  the change and run `gh stack rebase --upstack` in its worktree. Then run the gates on the last branch and `gh stack push`.
 
 ## 5. Clean up
 
