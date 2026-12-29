@@ -10,7 +10,7 @@
 
 **Constraints:** <each fixed condition, and what it limits>
 
-**Done:** The owner merged each pull request. A test proves each criterion. <other conditions that a reader can examine>
+**Done:** The owner merged each pull request. A test, or an approved reason for no test, covers each criterion. <other conditions that a reader can examine>
 
 ## Decisions
 

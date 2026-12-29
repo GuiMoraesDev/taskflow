@@ -99,6 +99,7 @@ conversation. Give it all of these items:
 - the instruction to run no git command that writes;
 - the instruction to write only the tests first, and to stop after them;
 - the instruction to report the changed files, the deviations and the open items;
+- the instruction to report each known limit, and not to write it as a code comment;
 - the instruction to report each business rule that it selected, and each
   critical-logic site (see `grilling-code.md`) with its path and line.
 
@@ -131,7 +132,7 @@ pull request has that file, follow **A common file** in `worktrees.md`.
 ## Step 3 - check
 
 1. **Tests.** Compare the tests with the approved table. When the diff changes a
-   test, run the **Test changes** check of `agents/pr-reviewer.md`. A test bent to pass is a hard stop.
+   test, run the **Test changes** check of `${CLAUDE_PLUGIN_ROOT}/agents/pr-reviewer.md`. A test bent to pass is a hard stop.
 2. **Decisions.** Apply the decision rule to each business rule of the writer.
 3. **Gates.** Run the `gates` of `.claude/workflow.json` in this order: lint, types,
    unit. Run e2e when a changed or new file matches `e2eTriggerPaths`. Use the

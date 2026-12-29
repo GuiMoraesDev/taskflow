@@ -139,7 +139,7 @@ If two pull requests share a file, the later one depends on the earlier one.
 ### The acceptance criteria
 
 Number the criteria `AC-1`, `AC-2` across the full plan. Each criterion is one observable result in
-given/when/then form, and a test can fail against it. Write "Given five failed logins in a minute, when a
+given/when/then form that a reviewer can find true or false. Write "Given five failed logins in a minute, when a
 sixth arrives, then it is refused with 429". Do not write "login is rate-limited". Include the error paths,
 the boundaries and the current behaviour that must not move. A pull request that changes no behaviour says so
 in the place of the criteria.

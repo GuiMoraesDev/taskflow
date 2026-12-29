@@ -43,8 +43,8 @@ Spawn `pr-reviewer` with `model` set to `models.deep`, for a full plan. Give it:
 - each criterion of the plan, with its pull request, its approved reason for no test and its approved test changes;
 - the decisions and the scope of `PLAN.md`, and the path of the repo `CLAUDE.md`.
 
-Correct each blocker on the branch of its pull request, with a test that fails first. Do
-the steps 1 and 2 again. Then run the reviewer one more time. A blocker that stays is a hard stop.
+Correct each blocker on the branch of its pull request. For a real bug, write a test that
+fails first. Do the steps 1 and 2 again. Then run the reviewer one more time. A blocker that stays is a hard stop.
 
 ## 4. Publish
 
